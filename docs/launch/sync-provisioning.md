@@ -28,6 +28,7 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
    UPSTASH_REDIS_REST_URL   = https://<your-db>.upstash.io
    UPSTASH_REDIS_REST_TOKEN = <token>
    SYNC_RATE_LIMIT          = 120   # optional; requests per IP per minute (default 120)
+   CRON_SECRET              = <random, 16+ letters/digits>   # Production; guards the keep-alive cron
    ```
 
    `syncStoreFromEnv` (`apps/web/src/app/api/sync/sync-store.ts`) turns sync on as
@@ -45,7 +46,8 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
      phrase, enter it on a second device, confirm bookmarks/last-read/etc. converge.
    - Watch the Upstash dashboard for keys: `sync:<accountId>` (the per-account
      ciphertext blob), `sync:rl:*` (rate-limit windows), `sync:lock:*` (transient
-     write locks).
+     write locks), `sync:keepalive` (the daily keep-alive timestamp).
+   - In Vercel → *Cron Jobs*, the `/api/sync/keepalive` job's latest run should be `200`.
 
 ## What's guarding it
 
@@ -69,7 +71,16 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
   steady-state round only re-sends changed ayahs).
 - **Tombstones** accumulate until the Phase-3 pruning lands; the per-request
   `MAX_ENTRIES` cap is the backstop. Watch blob sizes if usage is heavy.
+- **Inactivity:** Upstash archives a free-tier database that sees no requests for a
+  few weeks, which would break sync while the env vars still point at it. A daily
+  Vercel cron (`apps/web/vercel.json`, once a day as Hobby allows) calls
+  `GET /api/sync/keepalive`, which writes `sync:keepalive` (a timestamp, 30-day TTL)
+  so the database always has traffic. It needs `CRON_SECRET` set for Production (the
+  route refuses every call without it), answers `204` when sync isn't provisioned,
+  and `502` if the write fails, which shows in the cron job's logs. The cron only
+  runs on the production deployment. (`keepalive.ts`, `keepalive/route.ts`)
 - **Turning it off:** remove the `UPSTASH_*` vars and redeploy — back to `501`,
-  local-first, no data loss on devices (their local copies are untouched).
+  local-first, no data loss on devices (their local copies are untouched). The
+  keep-alive cron then answers `204` and does nothing.
 - **Rotating creds:** rotate the Upstash token, update the env var, redeploy. The
   data is keyed by `accountId`, independent of the token.
