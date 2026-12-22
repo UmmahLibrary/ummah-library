@@ -752,7 +752,7 @@ export function SurahReaderClient({
           total: surah.ayahCount,
           juz: juzNumberOf({ sura: surah.number, aya: currentAya || 1 }),
         })}
-        trailing={<MemorizeBar placement="dock" />}
+        trailing={(dock) => <MemorizeBar placement="dock" {...dock} />}
         above={
           backTo ? (
             <div className="dock-above">
