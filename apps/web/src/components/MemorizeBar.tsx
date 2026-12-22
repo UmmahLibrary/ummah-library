@@ -106,7 +106,7 @@ export function MemorizeBar({
     return (
       <div
         className={placement === "inline" ? "recite-inline" : undefined}
-        style={{ position: "relative", flexShrink: 0 }}
+        style={{ flexShrink: 0 }}
       >
         <button
           type="button"
