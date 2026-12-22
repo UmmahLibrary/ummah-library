@@ -22,7 +22,14 @@ const AYAH_SEL = ".mode-translation .ayah-ar";
  */
 export function MemorizeBar({
   placement = "float",
-}: { placement?: "float" | "dock" | "inline" } = {}) {
+  panelOpen = false,
+  closePanels,
+}: {
+  placement?: "float" | "dock" | "inline";
+  /** Dock only: another dock panel is open, so the tray steps aside. */
+  panelOpen?: boolean;
+  closePanels?: () => void;
+} = {}) {
   const [on, setOn] = useState(false);
   const [revealed, setRevealed] = useState(0); // ordered prefix of revealed words
   const [extra, setExtra] = useState<Set<number>>(new Set()); // ad-hoc tapped words
@@ -99,26 +106,27 @@ export function MemorizeBar({
   const total = () => totalWords(wordCounts());
 
   // Docked (surah reader): a labelled button inside the bottom dock; its tray
-  // opens directly above the dock instead of floating over the verses.
+  // opens as its own line above the play row instead of floating over the verses.
   // "inline" (juzʾ reader): the same labelled button in the page flow, with its
   // tray opening in-flow beneath it — nothing floats over the verses.
   if (placement === "dock" || placement === "inline") {
     return (
-      <div
-        className={placement === "inline" ? "recite-inline" : undefined}
-        style={{ flexShrink: 0 }}
-      >
+      <div className={placement === "inline" ? "recite-inline" : "recite-dock"}>
         <button
           type="button"
           className="dock-lbtn"
-          onClick={toggleOn}
+          onClick={() => {
+            // Tapping while the tray has stepped aside brings it back.
+            if (!(on && panelOpen)) toggleOn();
+            closePanels?.();
+          }}
           aria-pressed={on}
           style={{ color: on ? N.gold : N.muted }}
         >
           <Icon name="eye" size={20} />
           <span>{t("recite.recite")}</span>
         </button>
-        {on && (
+        {on && !panelOpen && (
           <div className="recite-tray" role="group" aria-label={t("recite.fromMemory")}>
             <Ctl onClick={() => setRevealed((r) => revealWord(r, total()))}>
               {t("recite.peekWord")}

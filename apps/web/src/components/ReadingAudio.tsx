@@ -117,8 +117,12 @@ export function ReadingAudio({
   startVerse?: () => Verse | null;
   /** Dock only: where the reader is, e.g. "Āyah 10 of 110 · Juz 15 · Page 294". */
   positionLabel?: string;
-  /** Dock only: extra control at the end of the main row (the Recite toggle). */
-  trailing?: ReactNode;
+  /**
+   * Dock only: extra control at the end of the main row (the Recite toggle).
+   * A phone has room for one panel above the row, so it is told when the
+   * Options or A–B panel is open and can close them.
+   */
+  trailing?: (dock: { panelOpen: boolean; closePanels: () => void }) => ReactNode;
   /** Dock only: an in-flow row above the main row (the "Back to" chip). */
   above?: ReactNode;
 }) {
@@ -869,7 +873,13 @@ export function ReadingAudio({
               </div>
             )}
           </div>
-          {trailing}
+          {trailing?.({
+            panelOpen: showOptions || showRange,
+            closePanels: () => {
+              setShowOptions(false);
+              setShowRange(false);
+            },
+          })}
           <button
             type="button"
             className="dock-lbtn"

@@ -176,8 +176,8 @@
   background: var(--noor-bg2);
 }
 .reader-dock-row {
-  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-height: 66px;
@@ -223,23 +223,23 @@
   font-size: 14px;
   cursor: pointer;
 }
-/* Anchored to the dock row, not the Recite button: the button is never at the
-   screen edge, so a tray hung from it ran off narrow screens. */
+/* A full-width line of its own above the play row, so it never covers the
+   Options panel or the verses being recited. */
+.recite-dock {
+  display: contents;
+}
+.recite-dock .recite-tray {
+  order: -1;
+  flex: 1 0 100%;
+}
 .recite-tray {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  inset-inline-end: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  width: max-content;
-  max-width: min(560px, calc(100% - 24px));
   padding: 8px;
   border-radius: 14px;
   border: 1px solid var(--noor-border);
   background: var(--noor-card);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
-  z-index: 30;
 }
 
 /* ---- Go to sheet ---- */
@@ -862,11 +862,6 @@ html:is([lang="ur"], [lang="ar"]) :is(.arabic, .ayah-ar, .mushaf, .basmala, [dat
   padding: 8px 14px;
   border: 1px solid var(--noor-border);
   font-size: 14px;
-}
-.recite-inline .recite-tray {
-  position: static;
-  box-shadow: none;
-  max-width: 100%;
 }
 
 /* ---- Settings: jump chips + section cards ---- */
