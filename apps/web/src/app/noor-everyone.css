@@ -176,6 +176,7 @@
   background: var(--noor-bg2);
 }
 .reader-dock-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -222,15 +223,17 @@
   font-size: 14px;
   cursor: pointer;
 }
+/* Anchored to the dock row, not the Recite button: the button is never at the
+   screen edge, so a tray hung from it ran off narrow screens. */
 .recite-tray {
   position: absolute;
-  bottom: calc(100% + 10px);
-  right: 0;
+  bottom: calc(100% + 4px);
+  inset-inline-end: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   width: max-content;
-  max-width: min(560px, calc(100vw - 24px));
+  max-width: min(560px, calc(100% - 24px));
   padding: 8px;
   border-radius: 14px;
   border: 1px solid var(--noor-border);
