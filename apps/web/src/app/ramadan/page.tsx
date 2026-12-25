@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function RamadanPage() {
   return (
     <NoorPageFrame
-      title="Ramadan"
-      sub="Ifṭār countdown, fasts & daily worship"
+      titleKey="page.ramadan.title"
+      subKey="page.ramadan.sub"
       glyph="☾"
       back="/"
       maxW={760}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "../i18n/I18nProvider";
 
 export const WBW_KEY = "ul.wbw";
 
@@ -62,6 +63,7 @@ const isOn = () => document.body.classList.contains("wbw-on");
  * quran.com). Renders only the popover — the on/off toggle lives in the toolbar.
  */
 export function WordByWord() {
+  const t = useT();
   const [popover, setPopover] = useState<PopoverState | null>(null);
 
   useEffect(() => {
@@ -117,14 +119,14 @@ export function WordByWord() {
       role="status"
       aria-live="polite"
       aria-atomic="true"
-      aria-label="Word meaning"
+      aria-label={t("wbw.meaning")}
     >
       <span className="wbw-arabic arabic" lang="ar" dir="rtl">
         {popover.word.arabic}
       </span>
       {popover.word.translit && <span className="wbw-translit">{popover.word.translit}</span>}
       <span className="wbw-translation">{popover.word.translation ?? "—"}</span>
-      <span className="wbw-source">via quran.com</span>
+      <span className="wbw-source">{t("wbw.via")}</span>
     </div>
   );
 }

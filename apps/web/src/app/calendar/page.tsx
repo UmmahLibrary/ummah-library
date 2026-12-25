@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 export default function CalendarPage() {
   return (
     <NoorPageFrame
-      title="Hijri Calendar"
-      sub="Islamic months with Gregorian cross-reference"
+      titleKey="page.calendar.title"
+      subKey="page.calendar.sub"
       glyph="☾"
       back="/"
       maxW={820}

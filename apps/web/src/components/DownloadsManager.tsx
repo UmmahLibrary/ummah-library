@@ -5,6 +5,7 @@ import { type DownloadedSurah, ayahCountOf } from "@ummahlibrary/core";
 import { N, Icon } from "@ummahlibrary/ui";
 import { webAudioStore } from "../lib/audio-store";
 import { focusSoon, focusTargetAfterRemoving } from "../lib/focus";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 function fmtBytes(b: number): string {
   if (b < 1024) return `${b} B`;
@@ -26,6 +27,8 @@ export function DownloadsManager({
   surahNames: Record<number, string>;
   reciterNames: Record<string, string>;
 }) {
+  const t = useT();
+  const { tf } = useIntl();
   const [items, setItems] = useState<DownloadedSurah[] | null>(null);
 
   const refresh = () => void webAudioStore.savedSurahs().then((s) => setItems([...s]));
@@ -46,7 +49,7 @@ export function DownloadsManager({
         <div
           style={{ fontSize: 17, fontWeight: 700, color: N.fg, fontFamily: N.ui, marginBottom: 8 }}
         >
-          Nothing downloaded yet
+          {t("dl.none")}
         </div>
         <div
           style={{
@@ -58,8 +61,7 @@ export function DownloadsManager({
             lineHeight: 1.6,
           }}
         >
-          Open a surah, choose Options in the audio player, then Save offline. Saved recitations
-          play with no connection.
+          {t("dl.how")}
         </div>
       </div>
     );
@@ -68,7 +70,8 @@ export function DownloadsManager({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ fontSize: 13, color: N.faint, fontFamily: N.ui }}>
-        {items.length} download{items.length === 1 ? "" : "s"} · {fmtBytes(total)} on this device
+        {items.length} download{items.length === 1 ? "" : "s"} · {fmtBytes(total)}{" "}
+        {t("dl.onDevice")}
       </div>
       {items.map((it) => {
         const full = ayahCountOf(it.surah);
@@ -86,27 +89,29 @@ export function DownloadsManager({
           >
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-                {surahNames[it.surah] ?? `Surah ${it.surah}`}
+                {surahNames[it.surah] ?? tf("ui.surahN", { n: it.surah })}
               </div>
               <div style={{ fontSize: 12.5, color: N.faint, marginTop: 2, fontFamily: N.ui }}>
                 {reciterNames[it.reciterId] ?? it.reciterId} · {it.ayahCount}/{full} āyāt ·{" "}
                 {fmtBytes(it.bytes)}
-                {partial && <span style={{ color: N.gold }}> · incomplete</span>}
+                {partial && <span style={{ color: N.gold }}> {t("dl.incomplete")}</span>}
               </div>
             </div>
             <button
               type="button"
               onClick={async (e) => {
                 // Same guard as the mobile app: re-downloading costs data and time.
-                const name = surahNames[it.surah] ?? `Surah ${it.surah}`;
+                const name = surahNames[it.surah] ?? tf("ui.surahN", { n: it.surah });
                 if (!window.confirm(`Remove ${name} from this device?`)) return;
                 const next = focusTargetAfterRemoving(e.currentTarget.parentElement);
                 await webAudioStore.removeSurah(it.reciterId, it.surah);
                 focusSoon(next);
                 refresh();
               }}
-              aria-label={`Delete ${surahNames[it.surah] ?? `Surah ${it.surah}`} download`}
-              title="Delete download"
+              aria-label={tf("dl.deleteNamed", {
+                name: surahNames[it.surah] ?? tf("ui.surahN", { n: it.surah }),
+              })}
+              title={t("dl.delete")}
               style={{
                 flexShrink: 0,
                 background: "none",

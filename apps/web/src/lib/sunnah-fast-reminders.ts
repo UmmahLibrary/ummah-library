@@ -9,6 +9,7 @@
 import type { Notifier } from "@ummahlibrary/core";
 import { syncSunnahFastReminder as coreSyncSunnahFastReminder } from "@ummahlibrary/core";
 import { webReminderStore } from "./reminder-store";
+import { readLocale } from "../i18n/locale-store";
 
 /** Event dispatched on a preference change so listeners can re-sync. */
 export const SUNNAH_FAST_REMINDERS_KEY = "ul.sunnahFastReminders";
@@ -28,5 +29,6 @@ export function syncSunnahFastReminder(notifier: Notifier): Promise<void> {
     notifier,
     reminders: webReminderStore,
     now: () => new Date(),
+    locale: readLocale(),
   });
 }

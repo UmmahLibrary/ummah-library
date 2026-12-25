@@ -11,6 +11,7 @@ import {
 } from "@ummahlibrary/core";
 import { N } from "@ummahlibrary/ui";
 import { PRAYER_COORDS_EVENT, webPrayerSettingsStore } from "../lib/prayer-settings-store";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 type Status =
   | "idle"
@@ -23,10 +24,10 @@ type Status =
   | "offline";
 
 const RADIUS_OPTIONS = [
-  { meters: 2000, label: "2 km" },
-  { meters: 5000, label: "5 km" },
-  { meters: 10000, label: "10 km" },
-  { meters: 20000, label: "20 km" },
+  { meters: 2000, km: 2 },
+  { meters: 5000, km: 5 },
+  { meters: 10000, km: 10 },
+  { meters: 20000, km: 20 },
 ];
 
 const cardStyle: CSSProperties = {
@@ -68,6 +69,8 @@ const ghostBtn: CSSProperties = {
 };
 
 export function MosqueFinder() {
+  const t = useT();
+  const { tf } = useIntl();
   const [coords, setCoords] = useState<Coordinates | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [places, setPlaces] = useState<readonly Place[]>([]);
@@ -143,76 +146,66 @@ export function MosqueFinder() {
     if (coords) void fetchNearby(coords, meters);
   }
 
-  const radiusLabel = RADIUS_OPTIONS.find((r) => r.meters === radius)?.label ?? `${radius}m`;
+  const radiusKm = RADIUS_OPTIONS.find((r) => r.meters === radius)?.km ?? `${radius}m`;
+  const radiusLabel = tf("mosque.km", { n: radiusKm ?? 0 });
 
   return (
     <div>
       {!coords && status !== "locating" && (
         <div style={ctaCard}>
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Find mosques near you. Your location stays on your device — it's only sent to
-            OpenStreetMap to search, never stored on our servers.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("mosque.intro")}</p>
           <button type="button" style={ctaBtn} onClick={locate}>
-            📍 Use my location
+            {t("salah.useLocation")}
           </button>
         </div>
       )}
 
       {status === "locating" && (
         <p role="status" style={{ color: N.muted }}>
-          Getting your location…
+          {t("salah.locating")}
         </p>
       )}
 
       {status === "unavailable" && (
         <div style={ctaCard} role="alert">
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Couldn’t get your location. Check that location services are turned on, then try again.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("salah.locFail")}</p>
           <button type="button" style={{ ...ghostBtn, alignSelf: "flex-start" }} onClick={locate}>
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
 
       {status === "denied" && (
         <div style={ctaCard} role="alert">
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Location permission was denied. Enable it in your browser to find nearby mosques.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("mosque.denied")}</p>
           <button type="button" style={{ ...ghostBtn, alignSelf: "flex-start" }} onClick={locate}>
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
 
       {status === "offline" && (
         <div style={ctaCard} role="alert">
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            You’re offline. Mosque search needs an internet connection to reach OpenStreetMap.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("mosque.offline")}</p>
           <button
             type="button"
             style={{ ...ghostBtn, alignSelf: "flex-start" }}
             onClick={() => coords && fetchNearby(coords, radius)}
           >
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
 
       {status === "error" && (
         <div style={ctaCard} role="alert">
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Couldn’t load nearby mosques. Check your connection and retry.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("mosque.loadFail")}</p>
           <button
             type="button"
             style={{ ...ghostBtn, alignSelf: "flex-start" }}
             onClick={() => coords && fetchNearby(coords, radius)}
           >
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
@@ -228,7 +221,7 @@ export function MosqueFinder() {
               marginBottom: 16,
             }}
           >
-            <span style={{ fontSize: 12.5, color: N.muted }}>Search radius</span>
+            <span style={{ fontSize: 12.5, color: N.muted }}>{t("mosque.radius")}</span>
             {RADIUS_OPTIONS.map((r) => (
               <button
                 key={r.meters}
@@ -242,24 +235,22 @@ export function MosqueFinder() {
                   color: radius === r.meters ? N.gold : N.muted,
                 }}
               >
-                {r.label}
+                {tf("mosque.km", { n: r.km })}
               </button>
             ))}
             <button type="button" style={{ ...ghostBtn, marginLeft: "auto" }} onClick={locate}>
-              📍 Update location
+              {t("salah.update")}
             </button>
           </div>
 
           {status === "loading" && (
             <p role="status" style={{ color: N.muted }}>
-              Searching nearby…
+              {t("mosque.searching")}
             </p>
           )}
 
           {status === "ready" && places.length === 0 && (
-            <p style={{ color: N.muted }}>
-              No mosques found within {radiusLabel}. Try a wider radius.
-            </p>
+            <p style={{ color: N.muted }}>{tf("mosque.noneWithin", { radius: radiusLabel })}</p>
           )}
 
           {status === "ready" && places.length > 0 && (
@@ -288,7 +279,7 @@ export function MosqueFinder() {
                     rel="noopener noreferrer"
                     style={{ ...ghostBtn, textDecoration: "none", flexShrink: 0 }}
                   >
-                    Directions
+                    {t("mosque.directions")}
                   </a>
                 </div>
               ))}
@@ -297,9 +288,7 @@ export function MosqueFinder() {
         </>
       )}
 
-      <p style={{ marginTop: 18, color: N.faint, fontSize: 12.5 }}>
-        Mosque data © OpenStreetMap contributors, published under the Open Database License (ODbL).
-      </p>
+      <p style={{ marginTop: 18, color: N.faint, fontSize: 12.5 }}>{t("mosque.data")}</p>
     </div>
   );
 }

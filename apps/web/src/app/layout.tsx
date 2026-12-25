@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { T } from "../i18n/T";
 import type { ReactNode } from "react";
 import {
   Hanken_Grotesk,
@@ -143,17 +144,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <a href="#main" className="skip-link">
-          Skip to content
-        </a>
-        {/* Pre-hydration cover for the first-run overlay (shown only when
-            data-onboard="1"); the Onboarding component draws the slides on top. */}
-        <div id="ul-onboard-veil" aria-hidden="true" />
-        <AdhkarReminderBanner />
-        <PrayerReminderScheduler />
-        <PlanReminderScheduler />
-        <SyncBootstrap />
         <I18nProvider>
+          <a href="#main" className="skip-link">
+            <T k="a11y.skip" />
+          </a>
+          {/* Pre-hydration cover for the first-run overlay (shown only when
+              data-onboard="1"); the Onboarding component draws the slides on top. */}
+          <div id="ul-onboard-veil" aria-hidden="true" />
+          <AdhkarReminderBanner />
+          <PrayerReminderScheduler />
+          <PlanReminderScheduler />
+          <SyncBootstrap />
           <Onboarding />
           <AppShellWrapper>{children}</AppShellWrapper>
         </I18nProvider>

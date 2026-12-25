@@ -16,14 +16,15 @@ import type { Notifier, PlanStore, PrayerTimingsProvider, ReminderStore } from "
 import { nextAdhkarReminder } from "./adhkar";
 import { addGregorianDays } from "./hijri";
 import { ISLAMIC_EVENTS, upcomingIslamicEvents } from "./islamic-events";
-import {
-  OBLIGATORY_PRAYERS,
-  PRAYER_LABELS,
-  type PrayerName,
-  type PrayerTimings,
-  prayerReminders,
-} from "./prayer";
+import { OBLIGATORY_PRAYERS, type PrayerName, type PrayerTimings, prayerReminders } from "./prayer";
 import { nextDailyReminder, planReminderContent } from "./reading-plans";
+import {
+  adhkarReminderText,
+  islamicEventReminderText,
+  prayerReminderText,
+  reminderLocale,
+  sunnahFastReminderText,
+} from "./reminder-copy";
 import { nextSunnahFastReminder } from "./sunnah-fasting";
 
 export const DEFAULT_PLAN_REMINDER_TIME = "20:00";
@@ -34,12 +35,6 @@ export const SUNNAH_FAST_REMINDER_ID = "sunnah-fast:next";
 export const islamicEventReminderId = (eventId: string): string => `event:${eventId}`;
 
 const ADHKAR_OCCASION_LIST: readonly AdhkarReminderOccasion[] = ["morning", "evening"];
-const ADHKAR_LABEL: Record<AdhkarReminderOccasion, string> = {
-  morning: "morning",
-  evening: "evening",
-};
-const ADHKAR_EMOJI: Record<AdhkarReminderOccasion, string> = { morning: "🌅", evening: "🌆" };
-
 /** Stable notification id for an adhkar occasion (rescheduling replaces it). */
 export const adhkarReminderId = (occasion: AdhkarReminderOccasion): string => `adhkar:${occasion}`;
 /** Stable notification id for a prayer reminder (rescheduling replaces it). */
@@ -87,6 +82,8 @@ export interface ReminderSyncDeps {
   reminders: ReminderStore;
   /** The clock — injected so orchestration stays deterministic and testable. */
   now: () => Date;
+  /** Interface language for the notification text; English when omitted. */
+  locale?: string;
 }
 
 /**
@@ -114,7 +111,11 @@ export async function syncPlanReminder(
   const at = resolveReminderTime(pref.time, timings, now());
   if (!at) return;
 
-  const { title, body } = planReminderContent(plan, localDateStr(now()));
+  const { title, body } = planReminderContent(
+    plan,
+    localDateStr(now()),
+    reminderLocale(deps.locale),
+  );
   await notifier.schedule({
     id: PLAN_REMINDER_ID,
     title,
@@ -146,8 +147,7 @@ export async function syncAdhkarReminder(
 
   await notifier.schedule({
     id: adhkarReminderId(next.occasion),
-    title: `Time for ${ADHKAR_LABEL[next.occasion]} adhkar ${ADHKAR_EMOJI[next.occasion]}`,
-    body: "Tap to open your remembrances on Ummah Library.",
+    ...adhkarReminderText(next.occasion, reminderLocale(deps.locale)),
     at: next.at.toISOString(),
     tag: adhkarReminderId(next.occasion),
   });
@@ -173,8 +173,7 @@ export async function syncPrayerReminders(
   for (const reminder of prayerReminders(today, prayers, now())) {
     await notifier.schedule({
       id: prayerReminderId(reminder.prayer),
-      title: `${PRAYER_LABELS[reminder.prayer]} — time to pray`,
-      body: "It’s time for prayer. Tap to open Ummah Library.",
+      ...prayerReminderText(reminder.prayer, reminderLocale(deps.locale)),
       at: reminder.at,
       tag: prayerReminderId(reminder.prayer),
     });
@@ -200,8 +199,7 @@ export async function syncSunnahFastReminder(deps: ReminderSyncDeps): Promise<vo
 
   await notifier.schedule({
     id: SUNNAH_FAST_REMINDER_ID,
-    title: `Sunnah fast tomorrow — ${next.fast.name} 🌙`,
-    body: "Make your intention tonight and plan suhoor. Tap to open Ummah Library.",
+    ...sunnahFastReminderText(next.fast, reminderLocale(deps.locale)),
     at: next.at.toISOString(),
     tag: SUNNAH_FAST_REMINDER_ID,
   });
@@ -238,8 +236,7 @@ export async function syncIslamicEventReminders(deps: ReminderSyncDeps): Promise
     if (at.getTime() <= n.getTime()) continue;
     await notifier.schedule({
       id: islamicEventReminderId(event.id),
-      title: `Tomorrow: ${event.name}`,
-      body: "An Islamic observance is tomorrow. Tap to open Ummah Library.",
+      ...islamicEventReminderText(event, reminderLocale(deps.locale)),
       at: at.toISOString(),
       tag: islamicEventReminderId(event.id),
     });

@@ -10,6 +10,9 @@ import {
   setRemindersEnabled,
   syncSunnahFastReminder,
 } from "../lib/sunnah-fast-reminders";
+import { useT, useIntl, type Intl18n } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
+import { dateTag } from "../i18n/format";
 
 const notifier = new WebNotifier();
 
@@ -28,14 +31,17 @@ function localToday(): { year: number; month: number; day: number } {
   return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
 }
 
-function countdownLabel(daysUntil: number): string {
-  if (daysUntil === 0) return "Today";
-  if (daysUntil === 1) return "Tomorrow";
-  return `in ${daysUntil} days`;
+function countdownLabel(daysUntil: number, intl: Intl18n): string {
+  if (daysUntil === 0) return intl.t("cal.today");
+  if (daysUntil === 1) return intl.t("cal.tomorrow");
+  return intl.tf("cal.inDays", { n: daysUntil });
 }
 
-function gregorianFull(g: { year: number; month: number; day: number }): string {
-  return new Date(Date.UTC(g.year, g.month - 1, g.day)).toLocaleDateString(undefined, {
+function gregorianFull(
+  g: { year: number; month: number; day: number },
+  tag: string | undefined,
+): string {
+  return new Date(Date.UTC(g.year, g.month - 1, g.day)).toLocaleDateString(tag, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -44,6 +50,8 @@ function gregorianFull(g: { year: number; month: number; day: number }): string 
   });
 }
 
+const fastName = (kind: UpcomingSunnahFast["kind"]) => `fast.${kind}.name` as MessageKey;
+
 const GLYPH: Record<UpcomingSunnahFast["kind"], string> = {
   "white-day": "🌕",
   monday: "🌙",
@@ -51,6 +59,8 @@ const GLYPH: Record<UpcomingSunnahFast["kind"], string> = {
 };
 
 export function SunnahFastReminderToggle() {
+  const t = useT();
+  const intl = useIntl();
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
   const [adjust, setAdjust] = useState(0);
@@ -89,7 +99,7 @@ export function SunnahFastReminderToggle() {
 
   return (
     <div>
-      <div style={{ ...sectionLabel, marginBottom: 12 }}>Sunnah fasting</div>
+      <div style={{ ...sectionLabel, marginBottom: 12 }}>{t("sunnah.title")}</div>
 
       <div style={{ ...lcard, padding: "16px 18px" }}>
         <div
@@ -102,7 +112,7 @@ export function SunnahFastReminderToggle() {
         >
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 14.5, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-              Reminders
+              {t("adhkarRem.title")}
             </div>
             <p
               style={{
@@ -113,9 +123,7 @@ export function SunnahFastReminderToggle() {
                 fontFamily: N.ui,
               }}
             >
-              A nudge the evening before Mondays &amp; Thursdays and the white days (Ayyām al-Bīḍ,
-              13–15 of each month), so you can make the intention and plan suhoor. Works while Ummah
-              Library is open.
+              {t("sunnah.note")}
             </p>
           </div>
           <button
@@ -136,7 +144,7 @@ export function SunnahFastReminderToggle() {
               whiteSpace: "nowrap",
             }}
           >
-            {enabled ? "🔔 On" : "🔕 Off"}
+            {enabled ? t("adhkarRem.on") : t("adhkarRem.off")}
           </button>
         </div>
         {enabled && next && (
@@ -149,7 +157,7 @@ export function SunnahFastReminderToggle() {
               fontFamily: N.ui,
             }}
           >
-            Next: {next.name} · {countdownLabel(next.daysUntil)}
+            {t("sunnah.next")} {t(fastName(next.kind))} · {countdownLabel(next.daysUntil, intl)}
           </p>
         )}
         {enabled && notifier.permission() === "denied" && (
@@ -157,13 +165,12 @@ export function SunnahFastReminderToggle() {
             role="status"
             style={{ fontSize: 12.5, color: N.faint, marginTop: 10, fontFamily: N.ui }}
           >
-            Notifications are blocked in your browser — enable them in site settings to get the
-            nudge.
+            {t("ui.notifBlocked")}
           </p>
         )}
       </div>
 
-      <div style={{ ...sectionLabel, margin: "22px 0 12px" }}>Upcoming fasts</div>
+      <div style={{ ...sectionLabel, margin: "22px 0 12px" }}>{t("sunnah.upcoming")}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {fasts.map((f) => (
           <div
@@ -194,10 +201,11 @@ export function SunnahFastReminderToggle() {
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontSize: 14.5, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-                {f.name}
+                {t(fastName(f.kind))}
               </div>
               <div style={{ fontSize: 12.5, color: N.faint, marginTop: 1, fontFamily: N.ui }}>
-                {gregorianFull(f.gregorian)} · {f.note}
+                {gregorianFull(f.gregorian, dateTag(intl.locale))} ·{" "}
+                {t(f.kind === "white-day" ? "fast.white-day.note" : "fast.weekly.note")}
               </div>
             </div>
             <div
@@ -209,7 +217,7 @@ export function SunnahFastReminderToggle() {
                 whiteSpace: "nowrap",
               }}
             >
-              {countdownLabel(f.daysUntil)}
+              {countdownLabel(f.daysUntil, intl)}
             </div>
           </div>
         ))}

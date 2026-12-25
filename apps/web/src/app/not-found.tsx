@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { T } from "../i18n/T";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -10,15 +11,19 @@ export default function NotFound() {
         <div className="name-ar arabic" lang="ar" dir="rtl" style={{ fontSize: "3rem" }}>
           ٤٠٤
         </div>
-        <h1 className="name-en">Page not found</h1>
-        <div className="sub">This page doesn&apos;t exist or has moved.</div>
+        <h1 className="name-en">
+          <T k="nf.title" />
+        </h1>
+        <div className="sub">
+          <T k="nf.text" />
+        </div>
       </header>
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center" }}>
         <Link href="/" className="audio-play" style={{ textDecoration: "none" }}>
-          ← Back to home
+          <T k="nf.home" />
         </Link>
         <Link href="/search" className="chip">
-          Search the Quran
+          <T k="nf.search" />
         </Link>
       </div>
     </>

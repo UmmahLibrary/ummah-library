@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { JUZ_START_PAGES, khatmJourney } from "@ummahlibrary/core";
 import { N } from "@ummahlibrary/ui";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 /**
  * The khatm journey (ADR 0041): thirty juz as a path, filled as the reader
@@ -10,6 +11,8 @@ import { N } from "@ummahlibrary/ui";
  * reward, no comparison with anyone else.
  */
 export function KhatmJourney({ currentPage, active }: { currentPage: number; active: boolean }) {
+  const t = useT();
+  const { tf } = useIntl();
   const states = khatmJourney(currentPage);
   const done = states.filter((s) => s === "done").length;
   return (
@@ -31,10 +34,10 @@ export function KhatmJourney({ currentPage, active }: { currentPage: number; act
           id="khatm-journey-title"
           style={{ margin: 0, fontFamily: N.ui, fontSize: 18, fontWeight: 800, color: N.fg }}
         >
-          Khatm journey
+          {t("khatmj.title")}
         </h2>
         <span style={{ fontFamily: N.ui, fontSize: 14.5, color: N.muted }}>
-          {active ? `${done} of 30 juz complete` : "Start a khatma above to follow your path"}
+          {active ? tf("khatmj.done", { n: done }) : t("khatmj.start")}
         </span>
       </div>
       <ol
@@ -51,7 +54,16 @@ export function KhatmJourney({ currentPage, active }: { currentPage: number; act
           <li key={i}>
             <Link
               href={`/page/${JUZ_START_PAGES[i]}`}
-              aria-label={`Juz ${i + 1}: ${s === "done" ? "complete" : s === "now" ? "reading now" : "not started"}`}
+              aria-label={tf("khatmj.juzState", {
+                n: i + 1,
+                state: t(
+                  s === "done"
+                    ? "khatmj.complete"
+                    : s === "now"
+                      ? "khatmj.reading"
+                      : "khatmj.notStarted",
+                ),
+              })}
               style={{
                 display: "grid",
                 placeItems: "center",

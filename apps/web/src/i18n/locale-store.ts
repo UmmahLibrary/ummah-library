@@ -8,6 +8,9 @@ import { DEFAULT_LOCALE, LOCALES, type Locale, isLocale } from "./config";
 
 const KEY = "ul.locale";
 
+/** Fired after a language change, so scheduled reminders can be reworded. */
+export const LOCALE_EVENT = "ul:locale";
+
 export function readLocale(): Locale {
   try {
     const saved = localStorage.getItem(KEY);

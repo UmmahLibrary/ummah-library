@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { type Coordinates, compassPoint, qiblaDirection } from "@ummahlibrary/core";
 import { N } from "@ummahlibrary/ui";
 import { PRAYER_COORDS_EVENT, webPrayerSettingsStore } from "../lib/prayer-settings-store";
+import { useT } from "../i18n/I18nProvider";
 
 type Status = "idle" | "locating" | "ready" | "denied" | "error";
 
@@ -38,6 +39,7 @@ const ctaCard: CSSProperties = {
 };
 
 export function QiblaCompass() {
+  const t = useT();
   const [coords, setCoords] = useState<Coordinates | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [heading, setHeading] = useState<number | null>(null);
@@ -143,29 +145,25 @@ export function QiblaCompass() {
     <div>
       {!coords && status !== "locating" && (
         <div style={ctaCard}>
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Find the direction of the Kaaba from where you are. Your location stays on your device.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("qibla.intro")}</p>
           <button type="button" style={ctaBtn} onClick={locate}>
-            📍 Use my location
+            {t("salah.useLocation")}
           </button>
         </div>
       )}
 
-      {status === "locating" && <p style={{ color: N.muted }}>Getting your location…</p>}
+      {status === "locating" && <p style={{ color: N.muted }}>{t("salah.locating")}</p>}
       {status === "denied" && (
         <div style={ctaCard} role="alert">
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Location permission was denied. Enable it in your browser to find the qibla.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("qibla.denied")}</p>
           <button type="button" style={{ ...ghostBtn, alignSelf: "flex-start" }} onClick={locate}>
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
       {status === "error" && (
         <p role="alert" style={{ color: N.muted }}>
-          Couldn’t determine your location. Check your settings and retry.
+          {t("qibla.fail")}
         </p>
       )}
 
@@ -292,7 +290,7 @@ export function QiblaCompass() {
                   fontWeight: 700,
                 }}
               >
-                Qibla direction
+                {t("qibla.direction")}
               </div>
               <div
                 style={{
@@ -307,29 +305,28 @@ export function QiblaCompass() {
               </div>
               <div style={{ fontSize: 13.5, color: N.muted }}>
                 {heading === null
-                  ? "Measured clockwise from true north."
+                  ? t("qibla.clockwise")
                   : aligned
-                    ? "You’re facing the qibla 🕋"
-                    : "Turn until the 🕋 points straight up."}
+                    ? t("qibla.facing")
+                    : t("qibla.turn")}
               </div>
             </div>
           </div>
 
           {needsMotionPermission && (
             <button type="button" style={{ ...ghostBtn, marginTop: 16 }} onClick={enableCompass}>
-              🧭 Enable live compass
+              {t("qibla.enable")}
             </button>
           )}
           {!needsMotionPermission && heading === null && (
             <p style={{ color: N.faint, fontSize: 13, lineHeight: 1.6, marginTop: 16 }}>
-              Live compass needs a device with an orientation sensor. The bearing above is still
-              accurate — align it with a separate compass.
+              {t("qibla.noSensor")}
             </p>
           )}
 
           <div style={{ marginTop: 16 }}>
             <button type="button" style={ghostBtn} onClick={locate}>
-              📍 Update location
+              {t("salah.update")}
             </button>
           </div>
         </>

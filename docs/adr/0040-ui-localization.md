@@ -78,3 +78,11 @@ duplication mirrors how reciter/plugin manifests are already mirrored into
   refinement if the RTL flash matters.
 - **Content vs. chrome:** deliberately does **not** touch Quran/translation text —
   those stay on their edition system.
+
+## Amendment (2026-12-25): reminder wording lives in `core`
+
+OS notifications are worded by the shared reminder orchestration (ADR 0019),
+which web and mobile both call, so their text in every interface language lives
+in `packages/core/src/reminder-copy.ts` rather than in an app catalogue. An app
+passes its saved language as `locale`; English is the default. A new interface
+language has to be added there too.

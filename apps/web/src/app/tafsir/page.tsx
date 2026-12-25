@@ -21,8 +21,8 @@ export default async function TafsirPage() {
   }));
   return (
     <NoorPageFrame
-      title="Tafsir"
-      sub="Classical commentary on the meanings of the Quran"
+      titleKey="page.tafsir.title"
+      subKey="page.tafsir.sub"
       glyph="✷"
       back="/"
       maxW={760}

@@ -21,6 +21,8 @@ import { PRAYER_TRACKER_EVENT, readPrayerLog, today } from "../lib/prayer-tracke
 import { READING_EVENT, readReadingState } from "../lib/reading-goals";
 import { COLLECTIONS_EVENT, readCollections } from "../lib/collections";
 import { BADGES_EVENT, acknowledge, readAcknowledged } from "../lib/achievements";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 /** Underlying keys a badge/stat is derived from — re-run the stats+unlock pass
  * when any of them change live (e.g. a sync-applied change to another device's
@@ -89,8 +91,11 @@ const toastStyle: CSSProperties = {
  * match for the mobile Profile screen.
  */
 export function ProfileView() {
+  const tx = useT();
+  const { tf } = useIntl();
   const [s, setS] = useState<Stats>(ZERO);
-  const [toast, setToast] = useState<string | null>(null);
+  // Kept as data and worded at render, so it follows the interface language.
+  const [toast, setToast] = useState<{ id?: string; n: number } | null>(null);
   const showStreaks = useShowStreaks();
 
   useEffect(() => {
@@ -128,11 +133,7 @@ export function ProfileView() {
         );
         if (fresh.length > 0) {
           const first = fresh[0];
-          setToast(
-            fresh.length === 1 && first
-              ? `🎉 Unlocked: ${first.name}`
-              : `🎉 ${fresh.length} new badges unlocked!`,
-          );
+          setToast({ id: fresh.length === 1 ? first?.id : undefined, n: fresh.length });
           void acknowledge(unlockedIds(bs));
         }
       });
@@ -158,11 +159,14 @@ export function ProfileView() {
 
   const statCards: [string, string][] = [
     ...(showStreaks ? ([[String(s.hifzStreak), "Hifz streak"]] as [string, string][]) : []),
-    [String(s.memorized), s.memorized === 1 ? "Āyah memorized" : "Āyāt memorized"],
-    [String(s.surahsStarted), s.surahsStarted === 1 ? "Surah started" : "Surahs started"],
+    [String(s.memorized), s.memorized === 1 ? tx("profile.ayahOne") : tx("profile.ayahMany")],
+    [
+      String(s.surahsStarted),
+      s.surahsStarted === 1 ? tx("profile.surahOne") : tx("profile.surahMany"),
+    ],
     ...(showStreaks ? ([[String(s.prayerStreak), "Prayer streak"]] as [string, string][]) : []),
-    [`${s.names}/99`, "Names learned"],
-    [String(s.saved), "Saved verses"],
+    [`${s.names}/99`, tx("profile.namesLearned")],
+    [String(s.saved), tx("profile.savedVerses")],
   ];
 
   return (
@@ -210,10 +214,10 @@ export function ProfileView() {
               fontFamily: N.ui,
             }}
           >
-            Your journey
+            {tx("profile.journey")}
           </div>
           <div style={{ fontSize: 13.5, color: N.muted, marginTop: 3, fontFamily: N.ui }}>
-            Local-first — saved on this device
+            {tx("profile.local")}
           </div>
         </div>
       </div>
@@ -267,7 +271,7 @@ export function ProfileView() {
             fontFamily: N.ui,
           }}
         >
-          Achievements · {earned}/{badgeProgress.length}
+          {tx("profile.achievements")} {earned}/{badgeProgress.length}
         </div>
         <div
           style={{
@@ -279,7 +283,7 @@ export function ProfileView() {
           {badgeProgress.map(({ badge, unlocked }) => (
             <div
               key={badge.id}
-              title={badge.description}
+              title={tx(`ach.${badge.id}.desc` as MessageKey)}
               style={{
                 background: N.card,
                 border: `1px solid ${N.border}`,
@@ -318,7 +322,7 @@ export function ProfileView() {
                   fontFamily: N.ui,
                 }}
               >
-                {badge.name}
+                {tx(`ach.${badge.id}.title` as MessageKey)}
               </div>
               <div
                 style={{
@@ -328,7 +332,7 @@ export function ProfileView() {
                   fontFamily: N.ui,
                 }}
               >
-                {unlocked ? "Unlocked" : "Locked"}
+                {unlocked ? tx("profile.unlocked") : tx("profile.locked")}
               </div>
             </div>
           ))}
@@ -337,7 +341,9 @@ export function ProfileView() {
 
       {toast && (
         <div role="status" style={toastStyle}>
-          {toast}
+          {toast.id
+            ? tf("profile.unlockedOne", { name: tx(`ach.${toast.id}.title` as MessageKey) })
+            : tf("profile.unlockedMany", { n: toast.n })}
         </div>
       )}
     </div>

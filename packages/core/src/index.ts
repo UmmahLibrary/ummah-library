@@ -41,6 +41,7 @@ export * from "./privacy";
 export * from "./duas";
 export * from "./reading-goals";
 export * from "./reading-plans";
+export * from "./reminder-copy";
 export * from "./reminders";
 export * from "./backup";
 export * from "./sync";

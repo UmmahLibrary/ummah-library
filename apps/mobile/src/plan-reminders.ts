@@ -13,6 +13,7 @@ import {
 import { expoNotifier } from "./notifier";
 import { mobilePlanStore } from "./plan-store";
 import { mobileReminderStore } from "./reminder-store";
+import { readLocale } from "./i18n/locale-store";
 
 export async function readPlanReminderPref(): Promise<PlanReminderPref> {
   return (await mobileReminderStore.read()).plan;
@@ -24,11 +25,12 @@ export async function setPlanReminderPref(pref: PlanReminderPref): Promise<void>
 }
 
 /** (Re)schedule the active plan's daily reminder through the shared orchestration. */
-export function syncPlanReminder(): Promise<void> {
+export async function syncPlanReminder(): Promise<void> {
   return coreSyncPlanReminder({
     notifier: expoNotifier,
     reminders: mobileReminderStore,
     plans: mobilePlanStore,
     now: () => new Date(),
+    locale: await readLocale(),
   });
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BOOKMARKS_EVENT, readBookmarks } from "../lib/bookmarks";
 import { LAST_READ_EVENT, readLastRead } from "../lib/reader-prefs-store";
+import { useT } from "../i18n/I18nProvider";
 
 interface SurahRef {
   number: number;
@@ -13,6 +14,7 @@ interface SurahRef {
 
 /** Client-only "continue reading" + bookmarks, backed by the reader-prefs store. */
 export function ReadingShelf({ surahs }: { surahs: SurahRef[] }) {
+  const t = useT();
   const [lastRead, setLastRead] = useState<number | null>(null);
   const [bookmarks, setBookmarks] = useState<number[]>([]);
   const [ready, setReady] = useState(false);
@@ -41,7 +43,7 @@ export function ReadingShelf({ surahs }: { surahs: SurahRef[] }) {
     <section className="shelf">
       {last && (
         <Link href={`/surah/${last.number}`} className="shelf-continue">
-          <span className="shelf-label">Continue reading</span>
+          <span className="shelf-label">{t("shelf.continue")}</span>
           <span className="shelf-surah">
             {last.transliteration} · {last.englishName}
           </span>
@@ -49,7 +51,7 @@ export function ReadingShelf({ surahs }: { surahs: SurahRef[] }) {
       )}
       {bookmarks.length > 0 && (
         <div className="shelf-bookmarks">
-          <span className="shelf-label">Bookmarks</span>
+          <span className="shelf-label">{t("shelf.bookmarks")}</span>
           <div className="shelf-chips">
             {bookmarks.map((n) => {
               const s = byNumber.get(n);

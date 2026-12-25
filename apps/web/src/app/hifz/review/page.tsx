@@ -11,7 +11,7 @@ export default async function HifzReviewPage() {
   );
 
   return (
-    <NoorPageFrame title="Review" sub="Work through today's due āyāt" glyph="✦" back="/hifz">
+    <NoorPageFrame titleKey="page.review.title" subKey="page.review.sub" glyph="✦" back="/hifz">
       <HifzReview surahNames={surahNames} />
     </NoorPageFrame>
   );

@@ -7,6 +7,7 @@ import {
   groupTranslationsByLanguage,
 } from "@ummahlibrary/core";
 import { type EditionChoice, DEFAULT_EDITIONS, writeEditions } from "../lib/editions";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * "Manage translations" modal: search + language-grouped checklist + a "My
@@ -24,6 +25,7 @@ export function TranslationSettings({
   onChange: (next: Set<string>) => void;
   onClose: () => void;
 }) {
+  const tx = useT();
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -38,14 +40,8 @@ export function TranslationSettings({
   }, [onClose]);
 
   const matches = useMemo(() => filterTranslations(editions, query), [editions, query]);
-  const groups: LanguageGroup[] = useMemo(
-    () => groupTranslationsByLanguage(matches),
-    [matches],
-  );
-  const chosen = useMemo(
-    () => editions.filter((e) => selected.has(e.id)),
-    [editions, selected],
-  );
+  const groups: LanguageGroup[] = useMemo(() => groupTranslationsByLanguage(matches), [matches]);
+  const chosen = useMemo(() => editions.filter((e) => selected.has(e.id)), [editions, selected]);
 
   function commit(next: Set<string>): void {
     if (next.size === 0) next.add(DEFAULT_EDITIONS[0]!); // never hide everything
@@ -65,37 +61,34 @@ export function TranslationSettings({
       className="ts-overlay"
       role="dialog"
       aria-modal="true"
-      aria-label="Manage translations"
+      aria-label={tx("trans.manage")}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div className="ts-panel">
         <div className="ts-head">
-          <h2 className="ts-title">Translations</h2>
-          <button type="button" className="ts-close" aria-label="Close" onClick={onClose}>
+          <h2 className="ts-title">{tx("rmode.translations")}</h2>
+          <button type="button" className="ts-close" aria-label={tx("ui.close")} onClick={onClose}>
             ✕
           </button>
         </div>
 
-        <p className="ts-hint">
-          The Verse tab shows every translation you add here at once; the Translations tab (Reading
-          view) shows one at a time — pick which below its dropdown.
-        </p>
+        <p className="ts-hint">{tx("trans.how")}</p>
 
         <input
           ref={searchRef}
           type="search"
           className="ts-search"
-          placeholder="Search by name, author, or language…"
+          placeholder={tx("trans.search")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search translations"
+          aria-label={tx("trans.searchLabel")}
         />
 
         {chosen.length > 0 && (
           <section className="ts-section">
-            <h3 className="ts-group-title">My Translations</h3>
+            <h3 className="ts-group-title">{tx("trans.mine")}</h3>
             <div className="ts-selected">
               {chosen.map((e) => (
                 <button
@@ -113,7 +106,12 @@ export function TranslationSettings({
         )}
 
         <div className="ts-groups">
-          {groups.length === 0 && <p className="ts-empty">No translations match “{query}”.</p>}
+          {groups.length === 0 && (
+            <p className="ts-empty">
+              {tx("trans.noMatch")}
+              {query}”.
+            </p>
+          )}
           {groups.map((group) => (
             <section key={group.code} className="ts-section">
               <h3 className="ts-group-title">
@@ -128,11 +126,7 @@ export function TranslationSettings({
                   return (
                     <li key={t.id}>
                       <label className="ts-row">
-                        <input
-                          type="checkbox"
-                          checked={isOn}
-                          onChange={() => toggle(t.id)}
-                        />
+                        <input type="checkbox" checked={isOn} onChange={() => toggle(t.id)} />
                         <span className="ts-name">{t.name}</span>
                         <span className="ts-author">{t.author}</span>
                       </label>

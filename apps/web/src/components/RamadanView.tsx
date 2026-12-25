@@ -6,7 +6,6 @@ import {
   type Coordinates,
   type PrayerTimings,
   gregorianToHijri,
-  hijriMonth,
   keptFastDays,
   migrateRamadanFasts,
   pagesReadBetween,
@@ -22,12 +21,15 @@ import { RAMADAN_EVENT, readWorship, toggleFast, toggleWorship } from "../lib/ra
 import { readFastsRaw } from "../lib/ramadan-store";
 import { readReadingState } from "../lib/reading-goals";
 import { HIJRI_ADJUST_KEY, readHijriAdjust } from "../lib/hijri";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
+import { formatHijriFor } from "../i18n/format";
 
-const WORSHIP: { key: string; label: string; icon: IconName }[] = [
-  { key: "suhur", label: "Suhūr", icon: "sun" },
-  { key: "fajr", label: "Fajr in jamāʿah", icon: "moon" },
-  { key: "quran", label: "Qurʾān juzʾ", icon: "book" },
-  { key: "tarawih", label: "Tarāwīḥ", icon: "moon" },
+const WORSHIP: { key: string; label: MessageKey; icon: IconName }[] = [
+  { key: "suhur", label: "ram.suhur", icon: "sun" },
+  { key: "fajr", label: "ram.jamaah", icon: "moon" },
+  { key: "quran", label: "ram.juz", icon: "book" },
+  { key: "tarawih", label: "ram.tarawih", icon: "moon" },
 ];
 
 function localDate(d: Date): string {
@@ -64,6 +66,8 @@ const sectionLabel = {
 /** Ramaḍān hub — live ifṭār countdown, fasting progress, and a daily worship
  *  checklist. Mirrors the mobile screen; local-first (ADR 0006). */
 export function RamadanView() {
+  const tx = useT();
+  const { tf, num, locale } = useIntl();
   const [now, setNow] = useState(() => new Date());
   const [timings, setTimings] = useState<PrayerTimings | null>(null);
   const [coords, setCoords] = useState<Coordinates | null>(null);
@@ -144,10 +148,10 @@ export function RamadanView() {
       : 0;
 
   const stats: [string, string][] = [
-    [`${fastsKept}/30`, "Fasts kept"],
-    [isRamadan ? `${ramadanDay}/30` : "—", "Day of Ramaḍān"],
-    [`${khatmPct}%`, "Khatm progress"],
-    [isRamadan ? `${worshipDone}/4` : "—", "Today’s worship"],
+    [`${fastsKept}/30`, tx("stat.fastsKept")],
+    [isRamadan ? `${ramadanDay}/30` : "—", tx("stat.ramadanDay")],
+    [`${khatmPct}%`, tx("stat.khatm")],
+    [isRamadan ? `${worshipDone}/4` : "—", tx("ram.worship")],
   ];
 
   return (
@@ -162,8 +166,8 @@ export function RamadanView() {
         }}
       >
         {isRamadan
-          ? `${ramadanDay} Ramaḍān ${hijri.year} AH`
-          : `${hijri.day} ${hijriMonth(hijri.month).name} ${hijri.year} AH`}
+          ? tf("ram.dateLine", { day: num(ramadanDay ?? 0), year: String(hijri.year) })
+          : formatHijriFor(hijri, locale)}
       </div>
 
       {/* Ifṭār countdown hero */}
@@ -202,7 +206,7 @@ export function RamadanView() {
                 fontFamily: N.ui,
               }}
             >
-              {beforeIftar ? "Time until Ifṭār" : "Ifṭār has begun"}
+              {beforeIftar ? tx("ram.untilIftar") : tx("ram.begun")}
             </div>
             <div
               style={{
@@ -214,7 +218,7 @@ export function RamadanView() {
                 fontFamily: N.ui,
               }}
             >
-              {beforeIftar ? countdown(iftar, now) : "🌙 Iftar mubarak"}
+              {beforeIftar ? countdown(iftar, now) : tx("ram.mubarak")}
             </div>
             <div
               style={{
@@ -226,8 +230,12 @@ export function RamadanView() {
                 fontFamily: N.ui,
               }}
             >
-              <span>Suhūr {fmtPrayerTime(timings!.fajr, coords)}</span>
-              <span>Ifṭār {fmtPrayerTime(timings!.maghrib, coords)}</span>
+              <span>
+                {tx("ram.suhur")} {fmtPrayerTime(timings!.fajr, coords)}
+              </span>
+              <span>
+                {tx("ram.iftar")} {fmtPrayerTime(timings!.maghrib, coords)}
+              </span>
             </div>
             <div
               style={{
@@ -253,10 +261,10 @@ export function RamadanView() {
                 fontFamily: N.ui,
               }}
             >
-              Ifṭār countdown
+              {tx("ram.countdown")}
             </div>
             <div style={{ fontSize: 14.5, color: N.muted, marginTop: 10, fontFamily: N.ui }}>
-              {coords ? "Loading today’s times…" : "Set your location to see suhūr & ifṭār times."}
+              {coords ? tx("ram.loading") : tx("ram.setFor")}
             </div>
             {!coords && (
               <Link
@@ -274,7 +282,7 @@ export function RamadanView() {
                   fontFamily: N.ui,
                 }}
               >
-                Set location
+                {tx("ram.setLocation")}
               </Link>
             )}
           </div>
@@ -304,16 +312,19 @@ export function RamadanView() {
       </div>
 
       {/* Fasting grid */}
-      <div style={sectionLabel}>Fasting · Ramaḍān {fastYear}</div>
+      <div style={sectionLabel}>
+        {tx("ram.fasting")} {fastYear}
+      </div>
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(10, 1fr)",
-          gap: 7,
+          // minmax(0, …) lets ten columns shrink to fit a 320px phone.
+          gridTemplateColumns: "repeat(10, minmax(0, 1fr))",
+          gap: "clamp(3px, 1.6vw, 7px)",
           background: N.card,
           border: `1px solid ${N.border}`,
           borderRadius: 14,
-          padding: 14,
+          padding: "clamp(8px, 3vw, 14px)",
         }}
       >
         {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => {
@@ -324,10 +335,11 @@ export function RamadanView() {
               key={d}
               type="button"
               onClick={() => setFasts(toggleFast(fastYear, d))}
-              aria-label={`Fast day ${d}`}
+              aria-label={tf("ram.fastDay", { n: d })}
               aria-pressed={done}
               style={{
                 aspectRatio: "1",
+                padding: 0,
                 borderRadius: 8,
                 border: `1px solid ${isToday && !done ? N.gold : done ? "transparent" : N.borderSoft}`,
                 background: done ? N.goldGrad : "transparent",
@@ -355,7 +367,7 @@ export function RamadanView() {
               margin: "22px 0 12px",
             }}
           >
-            <span style={{ ...sectionLabel, margin: 0 }}>Today’s worship</span>
+            <span style={{ ...sectionLabel, margin: 0 }}>{tx("ram.worship")}</span>
             <span style={{ fontSize: 12.5, fontWeight: 700, color: N.gold, fontFamily: N.ui }}>
               {worshipDone}/4
             </span>
@@ -414,7 +426,7 @@ export function RamadanView() {
                       fontFamily: N.ui,
                     }}
                   >
-                    {w.label}
+                    {tx(w.label)}
                   </span>
                 </button>
               );

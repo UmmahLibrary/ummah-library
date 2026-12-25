@@ -16,8 +16,8 @@ export default async function AdhkarPage() {
 
   return (
     <NoorPageFrame
-      title="Adhkār"
-      sub="Morning & evening remembrances"
+      titleKey="page.adhkar.title"
+      subKey="page.adhkar.sub"
       glyph="☼"
       back="/"
       maxW={760}

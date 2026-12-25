@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { LOCALE_EVENT } from "../i18n/locale-store";
 import { PRAYER_REMINDERS_KEY, syncPrayerReminders } from "../lib/prayer-reminders";
 import { WebNotifier } from "../lib/web-notifier";
 
@@ -22,11 +23,13 @@ export function PrayerReminderScheduler() {
 
     run();
     window.addEventListener(PRAYER_REMINDERS_KEY, run);
+    window.addEventListener(LOCALE_EVENT, run);
     const tick = setInterval(run, 15 * 60 * 1000);
 
     return () => {
       cancelled = true;
       window.removeEventListener(PRAYER_REMINDERS_KEY, run);
+      window.removeEventListener(LOCALE_EVENT, run);
       clearInterval(tick);
       void notifier.cancelAll();
     };

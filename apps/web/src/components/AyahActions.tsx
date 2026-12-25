@@ -421,7 +421,7 @@ export function AyahActions({
               opacity: 0.85,
             }}
           >
-            ✦ Hifz
+            {t("ayah.hifzAdd")}
           </span>
         )}
       </div>

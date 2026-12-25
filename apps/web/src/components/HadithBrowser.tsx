@@ -10,6 +10,7 @@ import {
   searchText,
 } from "@ummahlibrary/core";
 import { N, Icon, Khatam, STATUS_HUES, readableHue } from "@ummahlibrary/ui";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 interface Collection {
   id: string;
@@ -68,7 +69,7 @@ const GRADE_COLOR: Record<HadithGrade, string> = {
   unknown: readableHue(STATUS_HUES.neutral),
 };
 const GRADE_FILTERS: { key: "all" | HadithGrade; label: string }[] = [
-  { key: "all", label: "All grades" },
+  { key: "all", label: "hadith.allGrades" },
   { key: "sahih", label: "Ṣaḥīḥ" },
   { key: "hasan", label: "Ḥasan" },
   { key: "daif", label: "Ḍaʿīf" },
@@ -125,6 +126,8 @@ function Chip({
 }
 
 export function HadithBrowser({ collections }: { collections: Collection[] }) {
+  const t = useT();
+  const { tf } = useIntl();
   const [query, setQuery] = useState("");
   const [book, setBook] = useState<"all" | string>("all");
   const [grade, setGrade] = useState<"all" | HadithGrade>("all");
@@ -225,8 +228,8 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
           type="search"
           value={query}
           onChange={(e) => run(e.target.value)}
-          placeholder="Search hadith — a word, phrase, narrator, or reference…"
-          aria-label="Search hadith"
+          placeholder={t("hadith.searchPlaceholder")}
+          aria-label={t("hadith.searchLabel")}
           style={{
             flex: 1,
             minWidth: 0,
@@ -242,7 +245,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
           <button
             type="button"
             onClick={() => run("")}
-            aria-label="Clear search"
+            aria-label={t("search.clear")}
             style={{
               background: "none",
               border: "none",
@@ -269,7 +272,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
             fontFamily: N.ui,
           }}
         >
-          BOOK
+          {t("hadith.book")}
         </span>
         <Chip
           on={book === "all"}
@@ -278,7 +281,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
             setBook("all");
           }}
         >
-          All
+          {t("search.all")}
         </Chip>
         {ordered.map((c) => (
           <Chip
@@ -311,7 +314,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
             fontFamily: N.ui,
           }}
         >
-          GRADE
+          {t("hadith.grade")}
         </span>
         {GRADE_FILTERS.map((g) => (
           <Chip
@@ -322,7 +325,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
               setGrade(g.key);
             }}
           >
-            {g.label}
+            {g.key === "all" ? t("hadith.allGrades") : g.label}
           </Chip>
         ))}
       </div>
@@ -341,7 +344,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
               fontFamily: N.ui,
             }}
           >
-            Collections
+            {t("hadith.collections")}
           </div>
           <div
             style={{
@@ -417,9 +420,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
                       fontFamily: N.ui,
                     }}
                   >
-                    {loaded[c.id]
-                      ? `${loaded[c.id]!.hadiths.length.toLocaleString("en")} hadith`
-                      : "…"}
+                    {loaded[c.id] ? tf("hadith.count", { n: loaded[c.id]!.hadiths.length }) : "…"}
                   </div>
                 </button>
               );
@@ -440,18 +441,18 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
             }}
           >
             <div style={{ fontSize: 13.5, color: N.muted, fontFamily: N.ui }}>
-              <span style={{ color: N.fg, fontWeight: 700 }}>{results.length}</span> result
-              {results.length !== 1 ? "s" : ""}
+              <span style={{ color: N.fg, fontWeight: 700 }}>{results.length}</span>{" "}
+              {t("search.resultsFor")}
               {q && (
                 <>
                   {" "}
-                  for “<span style={{ color: N.gold }}>{q}</span>”
+                  “<span style={{ color: N.gold }}>{q}</span>”
                 </>
               )}
               {book !== "all" && <> in {shortName(book)}</>}
               {focus && <> · #{focus.number}</>}
               {!(focus ? loaded[focus.collection] : allLoaded) && (
-                <span style={{ color: N.faint }}> · indexing…</span>
+                <span style={{ color: N.faint }}> {t("hadith.indexing")}</span>
               )}
             </div>
             <button
@@ -470,7 +471,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
                 gap: 6,
               }}
             >
-              <Icon name="close" size={15} color={N.gold} /> Clear
+              <Icon name="close" size={15} color={N.gold} /> {t("ui.clear")}
             </button>
           </div>
 
@@ -589,7 +590,7 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
                 cursor: "pointer",
               }}
             >
-              Show more ({results.length - visible} more)
+              {tf("search.showMore", { n: results.length - visible })}
             </button>
           )}
 
@@ -606,10 +607,10 @@ export function HadithBrowser({ collections }: { collections: Collection[] }) {
                 <Khatam size={54} color={N.goldDim} sw={1.2} />
               </div>
               <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, fontFamily: N.ui }}>
-                No hadith found
+                {t("hadith.none")}
               </div>
               <div style={{ fontSize: 14, color: N.muted, fontFamily: N.ui }}>
-                Try a different word, or remove a filter.
+                {t("hadith.noneHint")}
               </div>
             </div>
           )}

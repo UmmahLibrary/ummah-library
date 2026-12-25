@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { PRIVACY_INTRO, PRIVACY_SECTIONS, PRIVACY_UPDATED } from "@ummahlibrary/core";
 import { NoorPageFrame } from "../../components/NoorPageFrame";
+import { T } from "../../i18n/T";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -33,8 +34,8 @@ function inline(text: string, k: string): ReactNode[] {
 export default function PrivacyPage() {
   return (
     <NoorPageFrame
-      title="Privacy Policy"
-      sub="What we collect — and what we don’t"
+      titleKey="page.privacy.title"
+      subKey="page.privacy.sub"
       glyph="🔒"
       back="/"
       maxW={720}
@@ -64,7 +65,7 @@ export default function PrivacyPage() {
       ))}
 
       <p style={{ marginTop: 32, color: "var(--faint, #6b7280)", fontSize: "0.85rem" }}>
-        Last updated {PRIVACY_UPDATED}.
+        <T k="privacy.updated" /> {PRIVACY_UPDATED}.
       </p>
     </NoorPageFrame>
   );

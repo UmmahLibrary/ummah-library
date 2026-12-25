@@ -568,7 +568,7 @@ export function ReadingAudio({
     <button
       type="button"
       onClick={cycleRate}
-      title="Playback speed"
+      title={t("audio.speed")}
       aria-label={`Playback speed ${rateLabel(rate)}`}
       style={{ ...ctrlStyle, color: rate !== 1 ? N.gold : N.muted, minWidth: 40 }}
     >
@@ -580,7 +580,7 @@ export function ReadingAudio({
       type="button"
       onClick={() => setShowRange((v) => !v)}
       aria-pressed={showRange}
-      title="Repeat a range of āyāt (A–B)"
+      title={t("audio.range")}
       style={{ ...ctrlStyle, color: showRange ? N.gold : N.muted }}
     >
       A–B
@@ -597,17 +597,17 @@ export function ReadingAudio({
       disabled={download !== null || allSaved}
       aria-label={
         download
-          ? `Downloading ${downloadPct}%`
+          ? tf("audio.pct", { pct: downloadPct })
           : allSaved
-            ? "Saved for offline listening"
-            : "Download for offline listening"
+            ? t("audio.saved")
+            : t("audio.download")
       }
       title={
         download
-          ? `Downloading… ${downloadPct}%`
+          ? tf("audio.downloading", { pct: downloadPct })
           : allSaved
-            ? "Saved for offline listening"
-            : "Download for offline listening"
+            ? t("audio.saved")
+            : t("audio.download")
       }
       style={{
         ...ctrlStyle,
@@ -635,9 +635,9 @@ export function ReadingAudio({
         color: N.muted,
       }}
     >
-      <span style={{ fontWeight: 600, color: N.fg }}>Repeat</span>
+      <span style={{ fontWeight: 600, color: N.fg }}>{t("audio.repeat")}</span>
       <select
-        aria-label="From āyah"
+        aria-label={t("audio.fromAyah")}
         value={fromVal}
         onChange={(e) => setRangeFrom(e.target.value)}
         style={selStyle}
@@ -650,7 +650,7 @@ export function ReadingAudio({
       </select>
       <span aria-hidden>→</span>
       <select
-        aria-label="To āyah"
+        aria-label={t("audio.toAyah")}
         value={toVal}
         onChange={(e) => setRangeTo(e.target.value)}
         style={selStyle}
@@ -662,7 +662,7 @@ export function ReadingAudio({
         ))}
       </select>
       <select
-        aria-label="Repeat count"
+        aria-label={t("audio.count")}
         value={String(repeatCount)}
         onChange={(e) => setRepeatCount(Number(e.target.value))}
         style={selStyle}
@@ -688,7 +688,7 @@ export function ReadingAudio({
           padding: "6px 12px",
         }}
       >
-        ▶ Loop range
+        {t("audio.loopRange")}
       </button>
     </div>
   ) : null;
@@ -902,31 +902,31 @@ export function ReadingAudio({
       </span>
       <div className="audio-bar">
         <button type="button" className="audio-play" onClick={toggle} aria-pressed={isPlaying}>
-          {isPlaying ? "❚❚ Pause" : "▶ Play"}
+          {isPlaying ? t("audio.pause") : t("audio.play")}
         </button>
         <button
           type="button"
           className={loop ? "chip chip--on" : "chip"}
           onClick={toggleLoop}
           aria-pressed={loop}
-          title="Repeat the surah continuously"
+          title={t("audio.loopSurah")}
         >
-          🔁 Loop
+          {t("audio.loop")}
         </button>
         {speedButton}
         {rangeButton}
         {downloadButton}
         <span className="audio-status">
           {current
-            ? `Playing ${current}`
+            ? tf("audio.playing", { what: current })
             : failed
               ? t("dock.cantPlay")
-              : "Tap ▶ to play one āyah, or its number to play on"}
+              : t("audio.hint")}
         </span>
         {reciters.length > 1 && (
           <select
             className="audio-reciter"
-            aria-label="Reciter"
+            aria-label={t("audio.reciter")}
             value={reciterId}
             onChange={(e) => {
               setReciterId(e.target.value);

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon, N } from "@ummahlibrary/ui";
 import { TAFSIR_KEY, readTafsir } from "../lib/tafsir";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 interface TafsirMeta {
   id: string;
@@ -54,6 +55,8 @@ export function TafsirSample({
   tafsirs: TafsirMeta[];
   surahs: TafsirSurah[];
 }) {
+  const tx = useT();
+  const { tf } = useIntl();
   const [tafsirId, setTafsirId] = useState(tafsirs[0]?.id ?? "");
   const [surah, setSurah] = useState(1);
   const [aya, setAya] = useState(1);
@@ -61,7 +64,8 @@ export function TafsirSample({
   const [entries, setEntries] = useState<Record<number, string> | null>(null);
   const [failed, setFailed] = useState(false);
   const ayahCount = surahs.find((s) => s.number === surah)?.ayahCount ?? 1;
-  const surahName = surahs.find((s) => s.number === surah)?.transliteration ?? `Surah ${surah}`;
+  const surahName =
+    surahs.find((s) => s.number === surah)?.transliteration ?? tf("ui.surahN", { n: surah });
 
   useEffect(() => {
     void readTafsir(tafsirs[0]?.id ?? "").then(setTafsirId);
@@ -104,7 +108,7 @@ export function TafsirSample({
     };
   }, [surah, tafsirId]);
 
-  const sourceName = tafsirs.find((t) => t.id === tafsirId)?.name ?? "Tafsir";
+  const sourceName = tafsirs.find((t) => t.id === tafsirId)?.name ?? tx("tafs.tafsir");
   const text = entries?.[aya] ?? "";
   const state: "loading" | "ready" | "empty" | "failed" = failed
     ? "failed"
@@ -133,7 +137,7 @@ export function TafsirSample({
         style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 16 }}
       >
         <select
-          aria-label="Surah"
+          aria-label={tx("tafs.surah")}
           value={surah}
           onChange={(e) => go(Number(e.target.value), 1)}
           style={{ ...selectStyle, flex: "1 1 200px" }}
@@ -145,35 +149,38 @@ export function TafsirSample({
           ))}
         </select>
         <select
-          aria-label="Āyah"
+          aria-label={tx("tafs.ayah")}
           value={aya}
           onChange={(e) => setAya(Number(e.target.value))}
           style={selectStyle}
         >
           {Array.from({ length: ayahCount }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
-              Āyah {n}
+              {tx("tafs.ayah")} {n}
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          onClick={prev}
-          disabled={surah === 1 && aya === 1}
-          aria-label="Previous āyah"
-          style={stepBtn}
-        >
-          ‹
-        </button>
-        <button
-          type="button"
-          onClick={next}
-          disabled={surah === 114 && aya === ayahCount}
-          aria-label="Next āyah"
-          style={stepBtn}
-        >
-          ›
-        </button>
+        {/* One unit, so the two arrows never wrap onto separate lines. */}
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            type="button"
+            onClick={prev}
+            disabled={surah === 1 && aya === 1}
+            aria-label={tx("tafs.prevAyah")}
+            style={stepBtn}
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            disabled={surah === 114 && aya === ayahCount}
+            aria-label={tx("tafs.nextAyah")}
+            style={stepBtn}
+          >
+            ›
+          </button>
+        </div>
       </div>
       <div
         style={{
@@ -197,7 +204,7 @@ export function TafsirSample({
             marginBottom: 18,
           }}
         >
-          {surahName} · Āyah {aya}
+          {surahName} · {tf("hifz.ayahN", { n: aya })}
         </div>
         <div
           className="noor-quran"
@@ -225,7 +232,7 @@ export function TafsirSample({
             marginBottom: 12,
           }}
         >
-          Tafsīr · {sourceName}
+          {tx("tc.tafsir")} · {sourceName}
         </div>
         <div
           aria-live="polite"
@@ -240,11 +247,11 @@ export function TafsirSample({
           }}
         >
           {state === "loading"
-            ? "Loading commentary…"
+            ? tx("tafs.loading")
             : state === "failed"
-              ? `Couldn’t load ${sourceName} right now.`
+              ? tf("tafs.fail", { name: sourceName })
               : state === "empty"
-                ? "No commentary for this āyah in this edition — it may be explained together with a neighbouring āyah."
+                ? tx("tafs.none")
                 : text}
         </div>
       </div>
@@ -266,7 +273,8 @@ export function TafsirSample({
           textDecoration: "none",
         }}
       >
-        Read {surahName} {surah}:{aya} in the reader <Icon name="arrowR" size={16} color={N.gold} />
+        {tf("tafs.readIn", { ref: `${surahName} ${surah}:${aya}` })}{" "}
+        <Icon name="arrowR" size={16} color={N.gold} />
       </Link>
     </>
   );

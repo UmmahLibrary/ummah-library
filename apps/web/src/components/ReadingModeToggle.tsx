@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { READING_MODE_EVENT, writeReadingMode } from "../lib/reader-prefs";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Reading mode, mirroring Quran.com's two-level control:
@@ -18,6 +19,7 @@ const MODES: readonly Mode[] = ["translation", "reading", "reading-tr"];
 const isMode = (v: unknown): v is Mode => MODES.includes(v as Mode);
 
 export function ReadingModeToggle() {
+  const t = useT();
   const [mode, setMode] = useState<Mode>("translation");
 
   useEffect(() => {
@@ -46,14 +48,14 @@ export function ReadingModeToggle() {
 
   return (
     <div className="mode-toggle-wrap">
-      <div className="mode-toggle" role="group" aria-label="Reading mode">
+      <div className="mode-toggle" role="group" aria-label={t("rmode.label")}>
         <button
           type="button"
           className={mode === "translation" ? "chip chip--on" : "chip"}
           aria-pressed={mode === "translation"}
           onClick={() => choose("translation")}
         >
-          Verse by verse
+          {t("rmode.verse")}
         </button>
         <button
           type="button"
@@ -62,19 +64,19 @@ export function ReadingModeToggle() {
           // Entering reading mode keeps the last reading sub-choice, default Arabic.
           onClick={() => choose(mode === "reading-tr" ? "reading-tr" : "reading")}
         >
-          Reading
+          {t("rmode.reading")}
         </button>
       </div>
 
       {isReading && (
-        <div className="mode-toggle mode-toggle--sub" role="group" aria-label="Reading content">
+        <div className="mode-toggle mode-toggle--sub" role="group" aria-label={t("rmode.content")}>
           <button
             type="button"
             className={mode === "reading" ? "chip chip--on" : "chip"}
             aria-pressed={mode === "reading"}
             onClick={() => choose("reading")}
           >
-            Arabic
+            {t("rmode.arabic")}
           </button>
           <button
             type="button"
@@ -82,7 +84,7 @@ export function ReadingModeToggle() {
             aria-pressed={mode === "reading-tr"}
             onClick={() => choose("reading-tr")}
           >
-            Translations
+            {t("rmode.translations")}
           </button>
         </div>
       )}

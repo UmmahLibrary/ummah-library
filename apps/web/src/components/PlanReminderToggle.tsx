@@ -11,13 +11,15 @@ import {
 import { WebNotifier } from "../lib/web-notifier";
 import { webPrayerTimingsProvider } from "../lib/prayer-timings-provider";
 import { onRadioGroupKeyDown, radioTabIndex } from "../lib/radio-group";
+import { useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 /** When the daily nudge comes: anchored to a prayer, or a clock time (ADR 0041). */
-const ANCHORS: { value: string; label: string }[] = [
-  { value: "after:fajr", label: "After Fajr" },
-  { value: "after:maghrib", label: "After Maghrib" },
-  { value: "after:isha", label: "After ʿIshāʾ" },
-  { value: "clock", label: "At a time I choose" },
+const ANCHORS: { value: string; label: MessageKey }[] = [
+  { value: "after:fajr", label: "ui.afterFajr" },
+  { value: "after:maghrib", label: "ui.afterMaghrib" },
+  { value: "after:isha", label: "ui.afterIsha" },
+  { value: "clock", label: "plans.atChosen" },
 ];
 
 const notifier = new WebNotifier();
@@ -30,6 +32,7 @@ const fmtDay = (d: Date) => (d.toDateString() === new Date().toDateString() ? "t
  * time, delivered locally while a tab is open. Lives in the active-plan card.
  */
 export function PlanReminderToggle() {
+  const tx = useT();
   const [on, setOn] = useState(false);
   const [time, setTime] = useState(DEFAULT_PLAN_REMINDER_TIME);
   const [denied, setDenied] = useState(false);
@@ -86,10 +89,11 @@ export function PlanReminderToggle() {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Icon name="bell" size={17} color={on ? N.gold : N.muted} sw={1.8} />
           <div>
-            <strong style={{ color: N.fg, fontFamily: N.ui, fontSize: 14 }}>Daily reminder</strong>
+            <strong style={{ color: N.fg, fontFamily: N.ui, fontSize: 14 }}>
+              {tx("plans.reminder")}
+            </strong>
             <p style={{ margin: "2px 0 0", color: N.muted, fontSize: 12.5, fontFamily: N.ui }}>
-              One gentle nudge a day for today’s portion, at a time you choose. Works while Ummah
-              Library is open.
+              {tx("plans.reminderNote")}
             </p>
           </div>
         </div>
@@ -112,7 +116,7 @@ export function PlanReminderToggle() {
             cursor: "pointer",
           }}
         >
-          {on ? "On" : "Off"}
+          {on ? tx("ui.on") : tx("ui.off")}
         </button>
       </div>
 
@@ -120,7 +124,7 @@ export function PlanReminderToggle() {
         <div style={{ display: "grid", gap: 10, marginTop: 14 }}>
           <div
             role="radiogroup"
-            aria-label="When to remind me"
+            aria-label={tx("plans.remindWhen")}
             onKeyDown={onRadioGroupKeyDown}
             style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
           >
@@ -151,7 +155,7 @@ export function PlanReminderToggle() {
                     cursor: "pointer",
                   }}
                 >
-                  {a.label}
+                  {tx(a.label)}
                 </button>
               );
             })}
@@ -167,7 +171,7 @@ export function PlanReminderToggle() {
                 fontFamily: N.ui,
               }}
             >
-              Remind me at
+              {tx("plans.remindAt")}
               <input
                 type="time"
                 value={time}
@@ -190,11 +194,11 @@ export function PlanReminderToggle() {
           )}
           {next ? (
             <span style={{ color: N.muted, fontSize: 14, fontFamily: N.ui }}>
-              Next: {fmtDay(next)} at {fmtTime(next)}
+              {tx("sunnah.next")} {fmtDay(next)} at {fmtTime(next)}
             </span>
           ) : isPrayerAnchor(time) ? (
             <span style={{ color: N.muted, fontSize: 14, fontFamily: N.ui }}>
-              Set your location in Prayer Times so we know when{" "}
+              {tx("plans.needLocation")}{" "}
               {ANCHORS.find((a) => a.value === time)?.label.replace("After ", "")} is.
             </span>
           ) : null}
@@ -203,7 +207,7 @@ export function PlanReminderToggle() {
 
       {on && denied && (
         <p style={{ margin: "12px 0 0", color: N.faint, fontSize: 12.5, fontFamily: N.ui }}>
-          Notifications are blocked in your browser — enable them in site settings to get the nudge.
+          {tx("ui.notifBlocked")}
         </p>
       )}
     </div>

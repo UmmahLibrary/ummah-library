@@ -15,6 +15,7 @@ import {
 import { N, Icon } from "@ummahlibrary/ui";
 import { useIntl } from "../i18n/I18nProvider";
 import { onTabListKeyDown } from "../lib/radio-group";
+import { useT } from "../i18n/I18nProvider";
 
 type Tab = "surah" | "juz" | "hizb" | "page";
 
@@ -37,6 +38,7 @@ export function GoToSheet({
   currentSurah?: number;
   onGo: (target: GoToTarget) => void;
 }) {
+  const tx = useT();
   const [query, setQuery] = useState("");
   const { t: tr, tf, num, dir } = useIntl();
   const [tab, setTab] = useState<Tab>("surah");
@@ -156,7 +158,7 @@ export function GoToSheet({
             placeholder={
               currentSurah
                 ? tf("goto.placeholderInSurah", { examples: "2:255, kahf, juz 15…" })
-                : "2:255, kahf, juz 15, page 300…"
+                : tx("goto.example")
             }
             value={query}
             aria-invalid={tried && !target}

@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export default function PrayerTrackerPage() {
   return (
     <NoorPageFrame
-      title="Prayer Tracker"
-      sub="Build consistency, one ṣalāh at a time"
+      titleKey="page.tracker.title"
+      subKey="page.tracker.sub"
       glyph="📿"
       back="/"
       maxW={820}

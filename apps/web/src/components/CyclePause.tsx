@@ -6,6 +6,7 @@ import { type HaidLog, currentPeriod, periodLength } from "@ummahlibrary/core";
 import { N } from "@ummahlibrary/ui";
 import { HAID_EVENT, readHaid, togglePause } from "../lib/haid";
 import { today } from "../lib/prayer-tracker";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 const card: CSSProperties = {
   background: N.card,
@@ -24,6 +25,8 @@ const fmt = (d: string): string =>
   new Date(`${d}T00:00:00`).toLocaleDateString([], { month: "short", day: "numeric" });
 
 export function CyclePause() {
+  const t = useT();
+  const { tf } = useIntl();
   const [ready, setReady] = useState(false);
   const [log, setLog] = useState<HaidLog>([]);
   const [todayStr, setTodayStr] = useState("");
@@ -44,7 +47,7 @@ export function CyclePause() {
 
   return (
     <div style={{ ...card, padding: 24, marginTop: 18 }}>
-      <div style={{ ...sectionLabel, marginBottom: 12 }}>Cycle pause · ḥayḍ</div>
+      <div style={{ ...sectionLabel, marginBottom: 12 }}>{t("cycle.title")}</div>
       <div
         style={{
           display: "flex",
@@ -56,17 +59,15 @@ export function CyclePause() {
       >
         <div style={{ minWidth: 0 }}>
           <div style={{ fontSize: 16, fontWeight: 800, color: current ? N.gold : N.fg }}>
-            {current ? `Paused — day ${days}` : "Tracking active"}
+            {current ? tf("cycle.pausedDay", { n: days ?? 0 }) : t("cycle.active")}
           </div>
           <div style={{ fontSize: 13, color: N.faint, marginTop: 4, maxWidth: 460 }}>
-            {current
-              ? `Since ${fmt(current.start)}. Prayers aren’t counted as missed and your streak is held.`
-              : "On your period? Start a pause — those days won’t break your streak or count as missed."}
+            {current ? tf("cycle.since", { date: fmt(current.start) }) : t("cycle.onPeriod")}
           </div>
         </div>
         <button
           type="button"
-          aria-label={current ? "End cycle pause" : "Start cycle pause"}
+          aria-label={current ? t("cycle.end") : t("cycle.start")}
           onClick={() => void togglePause(todayStr).then(setLog)}
           style={{
             padding: "10px 18px",
@@ -81,11 +82,11 @@ export function CyclePause() {
             whiteSpace: "nowrap",
           }}
         >
-          {current ? "End pause" : "Start pause"}
+          {current ? t("cycle.endShort") : t("cycle.startShort")}
         </button>
       </div>
       <p style={{ fontSize: 12, color: N.faint, marginTop: 14, marginBottom: 0 }}>
-        Any missed fasts in this time are made up later. Stored on your device.
+        {t("cycle.later")}
       </p>
     </div>
   );

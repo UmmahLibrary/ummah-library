@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function BookmarksPage() {
   return (
     <NoorPageFrame
-      title="Bookmarks"
-      sub="Your saved verses and collections"
+      titleKey="page.bookmarks.title"
+      subKey="page.bookmarks.sub"
       glyph="❑"
       back="/"
       maxW={860}

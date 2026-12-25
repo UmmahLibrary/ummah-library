@@ -5,6 +5,7 @@ import type { EditionChoice } from "../lib/editions";
 import { EDITIONS_KEY, editionLangCode, readEditions } from "../lib/editions";
 import { fetchCatalogue, fetchEditionSurah } from "../lib/catalogue";
 import { useIntl } from "../i18n/I18nProvider";
+import { useT } from "../i18n/I18nProvider";
 
 interface Line {
   id: string;
@@ -26,6 +27,7 @@ interface Line {
  * translation the label is noise (it repeats under every āyah).
  */
 export function AyahTranslations({ surah, aya }: { surah: number; aya: number }) {
+  const t = useT();
   const { tf } = useIntl();
   const [lines, setLines] = useState<Line[]>([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +87,7 @@ export function AyahTranslations({ surah, aya }: { surah: number; aya: number })
     return (
       // role="status": ARIA forbids aria-label on a bare <p>, and it announces
       // the swap when the translation arrives.
-      <p className="ayah-tr" role="status" aria-busy="true" aria-label="Loading translation">
+      <p className="ayah-tr" role="status" aria-busy="true" aria-label={t("ayah.loadingTr")}>
         <span className="skeleton-line" style={{ display: "block", maxWidth: "82%" }} />
       </p>
     );

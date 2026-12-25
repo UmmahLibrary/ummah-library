@@ -18,12 +18,7 @@ export default async function HifzPage() {
   }));
 
   return (
-    <NoorPageFrame
-      title="Ḥifẓ Review"
-      sub="Spaced-repetition memorization, tuned to your recall"
-      glyph="✦"
-      back="/"
-    >
+    <NoorPageFrame titleKey="page.hifz.title" subKey="page.hifz.sub" glyph="✦" back="/">
       <HifzDashboard surahs={surahMeta} />
     </NoorPageFrame>
   );

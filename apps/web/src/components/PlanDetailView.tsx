@@ -31,6 +31,8 @@ import {
   startPlan,
   todayStr,
 } from "../lib/reading-plan";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import { planText, portionText } from "../lib/plan-text";
 
 const RING = 52;
 const CIRC = 2 * Math.PI * RING;
@@ -62,6 +64,9 @@ const actionBtn = {
 } as const;
 
 export function PlanDetailView({ templateId }: { templateId: string }) {
+  const t = useT();
+  const intl = useIntl();
+  const { tf } = intl;
   const [plan, setPlan] = useState<ActivePlan | null>(null);
   const [ready, setReady] = useState(false);
   const [confirmAbandon, setConfirmAbandon] = useState(false);
@@ -106,7 +111,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             padding: "4px 0",
           }}
         >
-          ← All plans
+          {t("plans.all")}
         </Link>
 
         {isPlanComplete(plan) && (
@@ -146,7 +151,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                   {pct}%
                 </div>
                 <div style={{ fontSize: 12, color: N.faint, fontFamily: N.ui }}>
-                  Day {day} of {total}
+                  {tf("plan.dayOf", { day, total })}
                 </div>
               </div>
             </div>
@@ -158,11 +163,14 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
               <h1
                 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: N.fg, fontFamily: N.ui }}
               >
-                {plan.template.name}
+                {planText(intl, plan.template, "name")}
               </h1>
             </div>
             <p style={{ margin: "6px 0 0", color: N.muted, fontSize: 13.5, fontFamily: N.ui }}>
-              {plan.template.tag} · ends {planEndDate(plan)}
+              {tf("plan.ends", {
+                tag: planText(intl, plan.template, "tag"),
+                date: planEndDate(plan),
+              })}
             </p>
             {paused && (
               <span
@@ -179,7 +187,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                   fontFamily: N.ui,
                 }}
               >
-                ⏸ Paused
+                {t("plans.paused")}
               </span>
             )}
           </div>
@@ -208,7 +216,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
               style={{ ...actionBtn, borderColor: N.gold, color: N.gold }}
               onClick={() => void resumePlan()}
             >
-              <Icon name="play" size={14} color={N.gold} /> Resume
+              <Icon name="play" size={14} color={N.gold} /> {t("ui.resume")}
             </button>
           </div>
         ) : (
@@ -235,7 +243,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                   fontFamily: N.ui,
                 }}
               >
-                Today
+                {t("ui.today")}
               </div>
               <div
                 style={{
@@ -246,7 +254,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                   fontFamily: N.ui,
                 }}
               >
-                {portion.label}
+                {portionText(intl, portion)}
               </div>
             </div>
             <Link
@@ -260,15 +268,17 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                 textDecoration: "none",
               }}
             >
-              <Icon name="book" size={15} color={N.ink} sw={1.8} /> Read now
+              <Icon name="book" size={15} color={N.ink} sw={1.8} /> {t("plans.readNow")}
             </Link>
           </div>
         )}
 
         {!paused && behind < 0 && (
           <p style={{ marginTop: 12, color: N.muted, fontSize: 13, fontFamily: N.ui }}>
-            You’re {Math.abs(behind)} {Math.abs(behind) === 1 ? "day" : "days"} behind — re-pace
-            below to catch up gently.
+            {tf(Math.abs(behind) === 1 ? "plan.behindOne" : "plan.behindMany", {
+              n: Math.abs(behind),
+            })}{" "}
+            — {t("plan.repaceBelow")}
           </p>
         )}
 
@@ -284,7 +294,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             margin: "28px 0 12px",
           }}
         >
-          Your days
+          {t("plans.yourDays")}
         </h2>
         <div
           // The cells are colour only (a hover title isn't read or touchable):
@@ -295,7 +305,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             for (let d = 1; d <= total; d++) if (isDayComplete(plan, d)) done++;
             let missed = 0;
             for (let d = 1; d < day; d++) if (!isDayComplete(plan, d)) missed++;
-            return `Day ${Math.min(day, total)} of ${total}: ${done} done, ${missed} missed`;
+            return tf("plan.summary", { day: Math.min(day, total), total, done, missed });
           })()}
           style={{
             display: "grid",
@@ -312,7 +322,15 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             return (
               <div
                 key={d}
-                title={`Day ${d}${done ? " · done" : missed ? " · missed" : isToday ? " · today" : ""}`}
+                title={`${tf("plan.dayN", { day: d })}${
+                  done
+                    ? ` · ${t("ui.done")}`
+                    : missed
+                      ? ` · ${t("ui.missed")}`
+                      : isToday
+                        ? ` · ${t("ui.today")}`
+                        : ""
+                }`}
                 style={{
                   aspectRatio: "1 / 1",
                   borderRadius: 4,
@@ -334,9 +352,9 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             fontFamily: N.ui,
           }}
         >
-          <Legend swatch={N.gold} label="Done" />
-          <Legend swatch={N.cardHi} label="Missed" />
-          <Legend swatch="transparent" label="Upcoming" />
+          <Legend swatch={N.gold} label={t("ui.done")} />
+          <Legend swatch={N.cardHi} label={t("ui.missed")} />
+          <Legend swatch="transparent" label={t("ui.upcoming")} />
         </div>
 
         {/* Actions */}
@@ -351,7 +369,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             margin: "28px 0 12px",
           }}
         >
-          Manage
+          {t("plans.manage")}
         </h2>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <button
@@ -360,7 +378,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             style={actionBtn}
             onClick={() => void rebalancePlan()}
           >
-            <Icon name="repeat" size={14} color={N.fg} sw={1.8} /> Re-pace (keep end date)
+            <Icon name="repeat" size={14} color={N.fg} sw={1.8} /> {t("plans.repace")}
           </button>
           <button
             type="button"
@@ -368,7 +386,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             style={actionBtn}
             onClick={() => void extendPlanBy(7)}
           >
-            <Icon name="plus" size={14} color={N.fg} sw={1.8} /> Extend +1 week
+            <Icon name="plus" size={14} color={N.fg} sw={1.8} /> {t("plans.extend")}
           </button>
           {paused ? (
             <button
@@ -377,7 +395,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
               style={actionBtn}
               onClick={() => void resumePlan()}
             >
-              <Icon name="play" size={14} color={N.fg} /> Resume
+              <Icon name="play" size={14} color={N.fg} /> {t("ui.resume")}
             </button>
           ) : (
             <button
@@ -386,13 +404,13 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
               style={actionBtn}
               onClick={() => void pausePlan()}
             >
-              <Icon name="pause" size={14} color={N.fg} /> Pause
+              <Icon name="pause" size={14} color={N.fg} /> {t("ui.pause")}
             </button>
           )}
           {confirmAbandon ? (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <span style={{ color: N.muted, fontSize: 13, fontFamily: N.ui }}>
-                Abandon this plan?
+                {t("plans.abandonAsk")}
               </span>
               <button
                 type="button"
@@ -403,7 +421,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                   router.push("/plans");
                 }}
               >
-                Yes, abandon
+                {t("plans.yesAbandon")}
               </button>
               <button
                 type="button"
@@ -411,7 +429,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
                 style={actionBtn}
                 onClick={() => setConfirmAbandon(false)}
               >
-                Keep
+                {t("ui.keep")}
               </button>
             </span>
           ) : (
@@ -421,7 +439,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
               style={{ ...actionBtn, color: N.muted }}
               onClick={() => setConfirmAbandon(true)}
             >
-              <Icon name="close" size={14} color={N.muted} sw={1.8} /> Abandon
+              <Icon name="close" size={14} color={N.muted} sw={1.8} /> {t("ui.abandon")}
             </button>
           )}
         </div>
@@ -444,7 +462,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             padding: "4px 0",
           }}
         >
-          ← All plans
+          {t("plans.all")}
         </Link>
         <div
           style={{
@@ -458,11 +476,11 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Khatam size={28} color={N.gold} sw={1} opacity={0.7} />
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: N.fg, fontFamily: N.ui }}>
-              {template.name}
+              {planText(intl, template, "name")}
             </h1>
           </div>
           <p style={{ margin: "8px 0 0", color: N.muted, fontSize: 13.5, fontFamily: N.ui }}>
-            {template.tag} · {template.len}
+            {planText(intl, template, "tag")} · {planText(intl, template, "len")}
           </p>
           <p
             style={{
@@ -473,11 +491,11 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
               fontFamily: N.ui,
             }}
           >
-            {template.desc}
+            {planText(intl, template, "desc")}
           </p>
           {plan && (
             <p style={{ margin: "14px 0 0", color: N.faint, fontSize: 12.5, fontFamily: N.ui }}>
-              Starting this replaces your current plan ({plan.template.name}).
+              {tf("plan.replaces", { name: planText(intl, plan.template, "name") })}
             </p>
           )}
           <button
@@ -492,7 +510,7 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
             }}
             onClick={() => void startPlan(templateId)}
           >
-            <Icon name="book" size={15} color={N.ink} sw={1.8} /> Start this plan
+            <Icon name="book" size={15} color={N.ink} sw={1.8} /> {t("plans.startThis")}
           </button>
         </div>
       </div>
@@ -502,9 +520,9 @@ export function PlanDetailView({ templateId }: { templateId: string }) {
   // ── Unknown id (e.g. a custom plan that isn't active) ─────────────────────
   return (
     <div style={{ maxWidth: 480, margin: "40px auto", textAlign: "center" }}>
-      <p style={{ color: N.muted, fontSize: 14, fontFamily: N.ui }}>That plan isn’t available.</p>
+      <p style={{ color: N.muted, fontSize: 14, fontFamily: N.ui }}>{t("plans.unavailable")}</p>
       <Link href="/plans" style={{ color: N.gold, fontSize: 14, fontFamily: N.ui }}>
-        Browse reading plans →
+        {t("plans.browseLink")}
       </Link>
     </div>
   );

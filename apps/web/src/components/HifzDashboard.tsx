@@ -243,7 +243,7 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
         <div
           style={{ fontSize: 20, fontWeight: 800, color: N.fg, marginBottom: 10, fontFamily: N.ui }}
         >
-          Begin your ḥifẓ journey
+          {t("hifz.begin")}
         </div>
         <div
           style={{
@@ -255,15 +255,15 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
             fontFamily: N.ui,
           }}
         >
-          Open a{" "}
+          {t("hifz.openA")}{" "}
           <Link href="/" style={{ color: N.gold, fontWeight: 600 }}>
-            surah
+            {t("hifz.surah")}
           </Link>{" "}
-          and tap{" "}
+          {t("hifz.andTap")}{" "}
           <strong style={{ color: N.gold }}>
             {t("ayah.more")} → {t("ayah.memorize")}
           </strong>{" "}
-          on any āyah — it will appear here on a spaced-repetition schedule tuned to your recall.
+          {t("hifz.howItAppears")}
         </div>
       </div>
     );
@@ -279,15 +279,15 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
           gap: 12,
         }}
       >
-        <StatCard value={memorizedPct} label="Quran memorized" />
-        <StatCard value={String(dueCount)} label="Due today" />
+        <StatCard value={memorizedPct} label={t("hifz.quranMemorized")} />
+        <StatCard value={String(dueCount)} label={t("hifz.dueToday")} />
         {/* Streak counts are opt-in (ADR 0041); otherwise a gentle weekly count. */}
         {showStreaks ? (
-          <StatCard value={streak > 0 ? String(streak) : "—"} label="Days in a row" />
+          <StatCard value={streak > 0 ? String(streak) : "—"} label={t("hifz.daysInRow")} />
         ) : (
-          <StatCard value={`${reviewDays} of 7`} label="Days this week" />
+          <StatCard value={`${reviewDays} of 7`} label={t("hifz.daysThisWeek")} />
         )}
-        <StatCard value={String(totalTracked)} label="Āyāt tracked" />
+        <StatCard value={String(totalTracked)} label={t("hifz.tracked")} />
       </div>
 
       {/* CTA */}
@@ -307,15 +307,15 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
         >
           <div>
             <div style={{ fontSize: 17, fontWeight: 800, color: N.fg, fontFamily: N.ui }}>
-              {dueCount} {dueCount === 1 ? "āyah" : "āyāt"} ready for review
+              {dueCount} {dueCount === 1 ? "āyah" : "āyāt"} {t("hifz.ready")}
             </div>
             <div style={{ fontSize: 13, color: N.muted, marginTop: 4, fontFamily: N.ui }}>
-              A few minutes is all it takes.
+              {t("hifz.fewMinutes")}
             </div>
           </div>
           <Link href="/hifz/review">
             <Btn variant="gold" icon="play">
-              Start review
+              {t("hifz.startReview")}
             </Btn>
           </Link>
         </div>
@@ -334,7 +334,7 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
             marginBottom: 10,
           }}
         >
-          Review queue
+          {t("hifz.queue")}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {queue.map((item) => (
@@ -395,7 +395,8 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
                       }}
                     >
                       {item.trackedCount} / {item.ayahCount} āyāt ·{" "}
-                      {Math.round(item.avgStrength * 100)}% strength
+                      {Math.round(item.avgStrength * 100)}
+                      {t("hifz.strength")}
                     </span>
                   </div>
                 </div>
@@ -415,7 +416,7 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
                         fontFamily: N.ui,
                       }}
                     >
-                      {item.dueCount} due
+                      {item.dueCount} {t("hifz.due")}
                     </span>
                   ) : (
                     <span
@@ -444,7 +445,7 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
             marginBottom: 10,
           }}
         >
-          Review activity
+          {t("hifz.activity")}
         </div>
         <div
           style={{
@@ -467,9 +468,10 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
           >
             {showStreaks ? (
               <span style={{ fontSize: 12.5, color: N.faint, fontFamily: N.ui }}>
-                Longest streak:{" "}
+                {t("hifz.longest")}{" "}
                 <strong style={{ color: N.gold }}>
-                  {longestStreak} day{longestStreak === 1 ? "" : "s"}
+                  {longestStreak} {t("hifz.day")}
+                  {longestStreak === 1 ? "" : "s"}
                 </strong>
               </span>
             ) : (
@@ -485,14 +487,14 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
                 fontFamily: N.ui,
               }}
             >
-              Less
+              {t("hifz.less")}
               {[0, 1, 2, 3, 4].map((l) => (
                 <span
                   key={l}
                   style={{ width: 11, height: 11, borderRadius: 2, background: levelColor(l) }}
                 />
               ))}
-              More
+              {t("hifz.more")}
             </span>
           </div>
         </div>
@@ -512,7 +514,7 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
               marginBottom: 10,
             }}
           >
-            Needs attention
+            {t("hifz.needs")}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {weak.map((item) => (
@@ -570,7 +572,8 @@ export function HifzDashboard({ surahs }: { surahs: SurahMeta[] }) {
                         }}
                       >
                         {item.trackedCount} / {item.ayahCount} āyāt ·{" "}
-                        {Math.round(item.avgStrength * 100)}% strength
+                        {Math.round(item.avgStrength * 100)}
+                        {t("hifz.strength")}
                       </span>
                     </div>
                   </div>

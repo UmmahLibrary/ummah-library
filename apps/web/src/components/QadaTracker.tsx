@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import {
   OBLIGATORY_PRAYERS,
-  PRAYER_LABELS,
   type PrayerName,
   type QadaLog,
   adjustQada,
@@ -12,6 +11,7 @@ import {
   totalOwed,
 } from "@ummahlibrary/core";
 import { N } from "@ummahlibrary/ui";
+import { useIntl, useT } from "../i18n/I18nProvider";
 import { QADA_EVENT, readQada, writeQada } from "../lib/qada";
 
 const card: CSSProperties = {
@@ -28,6 +28,8 @@ const sectionLabel: CSSProperties = {
 };
 
 export function QadaTracker() {
+  const t = useT();
+  const { tf } = useIntl();
   const [ready, setReady] = useState(false);
   const [log, setLog] = useState<QadaLog>({});
 
@@ -63,9 +65,10 @@ export function QadaTracker() {
           marginBottom: 16,
         }}
       >
-        <div style={sectionLabel}>Make-up prayers · qaḍāʾ</div>
+        <div style={sectionLabel}>{t("qadap.title")}</div>
         <div style={{ fontSize: 13, color: N.faint }}>
-          <span style={{ color: N.gold, fontWeight: 800, fontSize: 18 }}>{total}</span> owed
+          <span style={{ color: N.gold, fontWeight: 800, fontSize: 18 }}>{total}</span>{" "}
+          {t("qadap.owed")}
         </div>
       </div>
 
@@ -75,12 +78,17 @@ export function QadaTracker() {
           return (
             <div
               key={p}
-              style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 12 }}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1fr auto",
+                alignItems: "center",
+                gap: 12,
+              }}
             >
-              <span style={{ fontSize: 14, fontWeight: 700, color: N.fg }}>{PRAYER_LABELS[p]}</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: N.fg }}>{t(`prayer.${p}`)}</span>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Step
-                  label={`Make up one ${PRAYER_LABELS[p]}`}
+                  label={tf("qadap.makeUpOne", { prayer: t(`prayer.${p}`) })}
                   symbol="−"
                   disabled={owed === 0}
                   onClick={() => adjust(p, -1)}
@@ -99,7 +107,7 @@ export function QadaTracker() {
                   {owed}
                 </span>
                 <Step
-                  label={`Record a missed ${PRAYER_LABELS[p]}`}
+                  label={tf("qadap.recordOne", { prayer: t(`prayer.${p}`) })}
                   symbol="+"
                   onClick={() => adjust(p, 1)}
                 />
@@ -110,7 +118,7 @@ export function QadaTracker() {
       </div>
 
       <p style={{ fontSize: 12, color: N.faint, marginTop: 14, marginBottom: 0 }}>
-        Tap + when you miss a prayer, − as you make it up. Stored on your device.
+        {t("qadap.how")}
       </p>
     </div>
   );

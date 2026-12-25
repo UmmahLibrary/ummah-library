@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DUAS, DUA_CATEGORIES, type Dua, duaOfToday, duaVerse } from "@ummahlibrary/core";
 import { N, Khatam } from "@ummahlibrary/ui";
+import { useT, useIntl } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 const refStyle = { fontSize: 13, color: N.gold, fontWeight: 600, fontFamily: N.ui } as const;
 const arStyle = {
@@ -15,12 +17,13 @@ const arStyle = {
 
 /** The reference, linking to the āyah in the reader so it can be read in context. */
 function DuaRef({ dua }: { dua: Dua }) {
+  const { tf } = useIntl();
   const v = duaVerse(dua);
   if (!v) return <div style={refStyle}>{dua.ref}</div>;
   return (
     <Link
       href={`/surah/${v.sura}#${v.sura}:${v.aya}`}
-      aria-label={`${dua.ref} — read in context`}
+      aria-label={tf("dua.context", { ref: dua.ref })}
       style={{ ...refStyle, textDecoration: "none", display: "inline-block", padding: "4px 0" }}
     >
       {dua.ref} →
@@ -31,6 +34,7 @@ function DuaRef({ dua }: { dua: Dua }) {
 /** Qurʾānic duʿās — a featured duʿā of the day plus the collection grouped by
  *  moment. Shares the curated set with mobile via core. */
 export function DuasView() {
+  const t = useT();
   // Deterministic-by-date; resolved on the client so it advances without a
   // rebuild and never mismatches the server render.
   const [featured, setFeatured] = useState<Dua>(DUAS[0]!);
@@ -67,7 +71,7 @@ export function DuasView() {
             marginBottom: 12,
           }}
         >
-          Duʿā of the day
+          {t("duas.ofDay")}
         </div>
         <div className="noor-ar" dir="rtl" lang="ar" style={{ ...arStyle, fontSize: 25 }}>
           {featured.ar}
@@ -102,7 +106,7 @@ export function DuasView() {
                 margin: "24px 0 12px",
               }}
             >
-              {cat}
+              {t(`dua.cat.${DUA_CATEGORIES.indexOf(cat)}` as MessageKey)}
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {list.map((d) => (
@@ -147,7 +151,7 @@ export function DuasView() {
           fontFamily: N.ui,
         }}
       >
-        Qurʾānic supplications · recite with presence of heart and certainty of response.
+        {t("duas.footer")}
       </div>
     </div>
   );

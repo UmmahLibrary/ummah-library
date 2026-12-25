@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function CollectionsPage() {
   return (
     <NoorPageFrame
-      title="Collections"
-      sub="Saved ayahs & notes"
+      titleKey="page.collections.title"
+      subKey="page.collections.sub"
       glyph="❑"
       back="/"
     >
