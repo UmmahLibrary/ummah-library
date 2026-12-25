@@ -11,12 +11,7 @@ export const metadata: Metadata = {
 
 export default function ZakatPage() {
   return (
-    <NoorPageFrame
-      title="Zakat Calculator"
-      sub="2.5% on wealth held above niṣāb for one lunar year"
-      glyph="⊜"
-      back="/"
-    >
+    <NoorPageFrame titleKey="page.zakat.title" subKey="page.zakat.sub" glyph="⊜" back="/">
       <ZakatCalculator />
     </NoorPageFrame>
   );

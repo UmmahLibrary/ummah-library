@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { readScroll, writeScroll } from "../lib/reader-prefs-store";
 import { scrollBehavior } from "../lib/motion";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Reader keyboard shortcuts, a top reading-progress bar, and scroll-position
@@ -18,6 +19,7 @@ const INTERACTIVE =
   'button, a[href], select, summary, [role="button"], [role="menuitem"], [role="switch"], [role="tab"], [role="radio"], [role="checkbox"], [role="option"]';
 
 export function ReaderShortcuts({ storageKey }: { storageKey: string }) {
+  const tx = useT();
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -106,7 +108,7 @@ export function ReaderShortcuts({ storageKey }: { storageKey: string }) {
       className="read-progress"
       style={{ width: `${progress}%` }}
       role="progressbar"
-      aria-label="Reading progress"
+      aria-label={tx("shortcuts.progress")}
       aria-valuenow={Math.round(progress)}
       aria-valuemin={0}
       aria-valuemax={100}

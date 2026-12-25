@@ -14,7 +14,6 @@ import {
   MADHABS,
   type NotifyPermission,
   OBLIGATORY_PRAYERS,
-  PRAYER_LABELS,
   type PrayerName,
   SUPPLEMENTARY_TIMING_LABELS,
   SUPPLEMENTARY_TIMING_NAMES,
@@ -30,6 +29,7 @@ import {
 import { fmtPrayerTime } from "../lib/prayer-time-format";
 import { PRAYER_SETTINGS_EVENT, webPrayerSettingsStore } from "../lib/prayer-settings-store";
 import { WebNotifier } from "../lib/web-notifier";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 type Status = "idle" | "locating" | "loading" | "ready" | "error" | "denied" | "unavailable";
 
@@ -80,6 +80,8 @@ const cardStyle: CSSProperties = {
 };
 
 export function PrayerTimesView() {
+  const t = useT();
+  const { tf: fill } = useIntl();
   const [coords, setCoords] = useState<Coordinates | null>(null);
   const [method, setMethod] = useState(DEFAULT_CALCULATION_METHOD);
   const [madhab, setMadhab] = useState<Madhab>("shafi");
@@ -254,30 +256,26 @@ export function PrayerTimesView() {
         <div
           style={{ ...cardStyle, padding: 24, display: "flex", flexDirection: "column", gap: 14 }}
         >
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            See accurate prayer times for where you are. Your location stays on your device.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("salah.seeTimes")}</p>
           <button type="button" style={{ ...ctaBtn, alignSelf: "flex-start" }} onClick={locate}>
-            📍 Use my location
+            {t("salah.useLocation")}
           </button>
         </div>
       )}
 
-      {status === "locating" && <p style={{ color: N.muted }}>Getting your location…</p>}
+      {status === "locating" && <p style={{ color: N.muted }}>{t("salah.locating")}</p>}
       {status === "unavailable" && (
         <div
           role="alert"
           style={{ ...cardStyle, padding: 24, display: "flex", flexDirection: "column", gap: 14 }}
         >
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Couldn’t get your location. Check that location services are turned on, then try again.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("salah.locFail")}</p>
           <button
             type="button"
             style={{ ...selectStyle, alignSelf: "flex-start", cursor: "pointer" }}
             onClick={locate}
           >
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
@@ -287,21 +285,19 @@ export function PrayerTimesView() {
           role="alert"
           style={{ ...cardStyle, padding: 24, display: "flex", flexDirection: "column", gap: 14 }}
         >
-          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>
-            Location permission was denied. Enable it in your browser to see local times.
-          </p>
+          <p style={{ margin: 0, color: N.muted, lineHeight: 1.6 }}>{t("salah.denied")}</p>
           <button
             type="button"
             style={{ ...selectStyle, alignSelf: "flex-start", cursor: "pointer" }}
             onClick={locate}
           >
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       )}
       {status === "error" && (
         <p role="alert" style={{ color: N.muted }}>
-          Couldn’t load prayer times. Check your connection and retry.
+          {t("salah.loadFail")}
         </p>
       )}
 
@@ -334,7 +330,7 @@ export function PrayerTimesView() {
                   fontWeight: 700,
                 }}
               >
-                Next prayer
+                {t("salah.next")}
               </div>
               <div
                 style={{
@@ -346,14 +342,14 @@ export function PrayerTimesView() {
                 }}
               >
                 <span style={{ fontSize: 38, fontWeight: 800, color: N.gold }}>
-                  {PRAYER_LABELS[next.name]}
+                  {t(`prayer.${next.name}`)}
                 </span>
                 <span style={{ fontSize: 26, fontWeight: 700, color: N.fg }}>
                   {fmtPrayerTime(next.at, coords)}
                 </span>
               </div>
               <div style={{ fontSize: 14, color: N.muted }}>
-                begins in {countdown(next.at, now)}
+                {t("salah.beginsIn")} {countdown(next.at, now)}
               </div>
             </div>
           )}
@@ -385,7 +381,7 @@ export function PrayerTimesView() {
                     <div
                       style={{ fontSize: 14.5, fontWeight: 700, color: isNext ? N.goldHi : N.fg }}
                     >
-                      {PRAYER_LABELS[name]}
+                      {t(`prayer.${name}`)}
                     </div>
                     <div style={{ fontSize: 12, color: N.faint }}>
                       {name === "sunrise" ? "Shurūq" : "Adhān"}
@@ -422,8 +418,8 @@ export function PrayerTimesView() {
                             aria-pressed={on}
                             // One fixed name; aria-pressed says on/off ("Turn off…, pressed"
                             // contradicted itself).
-                            aria-label={`${PRAYER_LABELS[name]} reminder`}
-                            title={on ? "Reminder on" : "Remind me"}
+                            aria-label={fill("salah.reminderFor", { prayer: t(`prayer.${name}`) })}
+                            title={on ? t("salah.reminderOn") : t("salah.remindMe")}
                             style={{
                               background: "none",
                               border: "none",
@@ -449,7 +445,7 @@ export function PrayerTimesView() {
             })}
           </div>
 
-          <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Night</div>
+          <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{t("salah.night")}</div>
           <div
             style={{
               display: "grid",
@@ -491,16 +487,18 @@ export function PrayerTimesView() {
           {OBLIGATORY_PRAYERS.some((p) => reminders[p]) && (
             <p style={{ marginTop: -10, marginBottom: 22, color: N.faint, fontSize: 13 }}>
               {permission === "denied"
-                ? "Notifications are blocked in your browser — enable them to be reminded."
+                ? t("salah.blocked")
                 : permission === "unsupported"
-                  ? "This browser can’t show notifications."
-                  : "🔔 Reminders ring while Ummah Library is open in a tab."}
+                  ? t("salah.cant")
+                  : t("salah.ring")}
             </p>
           )}
 
           {week.length > 0 && (
             <>
-              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>This week</div>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>
+                {t("goals.thisWeek")}
+              </div>
               <div
                 className="noor-scroll"
                 style={{ ...cardStyle, padding: 6, overflowX: "auto", marginBottom: 24 }}
@@ -549,7 +547,7 @@ export function PrayerTimesView() {
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: 16, alignItems: "flex-end" }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ fontSize: 12.5, color: N.muted }}>Calculation method</span>
+              <span style={{ fontSize: 12.5, color: N.muted }}>{t("salah.method")}</span>
               <select
                 value={method}
                 onChange={(e) => changeMethod(e.target.value)}
@@ -563,7 +561,7 @@ export function PrayerTimesView() {
               </select>
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ fontSize: 12.5, color: N.muted }}>Asr (madhab)</span>
+              <span style={{ fontSize: 12.5, color: N.muted }}>{t("salah.asr")}</span>
               <select
                 value={madhab}
                 onChange={(e) => changeMadhab(e.target.value as Madhab)}
@@ -571,13 +569,13 @@ export function PrayerTimesView() {
               >
                 {MADHABS.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.label}
+                    {t(`madhab.${m.id}`)}
                   </option>
                 ))}
               </select>
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <span style={{ fontSize: 12.5, color: N.muted }}>High-latitude rule</span>
+              <span style={{ fontSize: 12.5, color: N.muted }}>{t("salah.highLat")}</span>
               <select
                 value={highLat}
                 onChange={(e) => changeHighLat(e.target.value as HighLatitudeRuleId)}
@@ -585,17 +583,17 @@ export function PrayerTimesView() {
               >
                 {HIGH_LATITUDE_RULES.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.label}
+                    {t(`highlat.${r.id}`)}
                   </option>
                 ))}
               </select>
             </label>
             <button type="button" style={{ ...selectStyle, cursor: "pointer" }} onClick={locate}>
-              📍 Update location
+              {t("salah.update")}
             </button>
           </div>
           <p style={{ marginTop: 18, color: N.faint, fontSize: 13 }}>
-            Times computed locally with the adhan library · {localDate(now)}
+            {t("salah.computed")} {localDate(now)}
           </p>
         </>
       )}

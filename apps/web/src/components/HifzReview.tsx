@@ -7,6 +7,8 @@ import { N, Khatam, Icon, STATUS_HUES, readableHue } from "@ummahlibrary/ui";
 import { type HifzRecord, allRecords, dueRecords, setCard } from "../lib/hifz-store";
 import { touchStreak } from "../lib/hifz-streak";
 import { recordReview } from "../lib/hifz-review-log-store";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 interface SurahArabic {
   ayahs: { aya: number; text: string }[];
@@ -24,11 +26,11 @@ function loadSurahArabic(surah: number): Promise<Map<number, string>> {
   return pending;
 }
 
-const RATINGS: { rating: ReviewRating; label: string; color: string }[] = [
-  { rating: "again", label: "Again", color: readableHue(STATUS_HUES.alert) },
-  { rating: "hard", label: "Hard", color: N.muted },
-  { rating: "good", label: "Good", color: N.gold },
-  { rating: "easy", label: "Easy", color: readableHue(STATUS_HUES.good) },
+const RATINGS: { rating: ReviewRating; label: MessageKey; color: string }[] = [
+  { rating: "again", label: "hifz.again", color: readableHue(STATUS_HUES.alert) },
+  { rating: "hard", label: "hifz.hard", color: N.muted },
+  { rating: "good", label: "hifz.good", color: N.gold },
+  { rating: "easy", label: "hifz.easy", color: readableHue(STATUS_HUES.good) },
 ];
 
 export function HifzReview({
@@ -36,6 +38,8 @@ export function HifzReview({
 }: {
   surahNames: Record<number, { transliteration: string; name: string }>;
 }) {
+  const t = useT();
+  const { tf } = useIntl();
   const [ready, setReady] = useState(false);
   const [total, setTotal] = useState(0);
   // Days until the soonest card is due, for "nothing due yet" (null = none tracked).
@@ -116,7 +120,7 @@ export function HifzReview({
         <div
           style={{ fontSize: 20, fontWeight: 800, color: N.fg, marginBottom: 10, fontFamily: N.ui }}
         >
-          Nothing to review yet
+          {t("hifz.nothing")}
         </div>
         <div
           style={{
@@ -128,11 +132,12 @@ export function HifzReview({
             fontFamily: N.ui,
           }}
         >
-          Open a{" "}
+          {t("hifz.openA")}{" "}
           <Link href="/" style={{ color: N.gold, fontWeight: 600 }}>
-            surah
+            {t("hifz.surah")}
           </Link>{" "}
-          and tap <strong style={{ color: N.gold }}>＋ Hifz</strong> on an āyah to start.
+          {t("hifz.andTap")} <strong style={{ color: N.gold }}>{t("hifz.addPlus")}</strong>{" "}
+          {t("hifz.onAyah")}
         </div>
       </div>
     );
@@ -146,13 +151,15 @@ export function HifzReview({
         <div
           style={{ fontSize: 20, fontWeight: 800, color: N.fg, marginBottom: 8, fontFamily: N.ui }}
         >
-          All caught up!
+          {t("hifz.caughtUp")}
         </div>
         <div style={{ fontSize: 14.5, color: N.muted, marginBottom: 28, fontFamily: N.ui }}>
           {queue.length === 0 && nextInDays !== null
             ? // Arrived with nothing due: "0 āyāt reviewed" said nothing useful.
-              `Nothing is due yet — your next review is in ${nextInDays} ${nextInDays === 1 ? "day" : "days"}. ${total} tracked in total.`
-            : `${queue.length} ${queue.length === 1 ? "āyah" : "āyāt"} reviewed · ${total} tracked in total.`}
+              nextInDays === 1
+              ? tf("salah.tomorrowReviews", { total })
+              : tf("hifz.nextIn", { days: nextInDays, total })
+            : tf("hifz.reviewed", { n: queue.length, total })}
         </div>
         <Link
           href="/hifz"
@@ -171,7 +178,7 @@ export function HifzReview({
             textDecoration: "none",
           }}
         >
-          <Icon name="arrowL" size={16} /> Back to dashboard
+          <Icon name="arrowL" size={16} /> {t("hifz.back")}
         </Link>
       </div>
     );
@@ -233,7 +240,8 @@ export function HifzReview({
             marginBottom: 6,
           }}
         >
-          {surahMeta?.transliteration ?? `Surah ${current.ref.sura}`} · Āyah {current.ref.aya}
+          {surahMeta?.transliteration ?? `Surah ${current.ref.sura}`} ·{" "}
+          {tf("hifz.ayahN", { n: current.ref.aya })}
         </div>
         {surahMeta && (
           <div
@@ -288,7 +296,7 @@ export function HifzReview({
               gap: 8,
             }}
           >
-            <Icon name="book" size={16} color={N.muted} /> Reveal āyah
+            <Icon name="book" size={16} color={N.muted} /> {t("hifz.reveal")}
           </button>
         )}
       </div>
@@ -297,7 +305,7 @@ export function HifzReview({
       {revealed && (
         <div
           role="group"
-          aria-label="How well did you remember it?"
+          aria-label={t("hifz.howWell")}
           style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}
         >
           {RATINGS.map(({ rating, label, color }) => (
@@ -317,7 +325,7 @@ export function HifzReview({
                 cursor: "pointer",
               }}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>

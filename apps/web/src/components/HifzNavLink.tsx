@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { HIFZ_EVENT, dueRecords } from "../lib/hifz-store";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * Home nav link to the Hifz review with a live "due" badge, e.g. "Hifz (12)".
@@ -10,6 +11,7 @@ import { HIFZ_EVENT, dueRecords } from "../lib/hifz-store";
  * label on the server and hydrates the badge in. Hidden when nothing is due.
  */
 export function HifzNavLink() {
+  const t = useT();
   const [due, setDue] = useState(0);
 
   useEffect(() => {
@@ -21,7 +23,8 @@ export function HifzNavLink() {
 
   return (
     <Link href="/hifz" className="head-link">
-      Hifz{due > 0 ? <span className="hifz-due-badge">{due}</span> : " review"} →
+      {t("hifzlink.a")}
+      {due > 0 ? <span className="hifz-due-badge">{due}</span> : t("hifzlink.b")} →
     </Link>
   );
 }

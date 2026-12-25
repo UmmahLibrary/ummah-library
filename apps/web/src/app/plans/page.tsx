@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function PlansPage() {
   return (
     <NoorPageFrame
-      title="Reading Plans"
-      sub="Structured journeys through the Book"
+      titleKey="page.plans.title"
+      subKey="page.plans.sub"
       glyph="🧭"
       back="/"
       maxW={860}

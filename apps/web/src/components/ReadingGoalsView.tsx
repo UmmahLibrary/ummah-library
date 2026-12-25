@@ -25,6 +25,9 @@ import {
 import { N } from "@ummahlibrary/ui";
 import { KhatmJourney } from "./KhatmJourney";
 import { COMFORT_EVENT, readComfort } from "../lib/comfort-store";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import { dateTag, weekdayHeadings } from "../i18n/format";
+import type { Locale } from "../i18n/config";
 
 const lcard = { background: N.card, border: `1px solid ${N.border}`, borderRadius: 16 } as const;
 const DAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"] as const;
@@ -54,16 +57,18 @@ function pill(active: boolean) {
 }
 
 /** Pages read on each of the last 7 days (oldest → today), with weekday labels. */
-function lastSevenDays(log: Record<string, number>) {
+function lastSevenDays(log: Record<string, number>, locale: Locale) {
+  const labels = weekdayHeadings(locale, DAY_LABELS);
+  const tag = dateTag(locale);
   const out: { label: string; name: string; pages: number; isToday: boolean }[] = [];
   const now = new Date();
   for (let i = 6; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
     const key = today(d);
     out.push({
-      label: DAY_LABELS[d.getDay()]!,
+      label: labels[d.getDay()]!,
       // The single-letter labels repeat (T, S) — a screen reader gets the date.
-      name: d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }),
+      name: d.toLocaleDateString(tag, { weekday: "short", month: "short", day: "numeric" }),
       pages: log[key] ?? 0,
       isToday: i === 0,
     });
@@ -72,6 +77,8 @@ function lastSevenDays(log: Record<string, number>) {
 }
 
 export function ReadingGoalsView() {
+  const t = useT();
+  const { tf, locale } = useIntl();
   const [goal, setGoal] = useState(4);
   const [streak, setStreak] = useState(0);
   const [weekDays, setWeekDays] = useState(0);
@@ -93,7 +100,7 @@ export function ReadingGoalsView() {
         setWeekDays(daysThisWeek(s.activeDates, today()));
         setLoggedToday(s.activeDates.includes(today()));
         setPages(s.pagesToday);
-        setWeek(lastSevenDays(s.log));
+        setWeek(lastSevenDays(s.log, locale));
         setKhatma(s.khatma);
       });
     const refreshComfort = () => {
@@ -110,7 +117,7 @@ export function ReadingGoalsView() {
       window.removeEventListener(READING_EVENT, refresh);
       window.removeEventListener(COMFORT_EVENT, refreshComfort);
     };
-  }, []);
+  }, [locale]);
 
   function changeGoal(next: number) {
     setGoal(next);
@@ -217,7 +224,7 @@ export function ReadingGoalsView() {
                   {pages}
                 </div>
                 <div style={{ fontSize: 13, color: N.faint, fontFamily: N.ui }}>
-                  of {goal} pages today
+                  {t("goals.of")} {goal} {t("goals.pagesToday")}
                 </div>
               </div>
             </div>
@@ -232,8 +239,8 @@ export function ReadingGoalsView() {
             }}
           >
             {done
-              ? "Today’s goal met — māshāʾAllāh ✓"
-              : `${remaining} page${remaining === 1 ? "" : "s"} to reach today’s goal`}
+              ? t("goals.met")
+              : tf(remaining === 1 ? "goals.toGoalOne" : "goals.toGoalMany", { n: remaining })}
           </div>
         </div>
 
@@ -251,18 +258,21 @@ export function ReadingGoalsView() {
                 fontFamily: N.ui,
               }}
             >
-              This week
+              {t("goals.thisWeek")}
             </div>
             <div
               role="list"
-              aria-label="Pages read, last 7 days"
+              aria-label={t("goals.last7")}
               style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 110 }}
             >
               {week.map((d, i) => (
                 <div
                   key={i}
                   role="listitem"
-                  aria-label={`${d.name}${d.isToday ? " (today)" : ""}: ${d.pages} page${d.pages === 1 ? "" : "s"}`}
+                  aria-label={tf(d.isToday ? "goals.dayPagesToday" : "goals.dayPages", {
+                    day: d.name,
+                    n: d.pages,
+                  })}
                   style={{
                     flex: 1,
                     display: "flex",
@@ -272,7 +282,9 @@ export function ReadingGoalsView() {
                   }}
                 >
                   <div
-                    title={`${d.pages} page${d.pages === 1 ? "" : "s"}`}
+                    title={tf(d.pages === 1 ? "goals.pageCountOne" : "goals.pageCountMany", {
+                      n: d.pages,
+                    })}
                     style={{
                       width: "100%",
                       height: `${Math.max(4, (d.pages / maxWeek) * 84)}px`,
@@ -307,12 +319,12 @@ export function ReadingGoalsView() {
           >
             <div>
               <div style={{ fontSize: 30, fontWeight: 800, color: N.gold, fontFamily: N.ui }}>
-                {paused ? "Paused" : `${weekDays} of 7`}
+                {paused ? t("goals.paused") : tf("goals.weekOf", { n: weekDays })}
               </div>
               <div style={{ fontSize: 14, color: N.muted, fontFamily: N.ui }}>
                 {paused
-                  ? "Tracking is paused — your progress is kept"
-                  : `days this week${showStreak ? ` · ${streak} in a row` : ""}`}
+                  ? t("goals.keptPaused")
+                  : `${t("goals.daysWeek")}${showStreak ? ` ${tf("goals.inRow", { n: streak })}` : ""}`}
               </div>
             </div>
             <div style={{ textAlign: "right" }}>
@@ -320,7 +332,7 @@ export function ReadingGoalsView() {
                 {khatma ? `${khatmaPct}%` : "—"}
               </div>
               <div style={{ fontSize: 12.5, color: N.faint, fontFamily: N.ui }}>
-                {khatma ? "to khatm" : "no khatma yet"}
+                {khatma ? t("goals.toKhatm") : t("goals.noKhatm")}
               </div>
             </div>
           </div>
@@ -332,7 +344,7 @@ export function ReadingGoalsView() {
       <div
         style={{ marginTop: 22, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}
       >
-        <span style={pillLabel}>Daily goal</span>
+        <span style={pillLabel}>{t("goals.daily")}</span>
         {[2, 4, 8, 16, 20].map((n) => (
           <button
             key={n}
@@ -341,7 +353,7 @@ export function ReadingGoalsView() {
             onClick={() => changeGoal(n)}
             style={pill(n === goal)}
           >
-            {n} pages
+            {n} {t("goals.pages")}
           </button>
         ))}
       </div>
@@ -349,41 +361,42 @@ export function ReadingGoalsView() {
       <div
         style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}
       >
-        <span style={pillLabel}>Khatma</span>
+        <span style={pillLabel}>{t("goals.khatma")}</span>
         {!khatma ? (
           [30, 60, 90].map((d) => (
             <button key={d} onClick={() => startKhatma(d)} style={pill(false)}>
-              {d} days
+              {d} {t("goals.days")}
             </button>
           ))
         ) : khatma.currentPage >= khatma.totalPages ? (
           <>
             <span style={{ fontSize: 13, color: N.gold, fontWeight: 700, fontFamily: N.ui }}>
-              Alhamdulillah — khatm complete! 🎉
+              {t("goals.done")}
             </span>
             <button onClick={() => adjustKhatma(-1)} style={pill(false)}>
               −1
             </button>
             <button onClick={() => void clearKhatma()} style={pill(false)}>
-              Start a new khatm
+              {t("goals.newKhatm")}
             </button>
           </>
         ) : (
           <>
             <span style={{ fontSize: 13, color: N.muted, fontFamily: N.ui }}>
               Page <strong style={{ color: N.fg }}>{khatma.currentPage}</strong>/{khatma.totalPages}{" "}
-              · {Math.max(0, daysBetween(today(), khatma.targetDate))}d left ·{" "}
-              <strong style={{ color: N.fg }}>{khatmaDailyTarget(khatma, today())}</strong>/day
+              · {tf("goals.left", { n: Math.max(0, daysBetween(today(), khatma.targetDate)) })}{" "}
+              <strong style={{ color: N.fg }}>{khatmaDailyTarget(khatma, today())}</strong>
+              {t("goals.perDay")}
             </span>
             <Link
               href={`/page/${Math.min(khatma.totalPages, khatma.currentPage + 1)}`}
               style={pill(true)}
             >
-              Resume p{Math.min(khatma.totalPages, khatma.currentPage + 1)}
+              {tf("goals.resumeP", { n: Math.min(khatma.totalPages, khatma.currentPage + 1) })}
             </Link>
             <button
               type="button"
-              aria-label="One page forward"
+              aria-label={t("goals.forward")}
               onClick={() => adjustKhatma(1)}
               style={pill(false)}
             >
@@ -391,14 +404,14 @@ export function ReadingGoalsView() {
             </button>
             <button
               type="button"
-              aria-label="One page back"
+              aria-label={t("goals.backPage")}
               onClick={() => adjustKhatma(-1)}
               style={pill(false)}
             >
               −1
             </button>
             <button type="button" onClick={() => void clearKhatma()} style={pill(false)}>
-              Clear
+              {t("ui.clear")}
             </button>
           </>
         )}
@@ -413,11 +426,11 @@ export function ReadingGoalsView() {
           fontFamily: N.ui,
         }}
       >
-        Pages you read in the{" "}
+        {t("goals.readIn")}{" "}
         <Link href="/page/1" style={{ color: N.gold, fontWeight: 600 }}>
-          Mushaf view
+          {t("goals.mushafView")}
         </Link>{" "}
-        count automatically, and so does listening. Reading from a printed mushaf counts too.
+        {t("goals.countAuto")}
       </p>
 
       <div style={{ marginTop: 14 }}>
@@ -427,7 +440,7 @@ export function ReadingGoalsView() {
           disabled={loggedToday}
           onClick={() => void markActivity().then(() => setLoggedToday(true))}
         >
-          {loggedToday ? "✓ Today is counted" : "I read from a printed mushaf today"}
+          {loggedToday ? t("goals.counted") : t("goals.printed")}
         </button>
       </div>
 

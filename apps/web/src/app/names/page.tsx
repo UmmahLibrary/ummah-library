@@ -15,8 +15,8 @@ export default async function NamesPage() {
 
   return (
     <NoorPageFrame
-      title="The 99 Names"
-      sub="Al-Asmāʾ al-Ḥusnā · the Most Beautiful Names of Allah"
+      titleKey="page.names.title"
+      subKey="page.names.sub"
       glyph="﷽"
       back="/"
       maxW={1000}

@@ -19,8 +19,8 @@ export default async function DownloadsPage() {
 
   return (
     <NoorPageFrame
-      title="Downloads"
-      sub="Reciter audio saved for offline listening"
+      titleKey="page.downloads.title"
+      subKey="page.downloads.sub"
       glyph="⤓"
       back="/"
       maxW={720}

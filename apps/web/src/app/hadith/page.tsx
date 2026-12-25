@@ -2,6 +2,7 @@ import { N } from "@ummahlibrary/ui";
 import { pluginRegistry } from "@ummahlibrary/api";
 import { NoorPageFrame } from "../../components/NoorPageFrame";
 import { HadithBrowser } from "../../components/HadithBrowser";
+import { T } from "../../i18n/T";
 
 export const metadata = {
   title: "Hadith",
@@ -15,8 +16,8 @@ const COLLECTIONS = pluginRegistry.byKind("hadith").map((c) => ({ id: c.id, name
 export default function HadithPage() {
   return (
     <NoorPageFrame
-      title="Hadith"
-      sub="Search the prophetic tradition across the major collections"
+      titleKey="page.hadith.title"
+      subKey="page.hadith.sub"
       glyph="📖"
       back="/"
       maxW={900}
@@ -31,7 +32,7 @@ export default function HadithPage() {
           fontFamily: "'Hanken Grotesk', system-ui, sans-serif",
         }}
       >
-        Source: fawazahmed0/hadith-api
+        <T k="hadith.source" />
       </p>
     </NoorPageFrame>
   );

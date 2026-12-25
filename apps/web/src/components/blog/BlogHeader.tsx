@@ -21,22 +21,22 @@ export function BlogHeader() {
           height: 64,
           display: "flex",
           alignItems: "center",
-          gap: 28,
-          padding: "0 28px",
+          gap: "clamp(8px, 3vw, 28px)",
+          padding: "0 clamp(12px, 4vw, 28px)",
         }}
       >
         <Link href="/blog" style={{ textDecoration: "none" }}>
           <Logo scale={0.92} />
         </Link>
         <div style={{ flex: 1 }} />
-        <nav style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <nav style={{ display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
           <Link
             href="/blog"
             style={{
               fontFamily: N.ui,
               fontSize: 14,
               fontWeight: 700,
-              padding: "8px 12px",
+              padding: "8px clamp(4px, 2vw, 12px)",
               borderRadius: 8,
               color: N.gold,
               textDecoration: "none",
@@ -49,7 +49,7 @@ export function BlogHeader() {
             style={{
               fontSize: 14,
               fontWeight: 600,
-              padding: "8px 12px",
+              padding: "8px clamp(4px, 2vw, 12px)",
               borderRadius: 8,
               color: N.muted,
               textDecoration: "none",

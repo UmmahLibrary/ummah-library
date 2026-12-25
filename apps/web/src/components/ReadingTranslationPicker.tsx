@@ -11,6 +11,7 @@ import {
 } from "../lib/editions";
 import { fetchCatalogue } from "../lib/catalogue";
 import { TranslationSettings } from "./TranslationSettings";
+import { useT } from "../i18n/I18nProvider";
 
 /**
  * The single-translation picker for the "Reading → Translations" view, mirroring
@@ -21,6 +22,7 @@ import { TranslationSettings } from "./TranslationSettings";
  * {@link ReadingTranslationFlow}; no DOM is toggled here.
  */
 export function ReadingTranslationPicker() {
+  const t = useT();
   const [catalogue, setCatalogue] = useState<EditionChoice[]>([]);
   const [selected, setSelected] = useState<string[]>(DEFAULT_EDITIONS);
   const [active, setActive] = useState<string>(DEFAULT_EDITIONS[0]!);
@@ -81,12 +83,12 @@ export function ReadingTranslationPicker() {
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
-          Translation: {activeName} <span aria-hidden="true">▾</span>
+          {t("rtr.label")} {activeName} <span aria-hidden="true">▾</span>
         </button>
 
         {open && (
           <div className="rtr-menu" role="menu">
-            <p className="rtr-menu-head">My Translations</p>
+            <p className="rtr-menu-head">{t("trans.mine")}</p>
             {chosen.map((e) => (
               <button
                 key={e.id}
@@ -107,7 +109,7 @@ export function ReadingTranslationPicker() {
                 setManaging(true);
               }}
             >
-              ⚙ Select Translations
+              {t("rtr.select")}
             </button>
           </div>
         )}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useT } from "../i18n/I18nProvider";
 
 interface SurahCard {
   number: number;
@@ -12,6 +13,7 @@ interface SurahCard {
 }
 
 export function SurahIndex({ surahs }: { surahs: SurahCard[] }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const filtered = q
@@ -28,13 +30,16 @@ export function SurahIndex({ surahs }: { surahs: SurahCard[] }) {
       <input
         type="search"
         className="surah-search"
-        placeholder="Search surahs by name or number…"
+        placeholder={t("idx.placeholder")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        aria-label="Search surahs"
+        aria-label={t("idx.label")}
       />
       {filtered.length === 0 ? (
-        <p className="hifz-muted">No surahs match “{query}”.</p>
+        <p className="hifz-muted">
+          {t("idx.none")}
+          {query}”.
+        </p>
       ) : (
         <nav className="surah-grid">
           {filtered.map((surah) => (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ayahKey, verseOfDay } from "@ummahlibrary/core";
+import { useT } from "../i18n/I18nProvider";
 
 interface Loaded {
   sura: number;
@@ -18,6 +19,7 @@ function today(): string {
 }
 
 export function VerseOfDay() {
+  const t = useT();
   const [v, setV] = useState<Loaded | null>(null);
 
   useEffect(() => {
@@ -43,7 +45,7 @@ export function VerseOfDay() {
   if (!v)
     return (
       <section className="votd">
-        <div className="votd-label">Verse of the day</div>
+        <div className="votd-label">{t("vod.title")}</div>
         <div
           className="skeleton-line"
           style={{ height: "2rem", borderRadius: "6px", marginBottom: "0.75rem" }}
@@ -59,7 +61,7 @@ export function VerseOfDay() {
 
   return (
     <section className="votd">
-      <div className="votd-label">Verse of the day</div>
+      <div className="votd-label">{t("vod.title")}</div>
       <Link href={`/surah/${v.sura}#${key}`} className="votd-link">
         <p className="votd-ar" dir="rtl" lang="ar">
           {v.arabic}

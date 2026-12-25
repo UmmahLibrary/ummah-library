@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function QiblaPage() {
   return (
     <NoorPageFrame
-      title="Qibla Finder"
-      sub="Direction to the Kaʿbah from your location"
+      titleKey="page.qibla.title"
+      subKey="page.qibla.sub"
       glyph="🧭"
       back="/"
       maxW={560}

@@ -3,10 +3,14 @@ import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { N, Icon } from "@ummahlibrary/ui";
 import { useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 interface Props {
-  title: string;
+  title?: string;
   sub?: string;
+  /** Catalogue keys, preferred over literals so headers follow the interface language. */
+  titleKey?: MessageKey;
+  subKey?: MessageKey;
   glyph?: string;
   back?: string;
   actions?: ReactNode;
@@ -14,10 +18,22 @@ interface Props {
   children: ReactNode;
 }
 
-export function NoorPageFrame({ title, sub, glyph, back, actions, maxW = 920, children }: Props) {
+export function NoorPageFrame({
+  title,
+  sub,
+  titleKey,
+  subKey,
+  glyph,
+  back,
+  actions,
+  maxW = 920,
+  children,
+}: Props) {
   const router = useRouter();
   const t = useT();
   const handleBack = () => (back ? router.push(back) : router.back());
+  const heading = titleKey ? t(titleKey) : title;
+  const subheading = subKey ? t(subKey) : sub;
 
   return (
     <div
@@ -72,19 +88,18 @@ export function NoorPageFrame({ title, sub, glyph, back, actions, maxW = 920, ch
                     fontWeight: 800,
                     letterSpacing: -0.5,
                     margin: 0,
-                    whiteSpace: "nowrap",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
+                    // Wraps rather than truncating: clipping cut Urdu letters.
+                    overflowWrap: "anywhere",
                     fontFamily: N.ui,
                     color: N.fg,
                   }}
                 >
-                  {title}
+                  {heading}
                 </h1>
               </div>
-              {sub && (
+              {subheading && (
                 <div style={{ fontSize: 13.5, color: N.muted, marginTop: 2, fontFamily: N.ui }}>
-                  {sub}
+                  {subheading}
                 </div>
               )}
             </div>

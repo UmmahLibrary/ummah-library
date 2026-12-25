@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function PrayerTimesPage() {
   return (
     <NoorPageFrame
-      title="Prayer Times"
-      sub="Daily salah times for your location"
+      titleKey="page.prayerTimes.title"
+      subKey="page.prayerTimes.sub"
       glyph="🕌"
       back="/"
     >

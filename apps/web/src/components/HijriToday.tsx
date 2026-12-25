@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatHijri, gregorianToHijri } from "@ummahlibrary/core";
 import { HIJRI_ADJUST_KEY, readHijriAdjust } from "../lib/hijri";
+import { useT } from "../i18n/I18nProvider";
 
 /** Today's local civil date as plain {year,month,day} (no timezone surprises). */
 function localToday(): { year: number; month: number; day: number } {
@@ -17,6 +18,7 @@ function localToday(): { year: number; month: number; day: number } {
  * device-local). Re-renders when the adjustment changes anywhere on the page.
  */
 export function HijriToday({ className }: { className?: string }) {
+  const t = useT();
   const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export function HijriToday({ className }: { className?: string }) {
   if (!label) return null;
 
   return (
-    <Link href="/calendar" className={className ?? "hijri-today"} title="Hijri calendar">
+    <Link href="/calendar" className={className ?? "hijri-today"} title={t("hijri.calendar")}>
       🌙 {label}
     </Link>
   );

@@ -23,6 +23,7 @@ import { SHARE_IMAGE, SITE_URL } from "../../../lib/site";
 import { WordByWord } from "../../../components/WordByWord";
 import { MemorizeBar } from "../../../components/MemorizeBar";
 import { AyahActions } from "../../../components/AyahActions";
+import { T } from "../../../i18n/T";
 
 const TAFSIRS = pluginRegistry.byKind("tafsir").map((t) => ({ id: t.id, name: t.name }));
 
@@ -140,11 +141,15 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
       <ReaderShortcuts storageKey={`juz:${n}`} />
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 clamp(16px,4vw,36px) 48px" }}>
         <Link href="/juz" className="back-link">
-          ← All juzʾ
+          <T k="juz.allLink" />
         </Link>
         <header className="reader-head">
-          <h1 className="name-en">Juzʾ {n}</h1>
-          <div className="sub">{verses.length} āyāt</div>
+          <h1 className="name-en">
+            <T k="juz.word" /> {n}
+          </h1>
+          <div className="sub">
+            <T k="juz.ayahCount" vars={{ n: verses.length }} />
+          </div>
         </header>
 
         <ReadingModeToggle />
@@ -267,10 +272,24 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
         </div>
 
         <nav className="reader-nav">
-          {n > 1 ? <Link href={`/juz/${n - 1}`}>← Previous juzʾ</Link> : <span />}
-          {n < TOTAL_JUZ ? <Link href={`/juz/${n + 1}`}>Next juzʾ →</Link> : <span />}
+          {n > 1 ? (
+            <Link href={`/juz/${n - 1}`}>
+              <T k="juz.prev" />
+            </Link>
+          ) : (
+            <span />
+          )}
+          {n < TOTAL_JUZ ? (
+            <Link href={`/juz/${n + 1}`}>
+              <T k="juz.next" />
+            </Link>
+          ) : (
+            <span />
+          )}
         </nav>
-        <p className="foot">Arabic: Tanzil (CC-BY 3.0) · Translations via Ummah Library datasets</p>
+        <p className="foot">
+          <T k="src.arabicData" />
+        </p>
       </div>
     </>
   );

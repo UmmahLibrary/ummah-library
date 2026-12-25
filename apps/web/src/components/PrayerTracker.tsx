@@ -4,7 +4,6 @@ import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import {
   OBLIGATORY_PRAYERS,
-  PRAYER_LABELS,
   type HaidLog,
   type PrayerStatus,
   type PrayerTrackerLog,
@@ -17,6 +16,9 @@ import {
   statusFor,
 } from "@ummahlibrary/core";
 import { Icon, N } from "@ummahlibrary/ui";
+import { useT, useIntl } from "../i18n/I18nProvider";
+import { dateTag } from "../i18n/format";
+import type { MessageKey } from "../i18n/messages";
 import { PRAYER_TRACKER_EVENT, cyclePrayer, readPrayerLog, today } from "../lib/prayer-tracker";
 import { HAID_EVENT, readHaid } from "../lib/haid";
 import { useShowStreaks } from "../lib/use-show-streaks";
@@ -26,8 +28,8 @@ const LATE = "#C98A57";
 
 const statusColor = (s: PrayerStatus): string =>
   s === "ontime" ? N.gold : s === "late" ? LATE : N.border;
-const statusLabel = (s: PrayerStatus): string =>
-  s === "ontime" ? "On time" : s === "late" ? "Late" : "Not yet";
+const statusLabel = (s: PrayerStatus): MessageKey =>
+  s === "ontime" ? "track.ontime" : s === "late" ? "track.late" : "track.notYet";
 
 const card: CSSProperties = {
   background: N.card,
@@ -42,13 +44,13 @@ const sectionLabel: CSSProperties = {
   fontWeight: 700,
 };
 
-function weekdayInitial(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString([], { weekday: "narrow" });
+function weekdayInitial(date: string, tag: string | undefined): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString(tag, { weekday: "narrow" });
 }
 
 /** "Wed, Nov 18" — the grid's column heads are single letters (T, S twice). */
-function dayName(date: string): string {
-  return new Date(`${date}T00:00:00`).toLocaleDateString([], {
+function dayName(date: string, tag: string | undefined): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString(tag, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -56,6 +58,9 @@ function dayName(date: string): string {
 }
 
 export function PrayerTracker() {
+  const t = useT();
+  const { tf, locale } = useIntl();
+  const tag = dateTag(locale);
   const [ready, setReady] = useState(false);
   const [log, setLog] = useState<PrayerTrackerLog>({});
   const [haid, setHaid] = useState<HaidLog>([]);
@@ -85,11 +90,14 @@ export function PrayerTracker() {
 
   // Streak counts are opt-in (ADR 0041) — and never with a fire emoji.
   const stats: [string, string][] = [
-    [`${prayedCount(todayLog)}/5`, "Prayed today"],
+    [`${prayedCount(todayLog)}/5`, t("stat.prayedToday")],
     ...(showStreaks
-      ? ([[`${prayerStreakWithPause(log, haid, todayStr)}`, "Days in a row"]] as [string, string][])
+      ? ([[`${prayerStreakWithPause(log, haid, todayStr)}`, t("track.daysRow")]] as [
+          string,
+          string,
+        ][])
       : []),
-    [`${onTimeRate(log, todayStr)}%`, "On time (30d)"],
+    [`${onTimeRate(log, todayStr)}%`, t("stat.onTime30")],
     ...(showStreaks
       ? ([[`${longestPrayerStreakWithPause(log, haid)}`, "Best streak"]] as [string, string][])
       : []),
@@ -118,8 +126,14 @@ export function PrayerTracker() {
 
       {/* Today — tap to log */}
       <div style={{ ...card, padding: 24, marginBottom: 18 }}>
-        <div style={{ ...sectionLabel, marginBottom: 16 }}>Today · tap to log</div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 10 }}>
+        <div style={{ ...sectionLabel, marginBottom: 16 }}>{t("track.today")}</div>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(56px, 1fr))",
+            gap: 8,
+          }}
+        >
           {OBLIGATORY_PRAYERS.map((p) => {
             const st = statusFor(todayLog, p);
             const lit = st !== "none";
@@ -164,12 +178,12 @@ export function PrayerTracker() {
                   )}
                 </span>
                 <span style={{ fontSize: 13, fontWeight: 700, color: N.fg }}>
-                  {PRAYER_LABELS[p]}
+                  {t(`prayer.${p}`)}
                 </span>
                 <span style={{ fontSize: 11, color: lit ? N.gold : N.faint, fontWeight: 600 }}>
-                  {statusLabel(st)}
+                  {t(statusLabel(st))}
                 </span>
-                <span className="sr-only"> — tap to change</span>
+                <span className="sr-only"> {t("track.tapChange")}</span>
               </button>
             );
           })}
@@ -188,19 +202,19 @@ export function PrayerTracker() {
             marginBottom: 16,
           }}
         >
-          <div style={sectionLabel}>Last 7 days</div>
+          <div style={sectionLabel}>{t("track.last7")}</div>
           <div style={{ display: "flex", gap: 14, fontSize: 11.5, color: N.faint }}>
-            <Legend swatch={{ background: N.gold }}>On time</Legend>
-            <Legend swatch={{ background: LATE }}>Late</Legend>
-            <Legend swatch={{ border: `1px solid ${N.border}` }}>Missed</Legend>
-            <Legend swatch={{ border: `1px dashed ${N.muted}` }}>Paused</Legend>
+            <Legend swatch={{ background: N.gold }}>{t("track.ontime")}</Legend>
+            <Legend swatch={{ background: LATE }}>{t("track.late")}</Legend>
+            <Legend swatch={{ border: `1px solid ${N.border}` }}>{t("ui.missed")}</Legend>
+            <Legend swatch={{ border: `1px dashed ${N.muted}` }}>{t("goals.paused")}</Legend>
           </div>
         </div>
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "auto repeat(7, 1fr)",
-            gap: 8,
+            gridTemplateColumns: "auto repeat(7, minmax(0, 1fr))",
+            gap: "clamp(4px, 1.8vw, 8px)",
             alignItems: "center",
           }}
         >
@@ -210,13 +224,13 @@ export function PrayerTracker() {
               key={d.date}
               style={{ textAlign: "center", fontSize: 11.5, color: N.faint, fontWeight: 700 }}
             >
-              {weekdayInitial(d.date)}
+              {weekdayInitial(d.date, tag)}
             </div>
           ))}
           {OBLIGATORY_PRAYERS.map((p, pi) => (
             <FragmentRow key={p}>
               <div style={{ fontSize: 12.5, color: N.muted, fontWeight: 600, paddingRight: 8 }}>
-                {PRAYER_LABELS[p]}
+                {t(`prayer.${p}`)}
               </div>
               {days.map((d) => {
                 const st = d.statuses[pi] ?? "none";
@@ -227,12 +241,16 @@ export function PrayerTracker() {
                     type="button"
                     disabled={dayPaused}
                     onClick={() => void cyclePrayer(d.date, p).then(setLog)}
-                    aria-label={`${PRAYER_LABELS[p]} · ${dayName(d.date)}: ${
-                      dayPaused ? "Paused" : statusLabel(st)
-                    } — tap to change`}
-                    title={`${PRAYER_LABELS[p]} · ${dayName(d.date)}: ${
-                      dayPaused ? "Paused" : statusLabel(st)
-                    }`}
+                    aria-label={tf("track.cellChange", {
+                      prayer: t(`prayer.${p}`),
+                      day: dayName(d.date, tag),
+                      state: dayPaused ? t("goals.paused") : t(statusLabel(st)),
+                    })}
+                    title={tf("track.cell", {
+                      prayer: t(`prayer.${p}`),
+                      day: dayName(d.date, tag),
+                      state: dayPaused ? t("goals.paused") : t(statusLabel(st)),
+                    })}
                     style={{
                       display: "block",
                       aspectRatio: "1",
