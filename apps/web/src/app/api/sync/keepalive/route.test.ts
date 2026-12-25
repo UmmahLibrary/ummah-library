@@ -30,6 +30,8 @@ describe("GET /api/sync/keepalive", () => {
     vi.stubEnv("CRON_SECRET", SECRET);
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "");
+    vi.stubEnv("KV_REST_API_TOKEN", "");
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     expect((await GET(get(`Bearer ${SECRET}`))).status).toBe(204);
@@ -49,7 +51,21 @@ describe("GET /api/sync/keepalive", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("answers 502 when the datastore can't be reached", async () => {
+  it("uses the Vercel Marketplace setting names when those are the ones set", async () => {
+    vi.stubEnv("CRON_SECRET", SECRET);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("KV_REST_API_URL", "https://k");
+    vi.stubEnv("KV_REST_API_TOKEN", "kt");
+    const fetchSpy = vi.fn(
+      async () => new Response(JSON.stringify({ result: "OK" }), { status: 200 }),
+    );
+    vi.stubGlobal("fetch", fetchSpy);
+    expect((await GET(get(`Bearer ${SECRET}`))).status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledWith("https://k", expect.anything());
+  });
+
+    it("answers 502 when the datastore can't be reached", async () => {
     vi.stubEnv("CRON_SECRET", SECRET);
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://u");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "t");

@@ -8,6 +8,7 @@
  * Same REST-command shape as the lock and rate limiter (no SDK). The key holds only
  * a timestamp and expires on its own, so it never grows and never touches user data.
  */
+import { upstashRestFromEnv } from "./upstash-env";
 
 /** The key the keep-alive writes. Kept apart from `sync:<accountId>` blobs. */
 export const KEEPALIVE_KEY = "sync:keepalive";
@@ -47,7 +48,6 @@ export class UpstashKeepAlive implements KeepAlive {
 
 /** The configured keep-alive from env, or `null` when sync isn't provisioned. */
 export function keepAliveFromEnv(env: Record<string, string | undefined>): KeepAlive | null {
-  const url = env.UPSTASH_REDIS_REST_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? new UpstashKeepAlive({ url, token }) : null;
+  const creds = upstashRestFromEnv(env);
+  return creds ? new UpstashKeepAlive(creds) : null;
 }
