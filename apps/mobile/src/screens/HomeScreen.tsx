@@ -181,7 +181,7 @@ export function HomeScreen({ navigation }: Props) {
       </View>
 
       {comfort.mode === "kids" ? (
-        <KidsHome onOpen={(surah) => goTo(navigation, "KidsReader", { surah })} />
+        <KidsHome onOpen={(surah) => navigation.navigate("TodayKidsReader", { surah })} />
       ) : comfort.mode === "easy" ? (
         <EasyHome
           surahs={surahs}

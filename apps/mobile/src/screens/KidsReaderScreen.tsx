@@ -11,9 +11,12 @@ import { useTheme, type Palette } from "../theme";
 import { FONT } from "../fonts";
 import { useSettings } from "../state/SettingsContext";
 import { useIntl } from "../i18n/I18nProvider";
-import type { LearnStackParamList } from "../navigation/types";
+import type { HomeStackParamList, LearnStackParamList } from "../navigation/types";
 
-type Props = NativeStackScreenProps<LearnStackParamList, "KidsReader">;
+// Registered twice: in Learn, and in Today for Kids mode.
+type Props =
+  | NativeStackScreenProps<LearnStackParamList, "KidsReader">
+  | NativeStackScreenProps<HomeStackParamList, "TodayKidsReader">;
 
 /**
  * Kids reader (ADR 0041), as on web: very large Arabic, tap a word to hear it,
