@@ -634,7 +634,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           {/* Decorative — the same name is fully readable, and scales normally,
               a few lines below as `nameEn`. Left scaling, a large system font
               setting overflows this fixed 94x94 ornament and breaks the crest. */}
-          <Text style={styles.crestAr} allowFontScaling={false}>
+          <Text style={styles.crestAr} allowFontScaling={false} numberOfLines={1}>
             {meta.name}
           </Text>
         </View>
@@ -989,6 +989,9 @@ function makeStyles(c: Palette) {
     },
     crestAr: {
       position: "absolute",
+      // Wider than the ornament, so a long name stays on one line.
+      width: 220,
+      textAlign: "center",
       color: c.accentHi,
       fontSize: 30,
       writingDirection: "rtl",

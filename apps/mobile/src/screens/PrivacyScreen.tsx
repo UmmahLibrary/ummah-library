@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Linking, ScrollView, StyleSheet, Text, View } from "../Type";
 import { PRIVACY_INTRO, PRIVACY_SECTIONS, PRIVACY_UPDATED } from "@ummahlibrary/core";
 import { useTheme, type Palette } from "../theme";
+import { LTR_TEXT } from "../text-direction";
 import { FONT } from "../fonts";
 import { useIntl } from "../i18n/I18nProvider";
 
@@ -46,20 +47,20 @@ export function PrivacyScreen() {
       {/* The policy is the shared English text, so its legal meaning stays exact;
           other languages get a note saying so, not an unreviewed translation. */}
       {locale !== "en" && <Text style={styles.note}>{t("set.p.englishNote")}</Text>}
-      <Text style={styles.intro}>{inline(PRIVACY_INTRO, "intro")}</Text>
+      <Text style={[styles.intro, LTR_TEXT]}>{inline(PRIVACY_INTRO, "intro")}</Text>
 
       {PRIVACY_SECTIONS.map((section, s) => (
         <View key={section.heading} style={styles.section}>
-          <Text style={styles.heading}>{section.heading}</Text>
+          <Text style={[styles.heading, LTR_TEXT]}>{section.heading}</Text>
           {section.body.map((p, i) => (
-            <Text key={i} style={styles.body}>
+            <Text key={i} style={[styles.body, LTR_TEXT]}>
               {inline(p, `s${s}-p${i}`)}
             </Text>
           ))}
           {section.list?.map((li, i) => (
-            <View key={i} style={styles.bulletRow}>
+            <View key={i} style={[styles.bulletRow, { direction: "ltr" }]}>
               <Text style={styles.bulletDot}>•</Text>
-              <Text style={styles.bulletText}>{inline(li, `s${s}-l${i}`)}</Text>
+              <Text style={[styles.bulletText, LTR_TEXT]}>{inline(li, `s${s}-l${i}`)}</Text>
             </View>
           ))}
         </View>

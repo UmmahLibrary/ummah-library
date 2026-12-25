@@ -12,6 +12,7 @@ import {
 import { api, ApiError } from "../api";
 import { KEYS, getJSON, setJSON } from "../storage";
 import { useTheme, type Palette } from "../theme";
+import { LTR_TEXT } from "../text-direction";
 import { FONT } from "../fonts";
 import { adhkarToday } from "../utils";
 import { AdhkarReminderToggle } from "../components/AdhkarReminderToggle";
@@ -180,9 +181,11 @@ export function AdhkarScreen() {
           >
             <Text style={styles.arabic}>{d.arabic}</Text>
             <Text style={styles.translit}>{d.transliteration}</Text>
-            <Text style={styles.translation}>{d.translation}</Text>
+            <Text style={[styles.translation, LTR_TEXT]}>{d.translation}</Text>
             {(d.virtue || d.source) && (
-              <Text style={styles.meta}>{[d.virtue, d.source].filter(Boolean).join(" · ")}</Text>
+              <Text style={[styles.meta, LTR_TEXT]}>
+                {[d.virtue, d.source].filter(Boolean).join(" · ")}
+              </Text>
             )}
             <View style={styles.cardFoot}>
               <View style={styles.progressWrap}>
