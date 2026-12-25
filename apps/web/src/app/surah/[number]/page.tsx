@@ -87,6 +87,7 @@ export default async function SurahPage({ params }: { params: Promise<{ number: 
 
   return (
     <div
+      className="noor-clip"
       style={{
         width: "100%",
         height: "100dvh",
@@ -94,7 +95,6 @@ export default async function SurahPage({ params }: { params: Promise<{ number: 
         flexDirection: "column",
         background: N.bg,
         color: N.fg,
-        overflow: "hidden",
       }}
     >
       <script

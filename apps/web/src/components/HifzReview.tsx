@@ -207,6 +207,7 @@ export function HifzReview({
 
       {/* Card */}
       <div
+        className="noor-clip"
         style={{
           background: `linear-gradient(160deg, ${N.cardHi}, ${N.card})`,
           border: `1px solid ${N.border}`,
@@ -214,7 +215,6 @@ export function HifzReview({
           padding: "28px 24px",
           textAlign: "center",
           position: "relative",
-          overflow: "hidden",
         }}
       >
         {/* Decorative star */}

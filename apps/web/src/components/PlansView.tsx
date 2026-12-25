@@ -184,13 +184,13 @@ export function PlansView() {
         <>
           {/* Active plan */}
           <div
+            className="noor-clip"
             style={{
               borderRadius: 16,
               padding: 24,
               background: `linear-gradient(135deg, ${N.cardHi}, ${N.card})`,
               border: `1px solid ${N.border}`,
               position: "relative",
-              overflow: "hidden",
             }}
           >
             <div

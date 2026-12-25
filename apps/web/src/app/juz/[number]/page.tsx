@@ -185,9 +185,11 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
                       type="button"
                       className="ayah-marker"
                       data-play-key={`${section.surah.number}:${ayah.aya}`}
-                      aria-label={`Play from āyah ${ayah.aya}`}
                     >
-                      ﴿{toArabicDigits(ayah.aya)}﴾
+                      <span aria-hidden="true">﴿{toArabicDigits(ayah.aya)}﴾</span>
+                      <span className="sr-only">
+                        <T k="reader.playFrom" vars={{ aya: ayah.aya }} />
+                      </span>
                     </button>
                   </p>
                   <AyahTransliteration surah={section.surah.number} aya={ayah.aya} />

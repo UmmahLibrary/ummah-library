@@ -345,12 +345,12 @@ export function ZakatCalculator() {
         {/* Sticky summary */}
         <div style={{ position: "sticky", top: 0 }}>
           <div
+            className="noor-clip"
             style={{
               ...lcard,
               padding: 26,
               background: `linear-gradient(135deg, ${N.cardHi}, ${N.card})`,
               position: "relative",
-              overflow: "hidden",
             }}
           >
             <div style={{ position: "absolute", right: -34, bottom: -40, pointerEvents: "none" }}>

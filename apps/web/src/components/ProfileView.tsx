@@ -173,6 +173,7 @@ export function ProfileView() {
     <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       {/* Identity hero */}
       <div
+        className="noor-clip"
         style={{
           display: "flex",
           alignItems: "center",
@@ -182,7 +183,6 @@ export function ProfileView() {
           borderRadius: 16,
           padding: 22,
           position: "relative",
-          overflow: "hidden",
         }}
       >
         <div
