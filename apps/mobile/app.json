@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ummah Library",
     "slug": "ummah-library",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "scheme": "ummahlibrary",
     "userInterfaceStyle": "automatic",
@@ -11,7 +11,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "org.ummahlibrary.app",
-      "versionCode": 14,
+      "versionCode": 15,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b0f0e"

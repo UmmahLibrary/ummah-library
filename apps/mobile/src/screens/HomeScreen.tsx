@@ -172,7 +172,8 @@ export function HomeScreen({ navigation }: Props) {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>{t("home.greeting")}</Text>
+          {/* Easy mode has its own, larger greeting. */}
+          {comfort.mode !== "easy" && <Text style={styles.greeting}>{t("home.greeting")}</Text>}
           <Text style={styles.title}>{t("home.today")}</Text>
         </View>
         <View style={styles.bell}>
