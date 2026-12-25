@@ -147,6 +147,15 @@ function NavRoot() {
 /** Show the first-run onboarding until the user finishes it, then the app. */
 function AppGate() {
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
+  // Scheduled reminders carry their wording, so a language change rewords them.
+  const { locale } = useI18n();
+  useEffect(() => {
+    void syncPlanReminder();
+    void syncAdhkarReminder();
+    void syncPrayerReminders();
+    void syncSunnahFastReminder();
+    void syncIslamicEventReminders();
+  }, [locale]);
   useEffect(() => {
     void getString(KEYS.onboarded).then((v) => setOnboarded(v === "1"));
   }, []);

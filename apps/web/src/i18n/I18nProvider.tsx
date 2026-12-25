@@ -9,7 +9,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { DEFAULT_LOCALE, type Locale, localeDir } from "./config";
 import { type FmtVars, fmt, formatNumber } from "./format";
-import { readLocale, writeLocale } from "./locale-store";
+import { LOCALE_EVENT, readLocale, writeLocale } from "./locale-store";
 import { MESSAGES, type MessageKey } from "./messages";
 import { EDITIONS_KEY } from "../lib/editions";
 
@@ -42,6 +42,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const setLocale = (next: Locale) => {
     setLocaleState(next);
     writeLocale(next);
+    window.dispatchEvent(new CustomEvent(LOCALE_EVENT));
     // A reader who hasn't chosen a translation gets the new language's default;
     // a chosen translation is never overridden (consumers re-read the choice).
     window.dispatchEvent(new CustomEvent(EDITIONS_KEY));

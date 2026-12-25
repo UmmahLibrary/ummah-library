@@ -19,6 +19,7 @@
  * (`cum(d) = ⌊d·total / days⌋`) so `cum(0) = 0`, `cum(days) = total`, and every
  * day differs by at most one unit.
  */
+import { type PlanReminderState, type ReminderLocale, planReminderText } from "./reminder-copy";
 import type { VerseKey } from "./entities";
 import {
   AYAH_COUNTS,
@@ -155,7 +156,12 @@ export function isActivePlan(v: unknown): v is ActivePlan {
   const p = v as Record<string, unknown>;
   if (typeof p.startDate !== "string" || !Number.isFinite(p.unitsRead)) return false;
   const t = p.template as Record<string, unknown> | null;
-  if (t === null || typeof t !== "object" || typeof t.schedule !== "object" || t.schedule === null) {
+  if (
+    t === null ||
+    typeof t !== "object" ||
+    typeof t.schedule !== "object" ||
+    t.schedule === null
+  ) {
     return false;
   }
   const r = t.range as Record<string, unknown> | null;
@@ -539,7 +545,12 @@ function buildPortion(range: PlanRange, day: number, from: number, to: number): 
 
 /** The idealised units scheduled for a single calendar day. */
 export function materializeDay(plan: ActivePlan, day: number): DayPortion {
-  return buildPortion(plan.template.range, day, cumulativeUnits(plan, day - 1), cumulativeUnits(plan, day));
+  return buildPortion(
+    plan.template.range,
+    day,
+    cumulativeUnits(plan, day - 1),
+    cumulativeUnits(plan, day),
+  );
 }
 
 /**
@@ -634,31 +645,22 @@ export function nextDailyReminder(time: string, now: Date): Date | null {
 export function planReminderContent(
   plan: ActivePlan,
   today: string,
+  locale: ReminderLocale = "en",
 ): { title: string; body: string } {
+  return planReminderText(plan.template, planReminderState(plan, today), locale);
+}
+
+function planReminderState(plan: ActivePlan, today: string): PlanReminderState {
   const { done, total } = todayProgress(plan, today);
   const unit = plan.template.range.unit;
-  const name = plan.template.name;
 
-  if (total > 0 && done >= total) {
-    return {
-      title: `${name} — today’s portion done ✓`,
-      body: "You’re on track. Keep the streak alive tomorrow, insha’Allah.",
-    };
-  }
+  if (total > 0 && done >= total) return { kind: "done" };
   // "Behind" counts only earlier days' shortfall, so a fresh day's reading is
   // never framed as catching up.
   if (daysAheadBehind(plan, today) < 0) {
-    const back = unitsBehind(plan, today);
-    return {
-      title: `${name} — pick up where you left off`,
-      body: `About ${back} ${unitWord(unit, back)} to be back on track. No rush — a little today goes a long way.`,
-    };
+    return { kind: "behind", unit, count: unitsBehind(plan, today) };
   }
-  const left = Math.max(1, total - done);
-  return {
-    title: `Today’s reading — ${name}`,
-    body: `${left} ${unitWord(unit, left)} today. Open the Book when you’re ready.`,
-  };
+  return { kind: "today", unit, count: Math.max(1, total - done) };
 }
 
 /** A window of up to seven day numbers centred on `day` (for a week strip). */
@@ -704,7 +706,10 @@ export function reschedule(plan: ActivePlan, change: RescheduleChange): ActivePl
   if (change.kind === "targetDate" && daysBetween(plan.startDate, change.endDate) < 0) {
     throw new RangeError("The end date is before the start date.");
   }
-  if (change.kind === "fixed" && (!Number.isInteger(change.unitsPerDay) || change.unitsPerDay < 1)) {
+  if (
+    change.kind === "fixed" &&
+    (!Number.isInteger(change.unitsPerDay) || change.unitsPerDay < 1)
+  ) {
     throw new RangeError("A fixed plan must read at least one unit per day.");
   }
   return { ...plan, template: { ...plan.template, schedule: change } };

@@ -10,6 +10,7 @@ import type { Notifier, PrayerName } from "@ummahlibrary/core";
 import { OBLIGATORY_PRAYERS, syncPrayerReminders as coreSyncPrayerReminders } from "@ummahlibrary/core";
 import { webPrayerTimingsProvider } from "./prayer-timings-provider";
 import { webReminderStore } from "./reminder-store";
+import { readLocale } from "../i18n/locale-store";
 
 /** Event dispatched on a preference change so the scheduler re-syncs. */
 export const PRAYER_REMINDERS_KEY = "ul.prayerReminders";
@@ -39,5 +40,6 @@ export function syncPrayerReminders(notifier: Notifier): Promise<void> {
     reminders: webReminderStore,
     timings: webPrayerTimingsProvider,
     now: () => new Date(),
+    locale: readLocale(),
   });
 }

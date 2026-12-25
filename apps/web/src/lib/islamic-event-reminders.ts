@@ -8,6 +8,7 @@
 import type { Notifier } from "@ummahlibrary/core";
 import { syncIslamicEventReminders as coreSyncIslamicEventReminders } from "@ummahlibrary/core";
 import { webReminderStore } from "./reminder-store";
+import { readLocale } from "../i18n/locale-store";
 
 /** Event dispatched on a preference change so listeners can re-sync. */
 export const EVENT_REMINDERS_KEY = "ul.islamicEventReminders";
@@ -32,5 +33,6 @@ export function syncIslamicEventReminders(notifier: Notifier): Promise<void> {
     notifier,
     reminders: webReminderStore,
     now: () => new Date(),
+    locale: readLocale(),
   });
 }

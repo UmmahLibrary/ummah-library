@@ -11,6 +11,7 @@ import { syncAdhkarReminder as coreSyncAdhkarReminder } from "@ummahlibrary/core
 import { webPrayerSettingsStore } from "./prayer-settings-store";
 import { webPrayerTimingsProvider } from "./prayer-timings-provider";
 import { webReminderStore } from "./reminder-store";
+import { readLocale } from "../i18n/locale-store";
 
 /** Event dispatched on a preference change so the banner re-syncs. */
 export const REMINDERS_KEY = "ul.adhkarReminders";
@@ -49,5 +50,6 @@ export function syncAdhkarReminder(notifier: Notifier): Promise<void> {
     reminders: webReminderStore,
     timings: webPrayerTimingsProvider,
     now: () => new Date(),
+    locale: readLocale(),
   });
 }
