@@ -96,7 +96,7 @@ export function HifzReviewScreen({ navigation }: Props) {
       <View style={styles.centered}>
         <Text style={styles.doneTitle}>{t("mem.review.emptyTitle")}</Text>
         <Text style={styles.muted}>
-          {tf("mem.review.emptyBody", { button: `＋ ${t("ayah.memorize")}` })}
+          {tf("mem.review.emptyBody", { button: `${t("ayah.more")} → ${t("ayah.memorize")}` })}
         </Text>
       </View>
     );

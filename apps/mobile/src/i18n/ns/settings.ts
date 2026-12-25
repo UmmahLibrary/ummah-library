@@ -5,6 +5,8 @@
  * release. Interface text only; never Quranic text.
  */
 export const en = {
+  "comfort.kidsTitle": "Kids mode",
+  "comfort.kidsNote": "Short surahs, word audio, no streaks or notifications",
   // Settings sections
   "set.note.language": "Choose the language you read best.",
   "set.note.appearance": "Colours for day and night.",
@@ -124,6 +126,8 @@ export const en = {
 export type Key = keyof typeof en;
 
 export const ar: Record<Key, string> = {
+  "comfort.kidsTitle": "وضع الأطفال",
+  "comfort.kidsNote": "سور قصيرة، وصوت للكلمات، بلا سلاسل أيام أو إشعارات",
   "set.note.language": "اختر اللغة التي تقرأ بها أفضل.",
   "set.note.appearance": "ألوان للنهار والليل.",
   "set.note.comfort": "اجعل القراءة مريحة لعينيك.",
@@ -236,6 +240,8 @@ export const ar: Record<Key, string> = {
 };
 
 export const ur: Record<Key, string> = {
+  "comfort.kidsTitle": "بچوں کا موڈ",
+  "comfort.kidsNote": "چھوٹی سورتیں، الفاظ کی آڈیو، کوئی تسلسل یا اطلاعات نہیں",
   "set.note.language": "وہ زبان منتخب کریں جو آپ بہتر پڑھتے ہیں۔",
   "set.note.appearance": "دن اور رات کے لیے رنگ۔",
   "set.note.comfort": "پڑھنے کو آنکھوں کے لیے آرام دہ بنائیں۔",
@@ -352,6 +358,8 @@ export const ur: Record<Key, string> = {
 };
 
 export const id: Record<Key, string> = {
+  "comfort.kidsTitle": "Mode anak",
+  "comfort.kidsNote": "Surah pendek, audio per kata, tanpa rekor beruntun atau notifikasi",
   "set.note.language": "Pilih bahasa yang paling mudah Anda baca.",
   "set.note.appearance": "Warna untuk siang dan malam.",
   "set.note.comfort": "Buat bacaan nyaman di mata.",
@@ -470,6 +478,8 @@ export const id: Record<Key, string> = {
 };
 
 export const bn: Record<Key, string> = {
+  "comfort.kidsTitle": "শিশু মোড",
+  "comfort.kidsNote": "ছোট সূরা, শব্দের অডিও, কোনো ধারাবাহিকতা গণনা বা নোটিফিকেশন নেই",
   "set.note.language": "যে ভাষা সবচেয়ে ভালো পড়েন তা বেছে নিন।",
   "set.note.appearance": "দিন ও রাতের রং।",
   "set.note.comfort": "চোখের জন্য পড়া আরামদায়ক করুন।",
@@ -584,6 +594,8 @@ export const bn: Record<Key, string> = {
 };
 
 export const tr: Record<Key, string> = {
+  "comfort.kidsTitle": "Çocuk modu",
+  "comfort.kidsNote": "Kısa sureler, kelime sesleri, seri veya bildirim yok",
   "set.note.language": "En iyi okuduğunuz dili seçin.",
   "set.note.appearance": "Gündüz ve gece için renkler.",
   "set.note.comfort": "Okumayı gözleriniz için rahat hale getirin.",

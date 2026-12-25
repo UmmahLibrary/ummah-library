@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { LTR_TEXT, textDir } from "../text-direction";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "../Type";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FlatList } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "../Type";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   JUZ_STARTS,
+  editionLangCode,
   TOTAL_JUZ,
   resolveActiveTranslation,
   revealAyah,
@@ -14,8 +15,8 @@ import {
 import { api, ApiError } from "../api";
 import { RECITER, RECITERS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
-import { FONT } from "../fonts";
 import { useSettings } from "../state/SettingsContext";
+import { AyahView } from "../components/AyahView";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
 import { AudioRangeControls } from "../components/AudioRangeControls";
 import { DownloadButton } from "../components/DownloadButton";
@@ -63,7 +64,7 @@ function juzRange(juz: number): { sura: number; from: number; toExclusive: numbe
 export function JuzReaderScreen({ route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { t, tf, num, dir, locale } = useIntl();
+  const { t, tf, num, locale } = useIntl();
   const {
     editions,
     catalogue,
@@ -76,7 +77,6 @@ export function JuzReaderScreen({ route }: Props) {
     tapToHear,
     script,
   } = useSettings();
-  const trScale = comfort.trScale;
   const reciter = RECITERS.find((r) => r.id === reciterId) ?? RECITER;
   const audio = useSurahAudio(reciter);
 
@@ -192,6 +192,31 @@ export function JuzReaderScreen({ route }: Props) {
     });
   }, []);
 
+  // One set of callbacks per surah, so memoized rows don't all re-render.
+  const { playFrom, playWord } = audio;
+  const handlers = useMemo(
+    () =>
+      new Map(
+        listSurahs.map((sura) => [
+          sura,
+          {
+            from: (aya: number) => playFrom(verses, { sura, aya }, true),
+            one: (aya: number) => playFrom(verses, { sura, aya }, false),
+            word: (aya: number, index: number) => playWord({ sura, aya }, index),
+          },
+        ]),
+      ),
+    [listSurahs, verses, playFrom, playWord],
+  );
+
+  const listRef = useRef<FlatList<Line>>(null);
+  useEffect(() => {
+    const index = verses.findIndex((v) => verseKeyOf(v) === audio.playingKey);
+    if (index >= 0) listRef.current?.scrollToIndex({ index, viewPosition: 0.3 });
+  }, [audio.playingKey, verses]);
+
+  const meta = catalogue.find((e) => e.id === edition);
+
   if (error) {
     const message = error.isNetworkError
       ? t("rd.juz.errNetwork")
@@ -215,8 +240,8 @@ export function JuzReaderScreen({ route }: Props) {
     );
   }
 
-  return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+  const header = (
+    <View>
       <View style={styles.audioBar}>
         <Pressable
           style={styles.audioPlay}
@@ -273,112 +298,67 @@ export function JuzReaderScreen({ route }: Props) {
           onToggleTr={() => setHideTr((v) => !v)}
         />
       </View>
+    </View>
+  );
 
-      {lines.map((l, i) => {
-        const key = verseKeyOf(l);
-        const playing = audio.playingKey === key;
-        const showWbw = ((wordTransliteration && l.translitWords.length > 0) || tapToHear) && !peek;
+  return (
+    <FlatList
+      ref={listRef}
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      data={lines}
+      keyExtractor={verseKeyOf}
+      ListHeaderComponent={header}
+      initialNumToRender={8}
+      maxToRenderPerBatch={8}
+      windowSize={11}
+      onScrollToIndexFailed={() => {}}
+      renderItem={({ item: l, index: i }) => {
+        const playing = audio.playingKey === verseKeyOf(l);
+        const h = handlers.get(l.sura)!;
         return (
-          <View key={key}>
+          <View>
             {l.surahHeader && <Text style={styles.surahHeader}>{l.surahHeader}</Text>}
-            <Pressable
-              style={[styles.ayah, playing && styles.ayahPlaying]}
-              onPress={peek || showWbw ? undefined : () => audio.playFrom(verses, l, true)}
-            >
-              {showWbw ? (
-                // Under an RTL interface Yoga flips row-reverse to left-to-right;
-                // "row" there keeps the Arabic word order right-to-left.
-                <View style={[styles.wbwRow, dir === "rtl" && { flexDirection: "row" }]}>
-                  {peekWords[i]!.map((w, wi) => (
-                    <Pressable
-                      key={wi}
-                      style={styles.wbwUnit}
-                      onPress={() =>
-                        tapToHear ? audio.playWord(l, wi) : audio.playFrom(verses, l, true)
-                      }
-                    >
-                      <Text
-                        style={[
-                          styles.wbwAr,
-                          script === "indopak" && styles.arabicIndopak,
-                          // Quran text line height ≥ 1.9× its size so marks never clip.
-                          {
-                            fontSize: 24 * scale,
-                            lineHeight: (script === "indopak" ? 58 : 46) * scale,
-                          },
-                        ]}
-                      >
-                        {w}
-                      </Text>
-                      {l.translitWords[wi] ? (
-                        <Text
-                          style={[
-                            styles.wbwTr,
-                            { fontSize: 13 * trScale, lineHeight: 18 * trScale },
-                          ]}
-                        >
-                          {l.translitWords[wi]}
-                        </Text>
-                      ) : null}
-                    </Pressable>
-                  ))}
-                  <Text style={styles.marker}>﴿{l.aya}﴾</Text>
-                </View>
-              ) : (
-                <Text
-                  style={[
-                    styles.arabic,
-                    script === "indopak" && styles.arabicIndopak,
-                    { fontSize: 24 * scale, lineHeight: (script === "indopak" ? 58 : 46) * scale },
-                  ]}
-                >
-                  {peek
-                    ? peekWords[i].map((w, wi) => {
-                        const gi = peekStarts[i]! + wi;
-                        const shown = gi < revealed || peekExtra.has(gi);
-                        return (
-                          <Text
-                            key={wi}
-                            onPress={() => onPeekWord(gi)}
-                            style={shown ? undefined : styles.wordHidden}
-                          >
-                            {w}
-                            {wi < peekWords[i]!.length - 1 ? " " : ""}
-                          </Text>
-                        );
-                      })
-                    : l.arabic}{" "}
-                  <Text style={styles.marker}>﴿{l.aya}﴾</Text>
-                </Text>
-              )}
-              {l.transliteration && !hideTr ? (
-                <Text
-                  style={[
-                    styles.translit,
-                    LTR_TEXT,
-                    { fontSize: 14 * trScale, lineHeight: 22 * trScale },
-                  ]}
-                >
-                  {l.transliteration}
-                </Text>
-              ) : null}
-              {l.translation && !hideTr ? (
-                <Text
-                  style={[
-                    styles.tr,
-                    textDir(catalogue.find((e) => e.id === edition)?.direction),
-                    comfort.trEmphasis === "soft" && styles.trSoft,
-                    { fontSize: 16 * trScale, lineHeight: 26 * trScale },
-                  ]}
-                >
-                  {l.translation}
-                </Text>
-              ) : null}
-            </Pressable>
+            <AyahView
+              sura={l.sura}
+              aya={l.aya}
+              arabic={l.arabic}
+              words={l.words}
+              translations={
+                l.translation && edition
+                  ? [
+                      {
+                        id: edition,
+                        name: meta?.name ?? edition,
+                        text: l.translation,
+                        direction: meta?.direction ?? "ltr",
+                        language: editionLangCode(meta?.language ?? "") ?? meta?.language ?? "en",
+                      },
+                    ]
+                  : []
+              }
+              transliteration={l.transliteration && !hideTr ? l.transliteration : null}
+              translitWords={l.translitWords.length > 0 ? l.translitWords : null}
+              tapToHear={tapToHear}
+              indopak={script === "indopak"}
+              onPlayWord={h.word}
+              activeWord={playing ? audio.activeWord : -1}
+              playing={playing}
+              scale={scale}
+              trScale={comfort.trScale}
+              onPlayFrom={h.from}
+              onPlayOne={h.one}
+              peek={peek}
+              peekStart={peekStarts[i] ?? 0}
+              peekRevealed={revealed}
+              peekExtra={peekExtra}
+              peekHideTr={hideTr}
+              onPeekWord={onPeekWord}
+            />
           </View>
         );
-      })}
-    </ScrollView>
+      }}
+    />
   );
 }
 
@@ -433,46 +413,5 @@ function makeStyles(c: Palette) {
       marginTop: 18,
       marginBottom: 4,
     },
-    ayah: {
-      paddingVertical: 14,
-      paddingHorizontal: 10,
-      marginHorizontal: -10,
-      borderRadius: 10,
-      borderBottomWidth: 1,
-      borderBottomColor: c.border,
-    },
-    ayahPlaying: { backgroundColor: c.bgElev, borderBottomColor: "transparent" },
-    arabic: {
-      color: c.fg,
-      textAlign: "right",
-      writingDirection: "rtl",
-      fontFamily: FONT.arQuran,
-      direction: "ltr",
-      paddingVertical: 4,
-    },
-    // IndoPak Nastaʿlīq face (ADR 0035) — applied over `arabic`/`wbwAr`.
-    arabicIndopak: { fontFamily: FONT.arIndopak, direction: "ltr" },
-    wordHidden: { color: "transparent", backgroundColor: c.borderSoft },
-    marker: { color: c.accent, fontSize: 17, fontFamily: FONT.arQuran, direction: "ltr" },
-    translit: { color: c.muted, marginTop: 10, fontStyle: "italic" },
-    tr: { color: c.fg, marginTop: 10 },
-    trSoft: { color: c.muted },
-    // Word-by-word transliteration (#144): RTL flow of stacked word units.
-    wbwRow: {
-      flexDirection: "row-reverse",
-      flexWrap: "wrap",
-      alignItems: "flex-start",
-      justifyContent: "flex-start",
-      gap: 11,
-    },
-    wbwUnit: { alignItems: "center" },
-    wbwAr: {
-      color: c.fg,
-      fontFamily: FONT.arQuran,
-      direction: "ltr",
-      textAlign: "center",
-      paddingVertical: 2,
-    },
-    wbwTr: { color: c.muted, marginTop: 2, fontFamily: FONT.medium, textAlign: "center" },
   });
 }

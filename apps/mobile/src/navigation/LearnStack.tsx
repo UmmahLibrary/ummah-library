@@ -7,6 +7,8 @@ import { DuasScreen } from "../screens/DuasScreen";
 import { AdhkarScreen } from "../screens/AdhkarScreen";
 import { HadithScreen } from "../screens/HadithScreen";
 import { NamesScreen } from "../screens/NamesScreen";
+import { KidsScreen } from "../screens/KidsScreen";
+import { KidsReaderScreen } from "../screens/KidsReaderScreen";
 import type { LearnStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<LearnStackParamList>();
@@ -44,6 +46,8 @@ export function LearnStack() {
         component={NamesScreen}
         options={{ title: t("home.more.names") }}
       />
+      <Stack.Screen name="Kids" component={KidsScreen} options={{ title: t("nav.kids") }} />
+      <Stack.Screen name="KidsReader" component={KidsReaderScreen} options={{ title: "" }} />
     </Stack.Navigator>
   );
 }

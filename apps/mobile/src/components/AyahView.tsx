@@ -11,6 +11,7 @@ import { FONT } from "../fonts";
 import { useLibrary } from "../state/LibraryContext";
 import { SaveToCollection } from "./SaveToCollection";
 import { AyahTafsir } from "./AyahTafsir";
+import { RelatedHadith } from "./RelatedHadith";
 import { useSettings } from "../state/SettingsContext";
 import { targetSize } from "../comfort";
 
@@ -129,6 +130,8 @@ function AyahViewImpl({
   const [copied, setCopied] = useState(false);
   const [tafsirOpen, setTafsirOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [relatedOpen, setRelatedOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
   useEffect(() => {
     if (!copied) return;
     const id = setTimeout(() => setCopied(false), 2000);
@@ -143,6 +146,12 @@ function AyahViewImpl({
     setCopied(true);
     // The bubble is visual only (pointerEvents none, gone in 2 s) — say it too.
     AccessibilityInfo.announceForAccessibility(t("rd.copied"));
+  };
+
+  const copyLink = async () => {
+    await Clipboard.setStringAsync(`https://ummahlibrary.org/surah/${sura}#${sura}:${aya}`);
+    setCopied(true);
+    AccessibilityInfo.announceForAccessibility(t("ayah.linkCopied"));
   };
 
   const share = async () => {
@@ -302,6 +311,8 @@ function AyahViewImpl({
           <SaveToCollection
             sura={sura}
             aya={aya}
+            open={saveOpen}
+            onOpenChange={setSaveOpen}
             trigger={(open, saved) =>
               action(
                 "bookmark",
@@ -318,6 +329,13 @@ function AyahViewImpl({
             () => setTafsirOpen((o) => !o),
             tafsirOpen,
             t("ayah.tafsir"),
+          )}
+          {action(
+            "globe",
+            t("ayah.related"),
+            () => setRelatedOpen((o) => !o),
+            relatedOpen,
+            tf("ayah.relatedLabel", { n: aya }),
           )}
           <View>
             {action("more", t("ayah.more"), () => setMoreOpen(true), false, t("ayah.more"))}
@@ -349,6 +367,8 @@ function AyahViewImpl({
                   [
                     ["share", t("ayah.share"), () => void share()],
                     ["layers", t("ayah.copyVerse"), () => void copyVerse()],
+                    ["route", t("ayah.copyLink"), () => void copyLink()],
+                    ["type", t("ayah.reflection"), () => setSaveOpen(true)],
                     [
                       "star",
                       memorized ? t("ayah.stopMemorize") : t("ayah.memorize"),
@@ -374,7 +394,12 @@ function AyahViewImpl({
           </Modal>
         </>
       }
-      footer={<AyahTafsir sura={sura} aya={aya} open={tafsirOpen} />}
+      footer={
+        <>
+          <AyahTafsir sura={sura} aya={aya} open={tafsirOpen} />
+          {relatedOpen && <RelatedHadith sura={sura} aya={aya} />}
+        </>
+      }
     />
   );
 }

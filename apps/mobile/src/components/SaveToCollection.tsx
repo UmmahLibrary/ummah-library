@@ -31,18 +31,25 @@ export function SaveToCollection({
   aya,
   asIcon = false,
   trigger,
+  open: openProp,
+  onOpenChange,
 }: {
   sura: number;
   aya: number;
   asIcon?: boolean;
   /** Custom trigger (e.g. the reader's labelled per-āyah action button). */
   trigger?: (open: () => void, saved: boolean) => ReactNode;
+  /** Optional control of the sheet, so "Add a reflection" can open it too. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { collections, updateCollections } = useLibrary();
+  const { collections, updateCollections, notes, setNote } = useLibrary();
   const { t, tf, num } = useIntl();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = onOpenChange ?? setOpenState;
   const [newName, setNewName] = useState("");
 
   const ref: VerseKey = { sura, aya };
@@ -147,6 +154,16 @@ export function SaveToCollection({
                 </Pressable>
               </View>
 
+              <TextInput
+                style={[styles.input, styles.note]}
+                placeholder={t("ayah.notePlaceholder")}
+                placeholderTextColor={colors.muted}
+                accessibilityLabel={t("ayah.reflection")}
+                value={notes[`${sura}:${aya}`] ?? ""}
+                onChangeText={(text) => setNote(ref, text)}
+                multiline
+              />
+
               <Pressable style={styles.done} onPress={() => setOpen(false)}>
                 <Text style={styles.doneText}>{t("rd.done")}</Text>
               </Pressable>
@@ -204,6 +221,7 @@ function makeStyles(c: Palette) {
       paddingVertical: 9,
       fontSize: 14,
     },
+    note: { flex: 0, minHeight: 72, textAlignVertical: "top" },
     addBtn: {
       paddingVertical: 9,
       paddingHorizontal: 16,

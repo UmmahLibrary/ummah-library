@@ -44,6 +44,8 @@ export type LearnStackParamList = {
   Adhkar: undefined;
   Hadith: undefined;
   Names: undefined;
+  Kids: undefined;
+  KidsReader: { surah: number };
 };
 
 /** More: settings and tools. */

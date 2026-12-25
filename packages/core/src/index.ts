@@ -55,3 +55,4 @@ export * from "./audio";
 export * from "./peek";
 export type * from "./entities";
 export type * from "./ports";
+export * from "./kids";

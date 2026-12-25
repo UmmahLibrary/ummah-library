@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "../Type";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { Khatam } from "@ummahlibrary/ui";
 import { useTheme, type Palette } from "../theme";
 import { FONT } from "../fonts";
@@ -16,7 +17,7 @@ const SLIDES: readonly { title: MessageKey; body: MessageKey }[] = [
 
 /** First-run intro. Shown until the user finishes; `onDone` persists the flag. */
 export function OnboardingScreen({ onDone }: { onDone: () => void }) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const t = useT();
   const [i, setI] = useState(0);
@@ -24,10 +25,13 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
   const [askTranslation, setAskTranslation] = useState(false);
   const slide = SLIDES[i]!;
   const last = i === SLIDES.length - 1;
+  // The app's status bar style is set with the navigator, which isn't up yet.
+  const statusBar = <StatusBar style={mode === "dark" ? "light" : "dark"} />;
 
   if (askTranslation) {
     return (
       <SafeAreaView style={styles.screen}>
+        {statusBar}
         <ScrollView contentContainerStyle={{ paddingVertical: 24, gap: 14 }}>
           <Text style={[styles.title, { textAlign: undefined, fontSize: 26, lineHeight: 32 }]}>
             {t("tr.choose")}
@@ -51,6 +55,7 @@ export function OnboardingScreen({ onDone }: { onDone: () => void }) {
 
   return (
     <SafeAreaView style={styles.screen}>
+      {statusBar}
       <View style={styles.content}>
         <View style={styles.art}>
           <Khatam size={184} color={colors.accent} sw={1.1} opacity={0.9} />

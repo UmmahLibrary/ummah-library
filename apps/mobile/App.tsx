@@ -82,6 +82,8 @@ const linking: LinkingOptions<RootStackParamList> = {
               Adhkar: "adhkar",
               Hadith: "hadith",
               Names: "names",
+              Kids: "kids",
+              KidsReader: "kids/:surah",
             },
           },
           More: {

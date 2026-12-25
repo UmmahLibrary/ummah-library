@@ -18,6 +18,7 @@ describe("CACHE_KEYS", () => {
     expect(CACHE_KEYS.catalogTranslation("en.sahih", 2)).toBe("catalogTranslation:en.sahih:2");
     expect(CACHE_KEYS.tafsir("ibn-kathir", 2)).toBe("tafsir:ibn-kathir:2");
     expect(CACHE_KEYS.hadithSection("bukhari", 3)).toBe("hadith:bukhari:3");
+    expect(CACHE_KEYS.relatedHadith(2, 255)).toBe("relatedHadith:2:255");
     expect(CACHE_KEYS.timings("mishary", 2)).toBe("timings:mishary:2");
     // Bundled vs runtime-catalogue translations of the same edition id must
     // not collide — they're different endpoints with potentially different

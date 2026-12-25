@@ -8,6 +8,21 @@
  * `{examples}` and stay literal: the parser only understands those forms.
  */
 export const en = {
+  "ayah.related": "Related",
+  "ayah.relatedLabel": "Hadith that quote āyah {n}",
+  "related.loading": "Looking for hadith that quote this āyah…",
+  "related.failed": "Couldn’t load related hadith. Check your connection and try again.",
+  "related.none": "No hadith in the six collections quotes this āyah word for word.",
+  "related.countOne": "{n} hadith quotes this āyah",
+  "related.countMany": "{n} hadith quote this āyah",
+  "related.note":
+    "Matched automatically where the hadith’s Arabic repeats this āyah’s words. A shared wording is not by itself a commentary on the verse.",
+  "related.sharedWording": "Shared wording:",
+  "related.showAll": "Show all {n} hadith",
+  "ayah.copyLink": "Copy link",
+  "ayah.linkCopied": "Link copied",
+  "ayah.reflection": "Add a reflection",
+  "ayah.notePlaceholder": "Add a note / reflection…",
   "rd.goto.ayah": "{surah} · Āyah {aya}",
   "rd.goto.juz": "Juz {n} · starts at {surah} {key}",
   "rd.goto.hizb": "Hizb {n} · starts at {surah} {key}",
@@ -218,6 +233,21 @@ export const en = {
 export type Key = keyof typeof en;
 
 export const ar: Record<Key, string> = {
+  "ayah.related": "ذات صلة",
+  "ayah.relatedLabel": "أحاديث تقتبس الآية {n}",
+  "related.loading": "جارٍ البحث عن أحاديث تقتبس هذه الآية…",
+  "related.failed": "تعذّر تحميل الأحاديث ذات الصلة. تحقّق من اتصالك وأعد المحاولة.",
+  "related.none": "لا يوجد في الكتب الستة حديث يقتبس هذه الآية حرفيًا.",
+  "related.countOne": "{n} حديث يقتبس هذه الآية",
+  "related.countMany": "{n} حديثًا تقتبس هذه الآية",
+  "related.note":
+    "المطابقة تلقائية حيث يعيد النص العربي للحديث كلمات هذه الآية. واتفاق اللفظ لا يُعدّ بذاته تفسيرًا للآية.",
+  "related.sharedWording": "اللفظ المشترك:",
+  "related.showAll": "عرض الأحاديث كلها ({n})",
+  "ayah.copyLink": "نسخ الرابط",
+  "ayah.linkCopied": "نُسخ الرابط",
+  "ayah.reflection": "أضف تأملًا",
+  "ayah.notePlaceholder": "أضف ملاحظة أو تأملًا…",
   "rd.goto.ayah": "{surah} · الآية {aya}",
   "rd.goto.juz": "الجزء {n} · يبدأ عند {surah} {key}",
   "rd.goto.hizb": "الحزب {n} · يبدأ عند {surah} {key}",
@@ -426,6 +456,21 @@ export const ar: Record<Key, string> = {
 };
 
 export const ur: Record<Key, string> = {
+  "ayah.related": "متعلقہ",
+  "ayah.relatedLabel": "احادیث جو آیت {n} کا حوالہ دیتی ہیں",
+  "related.loading": "اس آیت کا حوالہ دینے والی احادیث تلاش کی جا رہی ہیں…",
+  "related.failed": "متعلقہ احادیث لوڈ نہیں ہو سکیں۔ اپنا کنکشن دیکھ کر دوبارہ کوشش کریں۔",
+  "related.none": "صحاح ستہ میں کوئی حدیث اس آیت کو لفظ بلفظ نقل نہیں کرتی۔",
+  "related.countOne": "{n} حدیث اس آیت کو نقل کرتی ہے",
+  "related.countMany": "{n} احادیث اس آیت کو نقل کرتی ہیں",
+  "related.note":
+    "مطابقت خود کار طور پر کی گئی ہے جہاں حدیث کا عربی متن اس آیت کے الفاظ دہراتا ہے۔ الفاظ کا اشتراک بجائے خود آیت کی تفسیر نہیں۔",
+  "related.sharedWording": "مشترک الفاظ:",
+  "related.showAll": "تمام {n} احادیث دکھائیں",
+  "ayah.copyLink": "لنک کاپی کریں",
+  "ayah.linkCopied": "لنک کاپی ہو گیا",
+  "ayah.reflection": "اپنا تاثر لکھیں",
+  "ayah.notePlaceholder": "نوٹ یا تاثر لکھیں…",
   "rd.goto.ayah": "{surah} · آیت {aya}",
   "rd.goto.juz": "پارہ {n} · شروع {surah} {key} سے",
   "rd.goto.hizb": "حزب {n} · شروع {surah} {key} سے",
@@ -635,6 +680,21 @@ export const ur: Record<Key, string> = {
 };
 
 export const id: Record<Key, string> = {
+  "ayah.related": "Terkait",
+  "ayah.relatedLabel": "Hadis yang mengutip ayat {n}",
+  "related.loading": "Mencari hadis yang mengutip ayat ini…",
+  "related.failed": "Gagal memuat hadis terkait. Periksa koneksi Anda dan coba lagi.",
+  "related.none": "Tidak ada hadis dalam enam kitab yang mengutip ayat ini kata per kata.",
+  "related.countOne": "{n} hadis mengutip ayat ini",
+  "related.countMany": "{n} hadis mengutip ayat ini",
+  "related.note":
+    "Dicocokkan otomatis ketika teks Arab hadis mengulang kata-kata ayat ini. Kesamaan redaksi dengan sendirinya bukan tafsir atas ayat tersebut.",
+  "related.sharedWording": "Redaksi yang sama:",
+  "related.showAll": "Tampilkan semua {n} hadis",
+  "ayah.copyLink": "Salin tautan",
+  "ayah.linkCopied": "Tautan disalin",
+  "ayah.reflection": "Tambah renungan",
+  "ayah.notePlaceholder": "Tambahkan catatan / renungan…",
   "rd.goto.ayah": "{surah} · Ayat {aya}",
   "rd.goto.juz": "Juz {n} · dimulai di {surah} {key}",
   "rd.goto.hizb": "Hizb {n} · dimulai di {surah} {key}",
@@ -845,6 +905,21 @@ export const id: Record<Key, string> = {
 };
 
 export const bn: Record<Key, string> = {
+  "ayah.related": "সম্পর্কিত",
+  "ayah.relatedLabel": "আয়াত {n} উদ্ধৃত করে এমন হাদিস",
+  "related.loading": "এই আয়াত উদ্ধৃত করে এমন হাদিস খোঁজা হচ্ছে…",
+  "related.failed": "সম্পর্কিত হাদিস লোড করা যায়নি। আপনার সংযোগ দেখে আবার চেষ্টা করুন।",
+  "related.none": "ছয়টি সংকলনের কোনো হাদিস এই আয়াতটি শব্দে শব্দে উদ্ধৃত করে না।",
+  "related.countOne": "{n}টি হাদিস এই আয়াত উদ্ধৃত করে",
+  "related.countMany": "{n}টি হাদিস এই আয়াত উদ্ধৃত করে",
+  "related.note":
+    "হাদিসের আরবি পাঠে এই আয়াতের শব্দগুলো পুনরাবৃত্ত হলে স্বয়ংক্রিয়ভাবে মিল ধরা হয়েছে। শব্দের মিল নিজে থেকেই আয়াতের তাফসির নয়।",
+  "related.sharedWording": "অভিন্ন শব্দ:",
+  "related.showAll": "সব {n}টি হাদিস দেখান",
+  "ayah.copyLink": "লিংক কপি করুন",
+  "ayah.linkCopied": "লিংক কপি হয়েছে",
+  "ayah.reflection": "ভাবনা যোগ করুন",
+  "ayah.notePlaceholder": "নোট / ভাবনা যোগ করুন…",
   "rd.goto.ayah": "{surah} · আয়াত {aya}",
   "rd.goto.juz": "পারা {n} · শুরু {surah} {key} থেকে",
   "rd.goto.hizb": "হিজব {n} · শুরু {surah} {key} থেকে",
@@ -1054,6 +1129,21 @@ export const bn: Record<Key, string> = {
 };
 
 export const tr: Record<Key, string> = {
+  "ayah.related": "İlgili",
+  "ayah.relatedLabel": "{n}. ayeti aktaran hadisler",
+  "related.loading": "Bu ayeti aktaran hadisler aranıyor…",
+  "related.failed": "İlgili hadisler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+  "related.none": "Altı külliyatta bu ayeti kelimesi kelimesine aktaran bir hadis yok.",
+  "related.countOne": "{n} hadis bu ayeti aktarıyor",
+  "related.countMany": "{n} hadis bu ayeti aktarıyor",
+  "related.note":
+    "Hadisin Arapça metni bu ayetin sözlerini yinelediğinde eşleşme otomatik kurulmuştur. Söz birliği tek başına ayetin tefsiri değildir.",
+  "related.sharedWording": "Ortak lafız:",
+  "related.showAll": "{n} hadisin tümünü göster",
+  "ayah.copyLink": "Bağlantıyı kopyala",
+  "ayah.linkCopied": "Bağlantı kopyalandı",
+  "ayah.reflection": "Bir düşünce ekle",
+  "ayah.notePlaceholder": "Not / düşünce ekleyin…",
   "rd.goto.ayah": "{surah} · {aya}. ayet",
   "rd.goto.juz": "{n}. cüz · {surah} {key} ile başlar",
   "rd.goto.hizb": "{n}. hizip · {surah} {key} ile başlar",

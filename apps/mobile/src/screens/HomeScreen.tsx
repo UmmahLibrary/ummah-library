@@ -21,6 +21,7 @@ import { useLibrary } from "../state/LibraryContext";
 import { SaveToCollection } from "../components/SaveToCollection";
 import { HomeToday, type HomeReading } from "../components/HomeToday";
 import { EasyHome } from "../components/EasyHome";
+import { KidsHome } from "../components/KidsHome";
 import { useSettings } from "../state/SettingsContext";
 import { verseOfToday } from "../verses";
 import { readReadingState, todayStr } from "../reading-goals";
@@ -179,7 +180,9 @@ export function HomeScreen({ navigation }: Props) {
         </View>
       </View>
 
-      {comfort.mode === "easy" ? (
+      {comfort.mode === "kids" ? (
+        <KidsHome onOpen={(surah) => goTo(navigation, "KidsReader", { surah })} />
+      ) : comfort.mode === "easy" ? (
         <EasyHome
           surahs={surahs}
           lastRead={lastRead}
