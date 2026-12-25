@@ -303,6 +303,7 @@ export function JuzReaderScreen({ route }: Props) {
 
   return (
     <FlatList
+      keyboardShouldPersistTaps="handled"
       ref={listRef}
       style={styles.screen}
       contentContainerStyle={styles.content}

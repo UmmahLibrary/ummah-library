@@ -200,7 +200,7 @@ export function HomeScreen({ navigation }: Props) {
           onChoose={() => toRead({ screen: "SurahList" })}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
           {/* One card that says what to do now, then days this week (ADR 0041). */}
           <HomeToday
             surahs={surahs}

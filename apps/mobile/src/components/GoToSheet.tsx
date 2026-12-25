@@ -3,7 +3,6 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -121,10 +120,7 @@ export function GoToSheet({
       animationType={comfort.reduceMotion ? "none" : "slide"}
       onRequestClose={onClose}
     >
-      <KeyboardAvoidingView
-        style={styles.root}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <KeyboardAvoidingView style={styles.root} behavior="padding">
         <Pressable
           style={styles.scrim}
           onPress={onClose}

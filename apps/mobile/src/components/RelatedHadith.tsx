@@ -113,7 +113,7 @@ function makeStyles(c: Palette) {
       lineHeight: 36,
       textAlign: "right",
       writingDirection: "rtl",
-      fontFamily: FONT.arQuran,
+      fontFamily: FONT.ar,
       direction: "ltr",
     },
     text: { color: c.fg, fontSize: 14, lineHeight: 22 },

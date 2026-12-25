@@ -2,7 +2,6 @@ import { useMemo, useState, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -100,7 +99,7 @@ export function SaveToCollection({
           // the whole sheet into one node VoiceOver couldn't look inside.
           accessible={false}
         >
-          <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <KeyboardAvoidingView behavior="padding">
             <Pressable
               style={styles.sheet}
               onPress={(e) => e.stopPropagation()}

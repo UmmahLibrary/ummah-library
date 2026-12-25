@@ -727,6 +727,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
         // with the stable callbacks above, a word-tick re-renders just the
         // playing āyah instead of the whole list.
         <FlatList
+          keyboardShouldPersistTaps="handled"
           ref={listRef}
           data={rows}
           keyExtractor={(r) => r.key}
@@ -772,7 +773,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           ListFooterComponent={footer}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {header}
 
           {/* The web reader's modes (ADR 0042): Reading is the continuous
