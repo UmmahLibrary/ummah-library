@@ -18,6 +18,7 @@ import {
 import { dismissAdhkar, readAdhkarSeen } from "../lib/reminder-store";
 import { WebNotifier } from "../lib/web-notifier";
 import { useT } from "../i18n/I18nProvider";
+import { LOCALE_EVENT } from "../i18n/locale-store";
 
 // This feature's own notifier — a per-instance timer map, so its scheduling is
 // independent of the prayer/plan schedulers' notifiers.
@@ -73,11 +74,13 @@ export function AdhkarReminderBanner() {
       void start();
     };
     window.addEventListener(REMINDERS_KEY, onPref);
+    window.addEventListener(LOCALE_EVENT, onPref);
     return () => {
       cancelled = true;
       if (tick) clearInterval(tick);
       void notifier.cancelAll();
       window.removeEventListener(REMINDERS_KEY, onPref);
+      window.removeEventListener(LOCALE_EVENT, onPref);
     };
   }, [recompute]);
 

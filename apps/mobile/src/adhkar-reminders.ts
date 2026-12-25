@@ -8,6 +8,7 @@ import { syncAdhkarReminder as coreSyncAdhkarReminder } from "@ummahlibrary/core
 import { expoNotifier } from "./notifier";
 import { mobilePrayerTimingsProvider } from "./prayer-timings-provider";
 import { mobileReminderStore } from "./reminder-store";
+import { readLocale } from "./i18n/locale-store";
 
 export async function readAdhkarReminderOn(): Promise<boolean> {
   return (await mobileReminderStore.read()).adhkarOn;
@@ -18,11 +19,12 @@ export async function setAdhkarReminderOn(on: boolean): Promise<void> {
   await syncAdhkarReminder();
 }
 
-export function syncAdhkarReminder(): Promise<void> {
+export async function syncAdhkarReminder(): Promise<void> {
   return coreSyncAdhkarReminder({
     notifier: expoNotifier,
     reminders: mobileReminderStore,
     timings: mobilePrayerTimingsProvider,
     now: () => new Date(),
+    locale: await readLocale(),
   });
 }

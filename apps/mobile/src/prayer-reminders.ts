@@ -9,6 +9,7 @@ import { syncPrayerReminders as coreSyncPrayerReminders } from "@ummahlibrary/co
 import { expoNotifier } from "./notifier";
 import { mobilePrayerTimingsProvider } from "./prayer-timings-provider";
 import { mobileReminderStore } from "./reminder-store";
+import { readLocale } from "./i18n/locale-store";
 
 export type PrayerReminderPrefs = Partial<Record<PrayerName, boolean>>;
 
@@ -26,11 +27,12 @@ export async function setPrayerReminder(
   return prefs;
 }
 
-export function syncPrayerReminders(): Promise<void> {
+export async function syncPrayerReminders(): Promise<void> {
   return coreSyncPrayerReminders({
     notifier: expoNotifier,
     reminders: mobileReminderStore,
     timings: mobilePrayerTimingsProvider,
     now: () => new Date(),
+    locale: await readLocale(),
   });
 }

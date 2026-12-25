@@ -15,6 +15,7 @@ import {
 import { webPlanStore } from "./plan-store";
 import { webReminderStore } from "./reminder-store";
 import { webPrayerTimingsProvider } from "./prayer-timings-provider";
+import { readLocale } from "../i18n/locale-store";
 
 export { DEFAULT_PLAN_REMINDER_TIME, PLAN_REMINDER_ID };
 export type { PlanReminderPref };
@@ -41,5 +42,6 @@ export function syncPlanReminder(notifier: Notifier): Promise<void> {
     // Resolves prayer anchors like "after:maghrib" (ADR 0041).
     timings: webPrayerTimingsProvider,
     now: () => new Date(),
+    locale: readLocale(),
   });
 }
