@@ -273,7 +273,8 @@ function makeStyles(c: Palette) {
     btnRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 4 },
     btn: {
       flexGrow: 1,
-      flexBasis: 140,
+      // Wide enough that long labels stack on phones instead of breaking mid-phrase.
+      flexBasis: 180,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
@@ -286,7 +287,7 @@ function makeStyles(c: Palette) {
     },
     btnPrimary: { backgroundColor: c.accent, borderColor: c.accent },
     pressed: { opacity: 0.8 },
-    btnText: { color: c.fg, fontSize: 16, fontFamily: FONT.bold },
+    btnText: { color: c.fg, fontSize: 16, fontFamily: FONT.bold, flexShrink: 1 },
     // ≥ 18.66px bold is large text: ink on gold clears 3:1 on every theme.
     btnTextPrimary: { color: c.ink, fontSize: 19 },
     weekCard: {
