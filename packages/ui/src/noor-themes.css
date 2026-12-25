@@ -231,6 +231,30 @@
   color-scheme: light;
 }
 
+:root:lang(ar) {
+  --noor-leading-display: 3.125rem;
+  --noor-leading-title: 2.5rem;
+  --noor-leading-heading: 1.875rem;
+  --noor-leading-subheading: 1.625rem;
+  --noor-leading-body: 1.5625rem;
+  --noor-leading-body-sm: 1.4375rem;
+  --noor-leading-label: 1.3125rem;
+  --noor-leading-caption: 1.3125rem;
+  --noor-leading-overline: 1.25rem;
+}
+
+:root:lang(ur) {
+  --noor-leading-display: 3.9375rem;
+  --noor-leading-title: 3.125rem;
+  --noor-leading-heading: 2.375rem;
+  --noor-leading-subheading: 2.125rem;
+  --noor-leading-body: 2rem;
+  --noor-leading-body-sm: 1.8125rem;
+  --noor-leading-label: 1.6875rem;
+  --noor-leading-caption: 1.625rem;
+  --noor-leading-overline: 1.5625rem;
+}
+
 [dir="rtl"] .noor-mirror-rtl {
   transform: scaleX(-1);
 }

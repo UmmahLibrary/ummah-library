@@ -12,6 +12,7 @@ import { quranRepository } from "@ummahlibrary/api";
 import { SHARE_IMAGE } from "../../../lib/site";
 import { ReadingTracker } from "../../../components/ReadingTracker";
 import { PlanReaderChip } from "../../../components/PlanReaderChip";
+import { T } from "../../../i18n/T";
 
 // Render all 604 Madani-Mushaf pages at build time.
 export const dynamicParams = false;
@@ -79,12 +80,14 @@ export default async function MushafPage({ params }: { params: Promise<{ number:
     <>
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 clamp(16px,4vw,36px) 48px" }}>
         <Link href="/" className="back-link">
-          ← Home
+          <T k="page.home" />
         </Link>
         <header className="reader-head">
-          <h1 className="name-en">Mushaf</h1>
+          <h1 className="name-en">
+            <T k="page.mushaf" />
+          </h1>
           <div className="sub">
-            Page {n} of {TOTAL_PAGES_MADANI} · Juzʾ {juz}
+            <T k="page.lineOf" vars={{ page: n, total: TOTAL_PAGES_MADANI, juz: juz ?? "" }} />
           </div>
         </header>
 
@@ -121,10 +124,24 @@ export default async function MushafPage({ params }: { params: Promise<{ number:
         </div>
 
         <nav className="reader-nav">
-          {n > 1 ? <Link href={`/page/${n - 1}`}>← Previous page</Link> : <span />}
-          {n < TOTAL_PAGES_MADANI ? <Link href={`/page/${n + 1}`}>Next page →</Link> : <span />}
+          {n > 1 ? (
+            <Link href={`/page/${n - 1}`}>
+              <T k="page.prevPage" />
+            </Link>
+          ) : (
+            <span />
+          )}
+          {n < TOTAL_PAGES_MADANI ? (
+            <Link href={`/page/${n + 1}`}>
+              <T k="page.nextPage" />
+            </Link>
+          ) : (
+            <span />
+          )}
         </nav>
-        <p className="foot">Arabic: Tanzil (CC-BY 3.0) · Madani Mushaf page layout</p>
+        <p className="foot">
+          <T k="src.mushaf" />
+        </p>
       </div>
     </>
   );

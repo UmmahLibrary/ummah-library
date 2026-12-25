@@ -14,8 +14,8 @@ export default async function SearchPage() {
   const surahs = await quranRepository.listSurahs();
   return (
     <NoorPageFrame
-      title="Search"
-      sub="One search across the Quran, the 99 Names, and adhkār"
+      titleKey="page.search.title"
+      subKey="page.search.sub"
       glyph="🔍"
       back="/"
       maxW={820}

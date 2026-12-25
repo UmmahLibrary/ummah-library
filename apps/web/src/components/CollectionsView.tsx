@@ -18,6 +18,7 @@ import {
 } from "../lib/collections";
 import { N, Khatam } from "@ummahlibrary/ui";
 import { focusSoon, focusTargetAfterRemoving } from "../lib/focus";
+import { useT } from "../i18n/I18nProvider";
 
 interface AyahText {
   arabic: string;
@@ -29,6 +30,7 @@ interface AyahText {
  *  translation are fetched from the bundled datasets so a bookmark reads as the
  *  verse itself, not a bare reference. */
 export function CollectionsView() {
+  const t = useT();
   const [collections, setCollections] = useState<Collection[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [ready, setReady] = useState(false);
@@ -112,7 +114,7 @@ export function CollectionsView() {
         <div
           style={{ fontSize: 18, fontWeight: 700, color: N.fg, marginBottom: 8, fontFamily: N.ui }}
         >
-          No bookmarks yet
+          {t("coll.none")}
         </div>
         <div
           style={{
@@ -124,8 +126,8 @@ export function CollectionsView() {
             fontFamily: N.ui,
           }}
         >
-          Open any surah, tap <strong style={{ color: N.gold }}>Save</strong> under an āyah, and
-          group your favourite verses and notes into collections here.
+          {t("coll.openAny")} <strong style={{ color: N.gold }}>{t("ui.save")}</strong>{" "}
+          {t("coll.group")}
         </div>
       </div>
     );
@@ -197,7 +199,7 @@ export function CollectionsView() {
                 flexShrink: 0,
               }}
             >
-              Delete
+              {t("ui.delete")}
             </button>
           </header>
 
@@ -212,7 +214,7 @@ export function CollectionsView() {
                 borderRadius: 12,
               }}
             >
-              Empty — save āyāt to it from the reader.
+              {t("coll.empty")}
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -342,7 +344,7 @@ export function CollectionsView() {
                           fontFamily: N.ui,
                         }}
                       >
-                        Open in reader →
+                        {t("coll.openReader")}
                       </Link>
                     </div>
                   </article>
@@ -371,6 +373,7 @@ function CollectionNameInput({
   onRename: (name: string) => void;
   style: React.CSSProperties;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState(name);
   useEffect(() => setDraft(name), [name]);
   const commit = () => {
@@ -390,7 +393,7 @@ function CollectionNameInput({
           requestAnimationFrame(() => (e.target as HTMLInputElement).blur());
         }
       }}
-      aria-label="Collection name"
+      aria-label={t("coll.name")}
       style={style}
     />
   );

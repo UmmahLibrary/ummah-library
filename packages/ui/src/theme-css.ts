@@ -8,7 +8,7 @@
  * the generated CSS — change `themes.ts` and re-run `build:themes`.
  */
 import { noorThemes } from "./themes";
-import { scaleLines } from "./scale-css";
+import { scaleLines, scriptLeadingLines } from "./scale-css";
 import type { Palette, ThemeKey } from "./themes";
 
 /** Palette field → CSS custom property, in the order they are emitted.
@@ -76,6 +76,9 @@ export function renderThemesCss(): string {
       key === "ivory" ? '[data-theme="ivory"],\n[data-theme="light"]' : `[data-theme="${key}"]`;
     blocks.push(`${selector} {\n${paletteBlock(noorThemes[key])}\n}`);
   }
+  // Web text picks its line height from the page language (ADR 0042).
+  blocks.push(`:root:lang(ar) {\n${scriptLeadingLines("arabic").join("\n")}\n}`);
+  blocks.push(`:root:lang(ur) {\n${scriptLeadingLines("nastaliq").join("\n")}\n}`);
   blocks.push(PRIMITIVE_RULES);
   return `${HEADER}\n\n${blocks.join("\n\n")}\n`;
 }

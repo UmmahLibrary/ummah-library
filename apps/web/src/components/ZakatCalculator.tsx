@@ -10,6 +10,8 @@ import {
 } from "@ummahlibrary/core";
 import { N, Khatam } from "@ummahlibrary/ui";
 import { readZakat, writeZakat } from "../lib/zakat-store";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 const lcard = { background: N.card, border: `1px solid ${N.border}`, borderRadius: 16 } as const;
 
@@ -162,6 +164,8 @@ function Row({
 }
 
 export function ZakatCalculator() {
+  const t = useT();
+  const { tf } = useIntl();
   const [state, setState] = useState<State>(DEFAULT_STATE);
   const [loaded, setLoaded] = useState(false);
 
@@ -232,12 +236,9 @@ export function ZakatCalculator() {
           fontFamily: N.ui,
         }}
       >
-        <strong style={{ color: N.fg }}>An educational estimate, not a fatwa.</strong> This
-        calculates zakat al-māl on common <em>monetary</em> wealth (cash, gold, silver, investments,
-        business assets) using the method agreed across the four Sunni schools — 2.5% once your net
-        wealth has stayed above the niṣāb for a lunar year. It does <em>not</em> cover agricultural
-        produce, livestock, or Shia khums, and edge cases (pensions, mixed assets, debts) vary.
-        Please confirm your situation with a qualified scholar.
+        <strong style={{ color: N.fg }}>{t("zakat.notFatwa")}</strong> {t("zakat.intro1")}{" "}
+        <em>{t("zakat.monetary")}</em> {t("zakat.intro2")} <em>{t("zakat.not")}</em>{" "}
+        {t("zakat.intro3")}
       </div>
 
       <div
@@ -250,7 +251,7 @@ export function ZakatCalculator() {
       >
         {/* Inputs */}
         <div>
-          <div style={{ ...sectionLabel, marginBottom: 14 }}>Niṣāb</div>
+          <div style={{ ...sectionLabel, marginBottom: 14 }}>{t("zakat.nisab")}</div>
           <div
             style={{
               display: "grid",
@@ -259,7 +260,7 @@ export function ZakatCalculator() {
             }}
           >
             <Field
-              label="Currency"
+              label={t("zakat.currency")}
               value={state.currency}
               onChange={(v) =>
                 setState((s) => ({ ...s, currency: sanitizeCurrency(v).slice(0, 4) }))
@@ -267,20 +268,20 @@ export function ZakatCalculator() {
               placeholder="$"
             />
             <Field
-              label="Gold / gram"
-              placeholder="e.g. 75"
+              label={t("zakat.goldGram")}
+              placeholder={tf("ui.example", { value: "75" })}
               value={state.goldPricePerGram}
               onChange={(v) => setState((s) => ({ ...s, goldPricePerGram: sanitizeAmount(v) }))}
             />
             <Field
-              label="Silver / gram"
-              placeholder="e.g. 0.85"
+              label={t("zakat.silverGram")}
+              placeholder={tf("ui.example", { value: "0.85" })}
               value={state.silverPricePerGram}
               onChange={(v) => setState((s) => ({ ...s, silverPricePerGram: sanitizeAmount(v) }))}
             />
           </div>
           <div style={{ fontSize: 13.5, color: N.muted, margin: "2px 0 8px", fontFamily: N.ui }}>
-            Threshold basis
+            {t("zakat.basis")}
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
             {(["silver", "gold"] as NisabBasis[]).map((b) => {
@@ -301,7 +302,7 @@ export function ZakatCalculator() {
                     fontFamily: N.ui,
                   }}
                 >
-                  {b === "silver" ? "Silver (lower)" : "Gold (higher)"}
+                  {b === "silver" ? t("zakat.silverLower") : t("zakat.goldHigher")}
                 </button>
               );
             })}
@@ -315,26 +316,26 @@ export function ZakatCalculator() {
               fontFamily: N.ui,
             }}
           >
-            Most charities use the <strong>silver</strong> niṣāb so more people give; some prefer
-            gold. It only changes the result if your wealth sits between the two thresholds.
+            {t("zakat.charities")} <strong>{t("zakat.silverWord")}</strong>{" "}
+            {t("zakat.charitiesWhy")}
           </p>
 
-          <div style={{ ...sectionLabel, margin: "0 0 14px" }}>Zakatable assets</div>
+          <div style={{ ...sectionLabel, margin: "0 0 14px" }}>{t("zakat.assets")}</div>
           {ZAKAT_ASSET_CATEGORIES.map((c) => (
             <Field
               key={c.id}
-              label={c.label}
-              hint={c.hint}
+              label={t(`zakatf.${c.id}.label` as MessageKey)}
+              hint={t(`zakatf.${c.id}.hint` as MessageKey)}
               prefix={state.currency}
               value={state.assets[c.id] ?? ""}
               onChange={(v) => setAsset(c.id, v)}
             />
           ))}
 
-          <div style={{ ...sectionLabel, margin: "20px 0 14px" }}>Deductions</div>
+          <div style={{ ...sectionLabel, margin: "20px 0 14px" }}>{t("zakat.deductions")}</div>
           <Field
-            label="Liabilities"
-            hint="Immediate debts & bills due now"
+            label={t("zakat.liabilities")}
+            hint={t("zakat.debts")}
             prefix={state.currency}
             value={state.liabilities}
             onChange={(v) => setState((s) => ({ ...s, liabilities: sanitizeAmount(v) }))}
@@ -355,7 +356,7 @@ export function ZakatCalculator() {
             <div style={{ position: "absolute", right: -34, bottom: -40, pointerEvents: "none" }}>
               <Khatam size={150} color={N.gold} opacity={0.08} sw={1.1} />
             </div>
-            <div style={{ ...sectionLabel }}>Zakat due (2.5%)</div>
+            <div style={{ ...sectionLabel }}>{t("zakat.due")}</div>
             <div
               style={{
                 fontSize: 46,
@@ -377,17 +378,21 @@ export function ZakatCalculator() {
               }}
             >
               {!havePrices
-                ? "Enter the current gold and silver prices per gram to set the niṣāb."
+                ? t("zakat.enterPrices")
                 : result.meetsNisab
-                  ? "Payable on your net zakatable wealth."
-                  : `Net wealth is below the ${state.nisabBasis} niṣāb — no zakat due.`}
+                  ? t("zakat.payable")
+                  : tf("zakat.below", {
+                      basis: t(
+                        state.nisabBasis === "gold" ? "zakat.basisGold" : "zakat.basisSilver",
+                      ),
+                    })}
             </div>
             <div style={{ height: 1, background: N.borderSoft, margin: "20px 0" }} />
-            <Row k="Total assets" val={money(result.totalAssets)} />
-            <Row k="Less liabilities" val={`– ${money(num(state.liabilities))}`} />
-            <Row k="Net zakatable" val={money(result.netWealth)} strong />
+            <Row k={t("zakat.totalAssets")} val={money(result.totalAssets)} />
+            <Row k={t("zakat.lessLiab")} val={`– ${money(num(state.liabilities))}`} />
+            <Row k={t("zakat.netZakatable")} val={money(result.netWealth)} strong />
             <Row
-              k={`Niṣāb (${state.nisabBasis})`}
+              k={`${t("zakat.nisab")} (${t(state.nisabBasis === "gold" ? "zakat.basisGold" : "zakat.basisSilver")})`}
               val={havePrices ? money(result.nisab) : "—"}
               faint
             />
@@ -407,7 +412,7 @@ export function ZakatCalculator() {
                 fontFamily: N.ui,
               }}
             >
-              Reset amounts
+              {t("zakat.reset")}
             </button>
             <p
               style={{
@@ -418,7 +423,7 @@ export function ZakatCalculator() {
                 fontFamily: N.ui,
               }}
             >
-              Calculated on your device — nothing you enter leaves this browser.
+              {t("zakat.local")}
             </p>
           </div>
         </div>

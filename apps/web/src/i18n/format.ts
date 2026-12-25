@@ -56,6 +56,22 @@ export function intlTag(locale: Locale): string {
 }
 
 /**
+ * The tag to pass when formatting a date. English keeps the reader's own
+ * regional order ("24 Dec" or "Dec 24"), so it passes none.
+ */
+export function dateTag(locale: Locale): string | undefined {
+  return locale === "en" ? undefined : intlTag(locale);
+}
+
+/** Sunday-first weekday headings. English keeps the caller's own abbreviations. */
+export function weekdayHeadings(locale: Locale, english: readonly string[]): readonly string[] {
+  if (locale === "en") return english;
+  const format = new Intl.DateTimeFormat(intlTag(locale), { weekday: "narrow", timeZone: "UTC" });
+  // 1 January 2023 was a Sunday.
+  return english.map((_, day) => format.format(Date.UTC(2023, 0, 1 + day)));
+}
+
+/**
  * Today's Hijri date for the interface language. Arabic and Urdu use the
  * Arabic month name and "هـ"; the others keep the transliterated name. Digits
  * follow the locale. Built as one coherent string so a right-to-left page

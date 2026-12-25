@@ -25,7 +25,7 @@ export function LanguagePicker({ bare = false }: { bare?: boolean } = {}) {
       >
         {t("settings.languageHint")}
       </p>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="lang-grid">
         {LOCALES.map((l) => {
           const active = l.code === locale;
           return (
@@ -38,7 +38,7 @@ export function LanguagePicker({ bare = false }: { bare?: boolean } = {}) {
               dir={l.dir}
               style={{
                 minHeight: 44,
-                padding: "8px 18px",
+                padding: "8px 12px",
                 borderRadius: 999,
                 border: `1px solid ${active ? N.gold : N.border}`,
                 background: active ? N.goldSoft : "transparent",

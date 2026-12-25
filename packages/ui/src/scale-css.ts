@@ -21,6 +21,8 @@ import {
   type RadiusStep,
   type SpaceStep,
   type TypeRole,
+  scriptLineHeight,
+  type Script,
 } from "./scale";
 
 const rem = (px: number) => `${+(px / 16).toFixed(5)}rem`;
@@ -57,6 +59,15 @@ export function text(role: TypeRole): CSSProperties {
 }
 
 /** The scale custom-property lines, in a stable order. */
+/** Taller leadings for a page in an Arabic-script language, so the lines of a
+ *  wrapped or stacked heading never run into each other. */
+export function scriptLeadingLines(script: Script): string[] {
+  return Object.entries(type).map(
+    ([k, v]) =>
+      `  --noor-leading-${kebab(k)}: ${rem(scriptLineHeight(v.size, script, v.lineHeight))};`,
+  );
+}
+
 export function scaleLines(): string[] {
   const lines: string[] = [];
   for (const [k, v] of Object.entries(space).sort((a, b) => a[1] - b[1]))

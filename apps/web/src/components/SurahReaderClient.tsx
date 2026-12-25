@@ -33,6 +33,7 @@ import { PlanReaderChip } from "./PlanReaderChip";
 import { recordMushafPage } from "../lib/reading-goals";
 import { READING_MODE_EVENT, writeReadingMode } from "../lib/reader-prefs";
 import { writeLastRead } from "../lib/reader-prefs-store";
+import { useT } from "../i18n/I18nProvider";
 
 type ReadingMode = "translation" | "reading" | "reading-tr";
 
@@ -132,6 +133,7 @@ export function SurahReaderClient({
   tafsirs,
   surahNames,
 }: Props) {
+  const tx = useT();
   const router = useRouter();
   const { t, tf, num, dir, locale } = useIntl();
   const rtl = dir === "rtl";
@@ -735,9 +737,7 @@ export function SurahReaderClient({
               )}
             </nav>
 
-            <p className="foot">
-              Arabic: Tanzil (CC-BY 3.0) · Translations via Ummah Library datasets
-            </p>
+            <p className="foot">{tx("src.arabicData")}</p>
           </div>
         </main>
       </div>

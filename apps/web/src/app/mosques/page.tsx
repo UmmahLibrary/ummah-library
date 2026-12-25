@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 export default function MosquesPage() {
   return (
     <NoorPageFrame
-      title="Nearby Mosques"
-      sub="Find a place to pray, wherever you are"
+      titleKey="page.mosques.title"
+      subKey="page.mosques.sub"
       glyph="🕌"
       back="/"
       maxW={720}

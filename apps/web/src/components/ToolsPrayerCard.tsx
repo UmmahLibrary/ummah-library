@@ -5,11 +5,11 @@ import { useEffect, useState } from "react";
 import {
   type Coordinates,
   OBLIGATORY_PRAYERS,
-  PRAYER_LABELS,
   type PrayerTimings,
   nextPrayer,
 } from "@ummahlibrary/core";
 import { Icon, Khatam, N } from "@ummahlibrary/ui";
+import { useIntl, useT } from "../i18n/I18nProvider";
 import { fmtPrayerTime, timeZoneFor } from "../lib/prayer-time-format";
 import { PRAYER_SETTINGS_EVENT, webPrayerSettingsStore } from "../lib/prayer-settings-store";
 import { webPrayerTimingsProvider } from "../lib/prayer-timings-provider";
@@ -37,6 +37,9 @@ const heroStyle = {
 /** The Tools "Next prayer" hero — the upcoming prayer + a mini grid of the day's
  *  obligatory times (from the saved location), or a prompt when none is set. */
 export function ToolsPrayerCard() {
+  const tx = useT();
+  const { tf } = useIntl();
+  const t = useT();
   const [ready, setReady] = useState(false);
   const [timings, setTimings] = useState<PrayerTimings | null>(null);
   const [coords, setCoords] = useState<Coordinates | null>(null);
@@ -96,7 +99,7 @@ export function ToolsPrayerCard() {
           fontFamily: N.ui,
         }}
       >
-        Next prayer
+        {tx("salah.next")}
       </span>
       <span style={{ fontSize: 22 }}>🕌</span>
     </div>
@@ -127,18 +130,18 @@ export function ToolsPrayerCard() {
                 fontSize: 30,
                 fontWeight: 800,
                 color: N.gold,
-                lineHeight: 1.1,
+                lineHeight: 1.4,
                 fontFamily: N.ui,
               }}
             >
-              {PRAYER_LABELS[next.name]}
+              {t(`prayer.${next.name}`)}
             </span>
             <span style={{ fontSize: 20, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
               {fmtPrayerTime(next.at, coords)}
             </span>
           </div>
           <div style={{ fontSize: 13.5, color: N.muted, fontFamily: N.ui, marginBottom: 16 }}>
-            in {countdown(next.at, now)}
+            {tf("salah.inTime", { time: countdown(next.at, now) })}
             {place ? ` · ${place}` : ""}
           </div>
           <div
@@ -169,7 +172,7 @@ export function ToolsPrayerCard() {
                       marginBottom: 3,
                     }}
                   >
-                    {PRAYER_LABELS[p]}
+                    {t(`prayer.${p}`)}
                   </div>
                   <div
                     style={{
@@ -195,15 +198,15 @@ export function ToolsPrayerCard() {
               fontSize: 30,
               fontWeight: 800,
               color: N.gold,
-              lineHeight: 1.1,
+              lineHeight: 1.4,
               fontFamily: N.ui,
               margin: "5px 0 3px",
             }}
           >
-            Prayer Times
+            {tx("page.prayerTimes.title")}
           </div>
           <div style={{ fontSize: 13.5, color: N.muted, fontFamily: N.ui, marginBottom: 16 }}>
-            Daily salah · your location
+            {tx("salah.daily")}
           </div>
           <div
             style={{
@@ -216,7 +219,7 @@ export function ToolsPrayerCard() {
               fontFamily: N.ui,
             }}
           >
-            <Icon name="arrowR" size={16} color={N.gold} /> View prayer times
+            <Icon name="arrowR" size={16} color={N.gold} /> {tx("salah.view")}
           </div>
         </>
       )}

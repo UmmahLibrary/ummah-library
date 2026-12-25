@@ -252,12 +252,12 @@ export function HomeToday({ surahs }: { surahs: readonly SurahLite[] }) {
                 <Link
                   href={hrefFor(action.at.sura, action.at.aya)}
                   className="nf-btn"
-                  style={{ flex: "1 1 160px" }}
+                  style={{ flex: "1 1 auto" }}
                 >
                   {tr("home.readMore")}
                 </Link>
               )}
-              <Link href="/goals" className="nf-btn" style={{ flex: "1 1 160px" }}>
+              <Link href="/goals" className="nf-btn" style={{ flex: "1 1 auto" }}>
                 {tr("home.changePortion")}
               </Link>
             </div>
@@ -350,7 +350,7 @@ function ReadListenPair({
       key="read"
       href={read.href}
       className={listenFirst ? "nf-btn" : "nf-btn nf-btn--gold"}
-      style={{ flex: "1 1 160px" }}
+      style={{ flex: "1 1 auto" }}
     >
       <Icon name="book" size={20} />
       {read.label}
@@ -361,7 +361,7 @@ function ReadListenPair({
       key="listen"
       href={listen.href}
       className={listenFirst ? "nf-btn nf-btn--gold" : "nf-btn"}
-      style={{ flex: "1 1 160px" }}
+      style={{ flex: "1 1 auto" }}
     >
       <Icon name="headphones" size={20} />
       {listen.label}

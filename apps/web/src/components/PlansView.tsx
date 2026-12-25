@@ -37,6 +37,10 @@ import {
   todayStr,
   toggleDay,
 } from "../lib/reading-plan";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import { planError, planText, portionText, portionTime } from "../lib/plan-text";
+
+type Intl = ReturnType<typeof useIntl>;
 
 const R = 30;
 const C = 2 * Math.PI * R;
@@ -69,13 +73,18 @@ const sectionLabel = {
  * Starting another plan or leaving this one drops its progress (there is one
  * active plan). Ask first whenever there's progress to lose.
  */
-function confirmDropPlan(current: ActivePlan | null, action: string): boolean {
+function confirmDropPlan(intl: Intl, current: ActivePlan | null, action: string): boolean {
   if (!current || current.unitsRead === 0 || isPlanComplete(current)) return true;
   const pct = percentComplete(current);
-  return confirm(`${action} Your progress in “${current.template.name}” (${pct}%) will be lost.`);
+  return confirm(
+    intl.tf("plan.confirmLost", { action, name: planText(intl, current.template, "name"), pct }),
+  );
 }
 
 export function PlansView() {
+  const t = useT();
+  const intl = useIntl();
+  const { tf } = intl;
   const [plan, setPlan] = useState<ActivePlan | null>(null);
   const [ready, setReady] = useState(false);
   const [customOpen, setCustomOpen] = useState(false);
@@ -147,17 +156,20 @@ export function PlansView() {
     if (!customPreview) return;
     const template: PlanTemplate = {
       id: "custom",
-      name: "Your plan",
-      tag: `${customPreview.days} days`,
-      len: mode === "date" ? `≈ ${customPreview.perDay} pages a day` : `${perDay} pages a day`,
+      name: t("plan.custom.name"),
+      tag: tf("plan.custom.tag", { days: customPreview.days }),
+      len:
+        mode === "date"
+          ? tf("plan.custom.lenAbout", { n: customPreview.perDay })
+          : tf("plan.custom.len", { n: perDay }),
       desc:
         mode === "date"
-          ? `Finish the Quran by ${customPreview.end}.`
-          : `${perDay} pages a day through the whole Quran.`,
+          ? tf("plan.custom.descBy", { date: customPreview.end })
+          : tf("plan.custom.descPace", { n: perDay }),
       range: customRange,
       schedule: customSchedule,
     };
-    if (!confirmDropPlan(plan, `Start “${template.name}”?`)) return;
+    if (!confirmDropPlan(intl, plan, tf("plan.confirmStart", { name: template.name }))) return;
     void startCustomPlan(template);
     setCustomOpen(false);
   }
@@ -250,7 +262,8 @@ export function PlansView() {
                       fontFamily: N.ui,
                     }}
                   >
-                    {paused ? "⏸ Paused" : "Active"} · Day {day} of {totalDays}
+                    {paused ? t("plans.paused") : t("plan.active")} ·{" "}
+                    {tf("plan.dayOf", { day, total: totalDays })}
                   </div>
                   <div
                     style={{
@@ -261,13 +274,15 @@ export function PlansView() {
                       fontFamily: N.ui,
                     }}
                   >
-                    {plan.template.name}
+                    {planText(intl, plan.template, "name")}
                   </div>
                   <div style={{ fontSize: 13.5, color: N.muted, marginTop: 3, fontFamily: N.ui }}>
                     {/* Once today is marked done the portion is the next one. */}
-                    {dayDone ? "Next" : "Today"}:{" "}
-                    <span style={{ color: N.fg, fontWeight: 600 }}>{portion.label}</span> ·{" "}
-                    {portion.est}
+                    {dayDone ? t("plan.next") : t("ui.today")}:{" "}
+                    <span style={{ color: N.fg, fontWeight: 600 }}>
+                      {portionText(intl, portion)}
+                    </span>{" "}
+                    · {portionTime(intl, portion)}
                   </div>
                 </div>
               </div>
@@ -289,7 +304,7 @@ export function PlansView() {
                 }}
               >
                 <Icon name="book" size={16} color={N.ink} sw={1.8} />{" "}
-                {dayDone ? "Read ahead" : "Read today"}
+                {dayDone ? t("plan.readAhead") : t("plan.readToday")}
               </Link>
             </div>
           </div>
@@ -311,12 +326,12 @@ export function PlansView() {
                 fontFamily: N.ui,
               }}
             >
-              {isDayComplete(plan, day) ? "✓ Day done" : `Mark Day ${day} done`}
+              {isDayComplete(plan, day) ? t("plan.dayDone") : tf("plan.markDay", { day })}
             </button>
             <button
               type="button"
               onClick={() => {
-                if (confirmDropPlan(plan, "Leave this plan?")) void clearPlan();
+                if (confirmDropPlan(intl, plan, t("plan.confirmLeave"))) void clearPlan();
               }}
               className="noor-press"
               style={{
@@ -330,7 +345,7 @@ export function PlansView() {
                 fontFamily: N.ui,
               }}
             >
-              Leave plan
+              {t("plans.leave")}
             </button>
             {paused && (
               <button
@@ -348,7 +363,7 @@ export function PlansView() {
                   fontFamily: N.ui,
                 }}
               >
-                ▶ Resume
+                {t("plans.resume")}
               </button>
             )}
             <Link
@@ -368,7 +383,7 @@ export function PlansView() {
                 textDecoration: "none",
               }}
             >
-              Details →
+              {t("plans.details")}
             </Link>
           </div>
 
@@ -384,11 +399,12 @@ export function PlansView() {
               }}
             >
               <div style={{ fontSize: 14, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-                You’re {Math.abs(behind)} {Math.abs(behind) === 1 ? "day" : "days"} behind
+                {tf(Math.abs(behind) === 1 ? "plan.behindOne" : "plan.behindMany", {
+                  n: Math.abs(behind),
+                })}
               </div>
               <div style={{ fontSize: 13, color: N.muted, fontFamily: N.ui, margin: "4px 0 12px" }}>
-                Catch up on the backlog, re-pace to keep your finish date, or give yourself more
-                time.
+                {t("plans.catchUpHint")}
               </div>
               <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
                 <Link
@@ -407,7 +423,8 @@ export function PlansView() {
                     fontFamily: N.ui,
                   }}
                 >
-                  <Icon name="book" size={15} color={N.ink} sw={1.8} /> Catch up · {catchUp.label}
+                  <Icon name="book" size={15} color={N.ink} sw={1.8} />{" "}
+                  {tf("plan.catchUp", { label: portionText(intl, catchUp) })}
                 </Link>
                 <button
                   type="button"
@@ -415,7 +432,7 @@ export function PlansView() {
                   className="noor-press"
                   style={repaceBtn}
                 >
-                  Rebalance
+                  {t("plans.rebalance")}
                 </button>
                 <button
                   type="button"
@@ -423,14 +440,14 @@ export function PlansView() {
                   className="noor-press"
                   style={repaceBtn}
                 >
-                  Extend +1 week
+                  {t("plans.extend")}
                 </button>
               </div>
             </div>
           )}
 
           {/* This week */}
-          <div style={sectionLabel}>This week</div>
+          <div style={sectionLabel}>{t("plans.thisWeek")}</div>
           <div style={{ display: "flex", gap: 8 }}>
             {planWeekWindow(plan, day).map((n) => {
               const done = isDayComplete(plan, n);
@@ -508,13 +525,13 @@ export function PlansView() {
               fontFamily: N.ui,
             }}
           >
-            No active plan yet. Choose one below to begin a journey through the Book.
+            {t("plans.none")}
           </div>
         </div>
       )}
 
       {/* Browse plans */}
-      <div style={sectionLabel}>Browse plans</div>
+      <div style={sectionLabel}>{t("plans.browse")}</div>
       <div
         style={{
           display: "grid",
@@ -532,7 +549,14 @@ export function PlansView() {
               type="button"
               onClick={() => {
                 if (isActive && portion) window.location.href = targetHref(portion);
-                else if (confirmDropPlan(plan, `Start “${pl.name}”?`)) void startPlan(pl.id);
+                else if (
+                  confirmDropPlan(
+                    intl,
+                    plan,
+                    tf("plan.confirmStart", { name: planText(intl, pl, "name") }),
+                  )
+                )
+                  void startPlan(pl.id);
               }}
               className="noor-press"
               style={{
@@ -565,12 +589,14 @@ export function PlansView() {
                     fontFamily: N.ui,
                   }}
                 >
-                  {pl.tag}
+                  {planText(intl, pl, "tag")}
                 </span>
-                <span style={{ fontSize: 12, color: N.faint, fontFamily: N.ui }}>{pl.len}</span>
+                <span style={{ fontSize: 12, color: N.faint, fontFamily: N.ui }}>
+                  {planText(intl, pl, "len")}
+                </span>
               </div>
               <div style={{ fontSize: 16, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-                {pl.name}
+                {planText(intl, pl, "name")}
               </div>
               <div
                 style={{
@@ -581,7 +607,7 @@ export function PlansView() {
                   fontFamily: N.ui,
                 }}
               >
-                {pl.desc}
+                {planText(intl, pl, "desc")}
               </div>
               {isActive ? (
                 <div style={{ marginTop: 14 }}>
@@ -592,12 +618,12 @@ export function PlansView() {
                   </div>
                   <div style={{ display: "flex", justifyContent: "space-between", marginTop: 7 }}>
                     <span style={{ fontSize: 12, color: N.faint, fontFamily: N.ui }}>
-                      {done ? "Completed" : "In progress"}
+                      {done ? t("plans.completed") : t("plans.inProgress")}
                     </span>
                     <span
                       style={{ fontSize: 12, color: N.gold, fontWeight: 600, fontFamily: N.ui }}
                     >
-                      Continue →
+                      {t("plans.continue")}
                     </span>
                   </div>
                 </div>
@@ -605,7 +631,7 @@ export function PlansView() {
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 14 }}>
                   <Icon name="plus" size={15} color={N.gold} sw={2} />
                   <span style={{ fontSize: 13, color: N.gold, fontWeight: 600, fontFamily: N.ui }}>
-                    Start plan
+                    {t("plans.start")}
                   </span>
                 </div>
               )}
@@ -615,7 +641,7 @@ export function PlansView() {
       </div>
 
       {/* Create your own */}
-      <div style={sectionLabel}>Create your own</div>
+      <div style={sectionLabel}>{t("plans.createOwn")}</div>
       {!customOpen ? (
         <button
           type="button"
@@ -638,7 +664,7 @@ export function PlansView() {
             cursor: "pointer",
           }}
         >
-          <Icon name="plus" size={16} color={N.gold} sw={2} /> Create a custom plan
+          <Icon name="plus" size={16} color={N.gold} sw={2} /> {t("plans.createCustom")}
         </button>
       ) : (
         <div
@@ -650,10 +676,10 @@ export function PlansView() {
           }}
         >
           <Seg
-            ariaLabel="Plan by"
+            ariaLabel={t("plans.createOwn")}
             options={[
-              { value: "date", label: "By date" },
-              { value: "pace", label: "Pages a day" },
+              { value: "date", label: t("plans.byDate") },
+              { value: "pace", label: t("plans.pagesADay") },
             ]}
             value={mode}
             onChange={(v) => setMode(v as "date" | "pace")}
@@ -661,7 +687,7 @@ export function PlansView() {
           />
           <label style={{ display: "block", marginTop: 14 }}>
             <span style={{ fontSize: 13, color: N.muted, fontFamily: N.ui }}>
-              {mode === "date" ? "Finish the Quran by" : "Pages a day"}
+              {mode === "date" ? t("plans.finishBy") : t("plans.pagesADay")}
             </span>
             {mode === "date" ? (
               <input
@@ -690,19 +716,21 @@ export function PlansView() {
                   <>
                     ≈{" "}
                     <span style={{ color: N.fg, fontWeight: 600 }}>
-                      {customPreview.perDay} pages a day
+                      {tf("plan.custom.len", { n: customPreview.perDay })}
                     </span>{" "}
-                    · {customPreview.days} days
+                    · {tf("plan.daysCount", { n: customPreview.days })}
                   </>
                 ) : (
                   <>
-                    <span style={{ color: N.fg, fontWeight: 600 }}>{customPreview.days} days</span>{" "}
-                    · finishes {customPreview.end}
+                    <span style={{ color: N.fg, fontWeight: 600 }}>
+                      {tf("plan.daysCount", { n: customPreview.days })}
+                    </span>{" "}
+                    · {tf("plan.finishes", { date: customPreview.end })}
                   </>
                 )}
               </span>
             ) : (
-              <span style={{ color: N.goldDim }}>{customErrors[0]}</span>
+              <span style={{ color: N.goldDim }}>{planError(intl, customErrors[0] ?? "")}</span>
             )}
           </div>
 
@@ -724,7 +752,7 @@ export function PlansView() {
                 cursor: customPreview ? "pointer" : "not-allowed",
               }}
             >
-              Start plan
+              {t("plans.start")}
             </button>
             <button
               type="button"
@@ -741,7 +769,7 @@ export function PlansView() {
                 fontFamily: N.ui,
               }}
             >
-              Cancel
+              {t("ui.cancel")}
             </button>
           </div>
         </div>

@@ -848,6 +848,15 @@ html:is([lang="ur"], [lang="ar"]) :is(.arabic, .ayah-ar, .mushaf, .basmala, [dat
   --noor-ui: var(--font-hanken, "Hanken Grotesk"), system-ui, sans-serif;
 }
 
+/* Arabic-script pages still show some English text. Let each block of text set
+   its own direction, so its full stop stays at the end, while it keeps the
+   page's alignment. */
+html:is([lang="ur"], [lang="ar"]) body :is(p, h1, h2, h3, h4, li) {
+  unicode-bidi: plaintext;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 /* Juzʾ reader: Recite sits in the page flow; its tray opens beneath it. */
 .recite-inline {
   display: flex;
@@ -891,6 +900,21 @@ html:is([lang="ur"], [lang="ar"]) :is(.arabic, .ayah-ar, .mushaf, .basmala, [dat
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+}
+/* Phones: show every jump chip, rather than a strip cut off at the edge. The
+   wrapped rows are too tall to stay pinned, so they scroll with the page. */
+@media (max-width: 599.98px) {
+  .settings-chips {
+    position: static;
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+/* Language buttons in even columns. */
+.lang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
 }
 .settings-chip:hover,
 .settings-chip:focus-visible {

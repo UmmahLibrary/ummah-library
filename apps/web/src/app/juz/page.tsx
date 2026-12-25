@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JUZ_STARTS, TOTAL_JUZ } from "@ummahlibrary/core";
 import { quranRepository } from "@ummahlibrary/api";
 import { NoorPageFrame } from "../../components/NoorPageFrame";
+import { T } from "../../i18n/T";
 
 export const metadata = {
   title: "Juzʾ",
@@ -22,7 +23,7 @@ export default async function JuzIndexPage() {
   const byNumber = new Map(surahs.map((s) => [s.number, s]));
 
   return (
-    <NoorPageFrame title="Juzʾ" sub="Read by juzʾ — each spans one or more surahs." back="/">
+    <NoorPageFrame titleKey="page.juz.title" subKey="page.juz.sub" back="/">
       <nav className="surah-grid">
         {JUZ_STARTS.map((start, i) => {
           const n = i + 1;
@@ -37,7 +38,9 @@ export default async function JuzIndexPage() {
             <Link key={n} href={`/juz/${n}`} className="surah-card">
               <span className="surah-num">{n}</span>
               <span className="meta">
-                <span className="name-en">Juzʾ {n}</span>
+                <span className="name-en">
+                  <T k="juz.word" /> {n}
+                </span>
                 <br />
                 <span className="sub">{span}</span>
               </span>

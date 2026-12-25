@@ -10,10 +10,13 @@ import {
 import { N } from "@ummahlibrary/ui";
 import { NoorPageFrame } from "./NoorPageFrame";
 import { DEFAULT_TASBIH, readTasbih, writeTasbih } from "../lib/tasbih";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 const PRESET_IDS = ["subhanallah", "alhamdulillah", "allahuakbar", "tahlil"] as const;
 
 export function TasbihPageClient() {
+  const t = useT();
+  const { tf } = useIntl();
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<TasbihRecord>({ ...DEFAULT_TASBIH });
   const [pulse, setPulse] = useState(0);
@@ -86,14 +89,14 @@ export function TasbihPageClient() {
         cursor: "pointer",
       }}
     >
-      Reset
+      {t("ui.reset")}
     </button>
   );
 
   return (
     <NoorPageFrame
-      title="Tasbih Counter"
-      sub="Tap anywhere on the dial to count"
+      titleKey="page.tasbih.title"
+      subKey="page.tasbih.sub"
       glyph="◍"
       back="/"
       actions={ready ? resetBtn : undefined}
@@ -192,7 +195,9 @@ export function TasbihPageClient() {
 
             {/* The dial's name is this hidden text; the visible digits below are
                 decorative copies, so the name always matches what's shown. */}
-            <span className="sr-only">{`Count — ${view.count} of ${target}`}</span>
+            <span className="sr-only">
+              {tf("tasbih.countOf", { n: view.count, total: target })}
+            </span>
             {/* Inner dial with tap animation */}
             <div
               key={pulse}
@@ -243,7 +248,7 @@ export function TasbihPageClient() {
                     textAlign: "center",
                   }}
                 >
-                  of {target}
+                  {tf("tasbih.ofN", { n: target })}
                 </div>
               </div>
             </div>
@@ -253,8 +258,8 @@ export function TasbihPageClient() {
           <div style={{ display: "flex", justifyContent: "center", gap: 28, marginTop: 26 }}>
             {(
               [
-                { big: view.rounds, label: "Cycles complete" },
-                { big: totalToday, label: "Total today" },
+                { big: view.rounds, label: t("tasbih.cycles") },
+                { big: totalToday, label: t("tasbih.total") },
               ] as const
             ).map(({ big, label }) => (
               <div key={label} style={{ textAlign: "center" }}>

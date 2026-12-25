@@ -6,6 +6,7 @@ import { EditionManager } from "./EditionManager";
 import { BOOKMARKS_EVENT, readBookmarks, toggleBookmark as toggleBm } from "../lib/bookmarks";
 import { SCALE_EVENT, readScale, writeScale } from "../lib/reader-prefs";
 import { writeLastRead } from "../lib/reader-prefs-store";
+import { useT } from "../i18n/I18nProvider";
 
 const SCALE_MIN = 0.8;
 const SCALE_MAX = 1.8;
@@ -19,12 +20,14 @@ export function ReaderControls({
   backHref?: string;
   backLabel?: string;
 }) {
+  const t = useT();
   const [bookmarked, setBookmarked] = useState(false);
   const [scale, setScale] = useState(1);
 
   // Hydrate from localStorage and record this surah as last-read.
   useEffect(() => {
-    const loadBookmarked = () => void readBookmarks().then((list) => setBookmarked(list.includes(surahNumber)));
+    const loadBookmarked = () =>
+      void readBookmarks().then((list) => setBookmarked(list.includes(surahNumber)));
     loadBookmarked();
     writeLastRead(surahNumber);
 
@@ -72,15 +75,15 @@ export function ReaderControls({
           aria-pressed={bookmarked}
           onClick={toggleBookmark}
         >
-          {bookmarked ? "★ Bookmarked" : "☆ Bookmark"}
+          {bookmarked ? t("rc.bookmarked") : t("rc.bookmark")}
         </button>
-        <div className="size-control" role="group" aria-label="Reading size">
+        <div className="size-control" role="group" aria-label={t("rc.size")}>
           <button
             type="button"
             className="chip"
             onClick={() => changeScale(-0.1)}
             disabled={scale <= SCALE_MIN}
-            aria-label="Decrease text size"
+            aria-label={t("rc.smaller")}
           >
             A−
           </button>
@@ -89,7 +92,7 @@ export function ReaderControls({
             className="chip"
             onClick={() => changeScale(0.1)}
             disabled={scale >= SCALE_MAX}
-            aria-label="Increase text size"
+            aria-label={t("rc.larger")}
           >
             A+
           </button>

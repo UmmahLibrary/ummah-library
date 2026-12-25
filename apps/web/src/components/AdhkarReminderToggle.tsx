@@ -10,13 +10,17 @@ import {
   setRemindersEnabled,
 } from "../lib/adhkar-reminders";
 import { WebNotifier } from "../lib/web-notifier";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 const notifier = new WebNotifier();
 
 export function AdhkarReminderToggle() {
+  const t = useT();
+  const { tf } = useIntl();
   const [enabled, setEnabled] = useState(false);
   const [hasCoords, setHasCoords] = useState(true);
-  const [nextLabel, setNextLabel] = useState<string | null>(null);
+  // Kept as data and worded at render, so it follows the interface language.
+  const [next, setNext] = useState<{ morning: boolean; at: Date } | "done" | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -29,7 +33,7 @@ export function AdhkarReminderToggle() {
 
   useEffect(() => {
     if (!enabled) {
-      setNextLabel(null);
+      setNext(null);
       return;
     }
     let cancelled = false;
@@ -37,13 +41,10 @@ export function AdhkarReminderToggle() {
       if (cancelled || !timings) return;
       const next = nextAdhkarReminder(timings, new Date());
       // Guard a polar-empty timing: an invalid next.at must not render "Invalid Date".
-      setNextLabel(
+      setNext(
         next && !Number.isNaN(new Date(next.at).getTime())
-          ? `Next: ${next.occasion} adhkar at ${new Date(next.at).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}`
-          : "Both reminders have passed for today.",
+          ? { morning: next.occasion === "morning", at: new Date(next.at) }
+          : "done",
       );
     });
     return () => {
@@ -68,15 +69,21 @@ export function AdhkarReminderToggle() {
 
   if (!ready) return null;
 
+  const nextLabel =
+    next === null
+      ? null
+      : next === "done"
+        ? t("adhkarRem.done")
+        : tf(next.morning ? "adhkarRem.nextMorning" : "adhkarRem.nextEvening", {
+            time: next.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          });
+
   return (
     <div className="adhkar-remind-box">
       <div className="adhkar-remind-row">
         <div>
-          <strong>Reminders</strong>
-          <p className="hifz-muted adhkar-remind-note">
-            A nudge for morning adhkar after Fajr and evening adhkar after ʿAṣr, using your prayer
-            times. Works while Ummah Library is open.
-          </p>
+          <strong>{t("adhkarRem.title")}</strong>
+          <p className="hifz-muted adhkar-remind-note">{t("adhkarRem.note")}</p>
         </div>
         <button
           type="button"
@@ -84,13 +91,13 @@ export function AdhkarReminderToggle() {
           aria-pressed={enabled}
           onClick={toggle}
         >
-          {enabled ? "🔔 On" : "🔕 Off"}
+          {enabled ? t("adhkarRem.on") : t("adhkarRem.off")}
         </button>
       </div>
       {enabled && !hasCoords && (
         <p className="hifz-muted">
-          Set your location on <Link href="/prayer-times">Prayer times</Link> so reminders know when
-          Fajr and ʿAṣr are.
+          {t("adhkarRem.setOn")} <Link href="/prayer-times">{t("adhkarRem.prayerTimes")}</Link>{" "}
+          {t("adhkarRem.soKnow")}
         </p>
       )}
       {enabled && hasCoords && nextLabel && (
@@ -100,7 +107,7 @@ export function AdhkarReminderToggle() {
           shows the in-app banner, which isn't what most people expect. */}
       {enabled && notifier.permission() === "denied" && (
         <p className="hifz-muted" role="status">
-          Notifications are blocked in your browser — enable them in site settings to get the nudge.
+          {t("ui.notifBlocked")}
         </p>
       )}
     </div>

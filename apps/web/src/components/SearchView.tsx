@@ -12,6 +12,8 @@ import {
   readHistory,
   writeHistory,
 } from "../lib/search-history-store";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 const ENGLISH_EDITION = "eng-mustafakhattaba";
 const ENGLISH_URL = `https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1/editions/${ENGLISH_EDITION}.min.json`;
@@ -38,6 +40,9 @@ interface SurahRef {
 
 type ResultType = "feature" | "ayah" | "surah" | "name" | "adhkar";
 
+type Translate = (key: MessageKey) => string;
+type Format = (key: MessageKey, vars: Record<string, string | number>) => string;
+
 /** A unit in the unified index. `text` is the haystack core's searchText folds. */
 interface SearchItem {
   type: ResultType;
@@ -57,30 +62,30 @@ interface SearchItem {
 }
 
 /** Per-type presentation: badge label, accent colour, icon. */
-const TYPE_META: Record<ResultType, { label: string; color: string; icon: IconName }> = {
-  feature: { label: "In the app", color: readableHue(STATUS_HUES.fair), icon: "grid" },
-  ayah: { label: "Verse", color: readableHue(STATUS_HUES.fair), icon: "book" },
-  surah: { label: "Surah", color: readableHue(STATUS_HUES.fair), icon: "book" },
-  name: { label: "Name of Allah", color: readableHue(STATUS_HUES.blue), icon: "star" },
-  adhkar: { label: "Adhkār", color: readableHue(STATUS_HUES.violet), icon: "repeat" },
+const TYPE_META: Record<ResultType, { label: MessageKey; color: string; icon: IconName }> = {
+  feature: { label: "search.inApp", color: readableHue(STATUS_HUES.fair), icon: "grid" },
+  ayah: { label: "search.verse", color: readableHue(STATUS_HUES.fair), icon: "book" },
+  surah: { label: "search.surah", color: readableHue(STATUS_HUES.fair), icon: "book" },
+  name: { label: "search.nameOfAllah", color: readableHue(STATUS_HUES.blue), icon: "star" },
+  adhkar: { label: "search.adhkar", color: readableHue(STATUS_HUES.violet), icon: "repeat" },
 };
 
 /** Filter pills — only those with results are shown. `ayah` also counts surahs. */
-const FILTERS: { key: "all" | ResultType; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "feature", label: "Features" },
-  { key: "ayah", label: "Quran" },
-  { key: "name", label: "Names" },
-  { key: "adhkar", label: "Adhkār" },
+const FILTERS: { key: "all" | ResultType; label: MessageKey }[] = [
+  { key: "all", label: "search.all" },
+  { key: "feature", label: "search.features" },
+  { key: "ayah", label: "search.quran" },
+  { key: "name", label: "search.namesShort" },
+  { key: "adhkar", label: "search.adhkar" },
 ];
 
 /** Empty-state "Search across" shortcuts. Hadith opens its page (its full text
  *  isn't indexed on the client — see ADR 0021). */
-const SOURCES: { label: string; icon: IconName; href: string }[] = [
-  { label: "Quran", icon: "book", href: "/" },
-  { label: "Hadith", icon: "globe", href: "/hadith" },
-  { label: "Adhkār", icon: "repeat", href: "/adhkar" },
-  { label: "99 Names", icon: "star", href: "/names" },
+const SOURCES: { label: MessageKey; icon: IconName; href: string }[] = [
+  { label: "search.quran", icon: "book", href: "/" },
+  { label: "search.hadith", icon: "globe", href: "/hadith" },
+  { label: "search.adhkar", icon: "repeat", href: "/adhkar" },
+  { label: "search.names", icon: "star", href: "/names" },
 ];
 
 interface NameDTO {
@@ -102,7 +107,7 @@ interface DhikrDTO {
 /** Build the unified index once: surahs (prop) + Quran ayahs (Arabic corpus +
  *  English translation) + the 99 Names + the adhkār. Resilient to any one
  *  source failing (e.g. the offline English CDN). */
-async function buildIndex(surahs: SurahRef[]): Promise<SearchItem[]> {
+async function buildIndex(surahs: SurahRef[], t: Translate, tf: Format): Promise<SearchItem[]> {
   const labelFor = new Map(
     surahs.map((s) => [s.number, `${s.transliteration} · ${s.englishName}`]),
   );
@@ -114,10 +119,11 @@ async function buildIndex(surahs: SurahRef[]): Promise<SearchItem[]> {
     for (const f of d.items) {
       items.push({
         type: "feature",
-        text: `${EN[f.label]} ${EN[f.note]} ${EN[d.label]} ${FEATURE_KEYWORDS[f.href] ?? ""}`,
-        title: EN[f.label],
-        sub: `${EN[f.note]} · in ${EN[d.label]}`,
-        ref: EN[d.label],
+        // English stays searchable whatever the interface language is.
+        text: `${t(f.label)} ${t(f.note)} ${t(d.label)} ${EN[f.label]} ${EN[f.note]} ${EN[d.label]} ${FEATURE_KEYWORDS[f.href] ?? ""}`,
+        title: t(f.label),
+        sub: tf("search.inGroup", { note: t(f.note), group: t(d.label) }),
+        ref: t(d.label),
         href: f.href,
       });
     }
@@ -129,8 +135,8 @@ async function buildIndex(surahs: SurahRef[]): Promise<SearchItem[]> {
       text: `${s.transliteration} ${s.englishName} surah ${s.number}`,
       title: s.transliteration,
       ar: s.name,
-      sub: `${s.englishName} · ${s.ayahCount} ayahs`,
-      ref: `Surah ${s.number}`,
+      sub: tf("search.ayahsCount", { name: s.englishName, n: s.ayahCount }),
+      ref: tf("ui.surahN", { n: s.number }),
       href: `/surah/${s.number}`,
     });
   }
@@ -163,7 +169,7 @@ async function buildIndex(surahs: SurahRef[]): Promise<SearchItem[]> {
       text: v.t,
       title: "",
       ar: v.t,
-      ref: `${labelFor.get(v.s) ?? `Surah ${v.s}`} ${v.s}:${v.a}`,
+      ref: `${labelFor.get(v.s) ?? tf("ui.surahN", { n: v.s })} ${v.s}:${v.a}`,
       href: `/surah/${v.s}#${v.s}:${v.a}`,
     });
   }
@@ -173,7 +179,7 @@ async function buildIndex(surahs: SurahRef[]): Promise<SearchItem[]> {
       source: "en",
       text: v.text,
       title: v.text,
-      ref: `${labelFor.get(v.chapter) ?? `Surah ${v.chapter}`} ${v.chapter}:${v.verse}`,
+      ref: `${labelFor.get(v.chapter) ?? tf("ui.surahN", { n: v.chapter })} ${v.chapter}:${v.verse}`,
       href: `/surah/${v.chapter}#${v.chapter}:${v.verse}`,
     });
   }
@@ -184,20 +190,20 @@ async function buildIndex(surahs: SurahRef[]): Promise<SearchItem[]> {
       title: n.transliteration,
       ar: n.arabic,
       sub: n.meaning,
-      ref: `Name ${n.number} of 99`,
+      ref: tf("search.nameRef", { n: n.number }),
       href: "/names",
     });
   }
   for (const d of adhkar?.dhikr ?? []) {
-    const when = d.occasions.map((o) => o[0]?.toUpperCase() + o.slice(1)).join(" · ");
+    const when = d.occasions.map((o) => t(`occ.${o}` as MessageKey)).join(" · ");
     items.push({
       type: "adhkar",
       text: `${d.translation} ${d.transliteration}`,
       title: d.translation,
       ar: d.arabic,
       tr: d.transliteration,
-      sub: [when, d.reference].filter(Boolean).join(" · ") || "Adhkār",
-      ref: when || "Adhkār",
+      sub: [when, d.reference].filter(Boolean).join(" · ") || t("search.adhkar"),
+      ref: when || t("search.adhkar"),
       href: "/adhkar",
     });
   }
@@ -223,6 +229,8 @@ function highlight(text: string, q: string): React.ReactNode {
 const PAGE = 60;
 
 export function SearchView({ surahs }: { surahs: SurahRef[] }) {
+  const tx = useT();
+  const { tf, num, locale } = useIntl();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | ResultType>("all");
   const [results, setResults] = useState<(SearchItem & { score: number })[]>([]);
@@ -243,7 +251,9 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
       setQuery(urlQuery);
       queryRef.current = urlQuery;
     }
-    void buildIndex(surahs).then((items) => {
+    let stale = false;
+    void buildIndex(surahs, tx, tf).then((items) => {
+      if (stale) return;
       indexRef.current = items;
       setIndexReady(true);
       // If the user already typed (or arrived with ?q=) before the index
@@ -251,7 +261,12 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
       const pending = queryRef.current.trim();
       if (pending.length >= 2) setResults(searchText(items, pending, Infinity));
     });
-  }, [surahs]);
+    return () => {
+      stale = true;
+    };
+    // Rebuilt when the language changes; `tx` and `tf` are new on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surahs, locale]);
 
   const q = query.trim();
 
@@ -308,18 +323,24 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
           href: `/surah/${target.sura}#${target.sura}:${target.aya}`,
         };
       case "surah":
-        return { label: `Surah ${target.sura} · ${name}`, href: `/surah/${target.sura}` };
+        return {
+          label: tf("search.surahJump", { n: target.sura ?? 0, name }),
+          href: `/surah/${target.sura}`,
+        };
       case "juz":
-        return { label: `Juzʾ ${target.n}`, href: `/juz/${target.n}` };
+        return { label: tf("search.juzN", { n: target.n ?? 0 }), href: `/juz/${target.n}` };
       case "page":
-        return { label: `Page ${target.n}`, href: `/page/${target.n}` };
+        return { label: tf("search.pageN", { n: target.n ?? 0 }), href: `/page/${target.n}` };
       default:
         return {
-          label: `Ḥizb ${target.n} · ${name} ${target.sura}:${target.aya}`,
+          label: tf("search.hizbN", {
+            n: target.n ?? 0,
+            ref: `${name} ${target.sura}:${target.aya}`,
+          }),
           href: `/surah/${target.sura}#${target.sura}:${target.aya}`,
         };
     }
-  }, [q, surahs, results]);
+  }, [q, surahs, results, tf]);
 
   const filtered =
     filter === "all"
@@ -366,12 +387,12 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
         <Icon name="search" size={22} color={N.muted} />
         <input
           type="search"
-          placeholder="Search verses, names, adhkār…"
+          placeholder={tx("search.placeholder")}
           value={query}
           onChange={(e) => run(e.target.value)}
           onBlur={() => remember(query)}
           autoFocus
-          aria-label="Search"
+          aria-label={tx("nav.search")}
           style={{
             flex: 1,
             minWidth: 0,
@@ -387,7 +408,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
           <button
             type="button"
             onClick={() => run("")}
-            aria-label="Clear search"
+            aria-label={tx("search.clear")}
             style={{
               background: "none",
               border: "none",
@@ -431,7 +452,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
                   fontFamily: N.ui,
                 }}
               >
-                {f.label} <span style={{ opacity: 0.7 }}>{count}</span>
+                {tx(f.label)} <span style={{ opacity: 0.7 }}>{count}</span>
               </button>
             );
           })}
@@ -451,7 +472,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
                   marginBottom: 12,
                 }}
               >
-                <span style={sectionLabel}>Recent</span>
+                <span style={sectionLabel}>{tx("search.recent")}</span>
                 <button
                   type="button"
                   onClick={clearHistory}
@@ -464,7 +485,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
                     cursor: "pointer",
                   }}
                 >
-                  Clear
+                  {tx("ui.clear")}
                 </button>
               </div>
               <div style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
@@ -482,7 +503,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
             </div>
           )}
 
-          <div style={{ ...sectionLabel, marginBottom: 12 }}>Try a topic</div>
+          <div style={{ ...sectionLabel, marginBottom: 12 }}>{tx("search.tryTopic")}</div>
           <div style={{ display: "flex", gap: 9, flexWrap: "wrap", marginBottom: 28 }}>
             {TOPICS.map((t) => (
               <button key={t} type="button" onClick={() => run(t)} style={chip}>
@@ -491,7 +512,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
             ))}
           </div>
 
-          <div style={{ ...sectionLabel, marginBottom: 12 }}>Search across</div>
+          <div style={{ ...sectionLabel, marginBottom: 12 }}>{tx("search.across")}</div>
           <div
             style={{
               display: "grid",
@@ -527,7 +548,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
                   <Icon name={s.icon} size={19} color={N.gold} />
                 </span>
                 <span style={{ fontSize: 14.5, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-                  {s.label}
+                  {tx(s.label)}
                 </span>
               </Link>
             ))}
@@ -541,8 +562,8 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
               "Searching…"
             ) : jump && filtered.length === 0 ? null : (
               <>
-                <span style={{ color: N.fg, fontWeight: 700 }}>{filtered.length}</span> result
-                {filtered.length !== 1 ? "s" : ""} for “<span style={{ color: N.gold }}>{q}</span>”
+                <span style={{ color: N.fg, fontWeight: 700 }}>{num(filtered.length)}</span>{" "}
+                {tx("search.resultsFor")} “<span style={{ color: N.gold }}>{q}</span>”
               </>
             )}
           </div>
@@ -564,7 +585,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
             >
               <Icon name="book" size={18} color={N.gold} />
               <span style={{ fontSize: 15, fontWeight: 700, color: N.fg, fontFamily: N.ui }}>
-                Go to {jump.label}
+                {tf("search.goTo", { label: jump.label })}
               </span>
             </Link>
           )}
@@ -608,7 +629,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
                         fontFamily: N.ui,
                       }}
                     >
-                      <Icon name={m.icon} size={13} color={m.color} /> {m.label}
+                      <Icon name={m.icon} size={13} color={m.color} /> {tx(m.label)}
                     </span>
                     <span
                       style={{
@@ -680,7 +701,7 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
               style={{ marginTop: 14, width: "100%" }}
               onClick={() => setShown((n) => n + PAGE)}
             >
-              Show more ({filtered.length - shown} more)
+              {tf("search.showMore", { n: filtered.length - shown })}
             </button>
           )}
 
@@ -697,10 +718,10 @@ export function SearchView({ surahs }: { surahs: SurahRef[] }) {
                 <Khatam size={54} color={N.goldDim} sw={1.2} />
               </div>
               <div style={{ fontSize: 17, fontWeight: 700, marginBottom: 6, fontFamily: N.ui }}>
-                Nothing found
+                {tx("search.nothing")}
               </div>
               <div style={{ fontSize: 14, color: N.muted, fontFamily: N.ui }}>
-                Try another word, or a topic like “mercy” or “patience”.
+                {tx("search.hint")}
               </div>
             </div>
           )}

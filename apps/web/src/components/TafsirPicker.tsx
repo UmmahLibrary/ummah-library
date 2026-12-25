@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { readTafsir, writeTafsir } from "../lib/tafsir";
+import { useT } from "../i18n/I18nProvider";
 
 interface TafsirMeta {
   id: string;
@@ -10,6 +11,7 @@ interface TafsirMeta {
 
 /** Single global tafsir-edition selector for the reader. */
 export function TafsirPicker({ tafsirs }: { tafsirs: TafsirMeta[] }) {
+  const tx = useT();
   const [id, setId] = useState(tafsirs[0]?.id ?? "");
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function TafsirPicker({ tafsirs }: { tafsirs: TafsirMeta[] }) {
   return (
     <select
       className="audio-reciter"
-      aria-label="Tafsir edition"
+      aria-label={tx("tp.edition")}
       value={id}
       onChange={(e) => {
         setId(e.target.value);
@@ -30,7 +32,7 @@ export function TafsirPicker({ tafsirs }: { tafsirs: TafsirMeta[] }) {
     >
       {tafsirs.map((t) => (
         <option key={t.id} value={t.id}>
-          Tafsir: {t.name}
+          {tx("tp.label")} {t.name}
         </option>
       ))}
     </select>

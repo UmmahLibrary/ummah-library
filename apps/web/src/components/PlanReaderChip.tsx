@@ -3,15 +3,8 @@
 import { useEffect, useState } from "react";
 import { type ActivePlan, todayProgress } from "@ummahlibrary/core";
 import { N, Icon } from "@ummahlibrary/ui";
+import { useIntl } from "../i18n/I18nProvider";
 import { READING_PLAN_EVENT, readActivePlan, todayStr } from "../lib/reading-plan";
-
-const UNIT_LABEL: Record<string, string> = {
-  juz: "juzʾ",
-  hizb: "ḥizb",
-  page: "pages",
-  surah: "sūrahs",
-  ayah: "ayahs",
-};
 
 /**
  * A slim floating chip shown in the reader while a plan is active —
@@ -20,6 +13,7 @@ const UNIT_LABEL: Record<string, string> = {
  */
 export function PlanReaderChip() {
   const [plan, setPlan] = useState<ActivePlan | null>(null);
+  const { t, tf } = useIntl();
 
   useEffect(() => {
     const refresh = () => void readActivePlan().then(setPlan);
@@ -32,7 +26,6 @@ export function PlanReaderChip() {
   const { done, total } = todayProgress(plan, todayStr());
   if (total === 0) return null;
   const complete = done >= total;
-  const unit = UNIT_LABEL[plan.template.range.unit] ?? "units";
 
   return (
     <div
@@ -59,11 +52,12 @@ export function PlanReaderChip() {
     >
       {complete ? (
         <>
-          <Icon name="check" size={14} color={N.gold} sw={2} /> Today’s portion done
+          <Icon name="check" size={14} color={N.gold} sw={2} /> {t("plan.todayDone")}
         </>
       ) : (
         <>
-          <span style={{ color: N.gold, fontWeight: 700 }}>Plan</span> · {done} of {total} {unit} today
+          <span style={{ color: N.gold, fontWeight: 700 }}>{t("plan.chip")}</span> ·{" "}
+          {tf(`plan.ofUnit.${plan.template.range.unit}`, { done, total })}
         </>
       )}
     </div>

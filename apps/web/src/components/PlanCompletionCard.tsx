@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { type ActivePlan, PLAN_TEMPLATES, planDuration, totalUnits, unitWord } from "@ummahlibrary/core";
+import { type ActivePlan, PLAN_TEMPLATES, planDuration, totalUnits } from "@ummahlibrary/core";
 import { N, Khatam, Icon } from "@ummahlibrary/ui";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import { planText } from "../lib/plan-text";
 
 /**
  * Completion milestone for a finished plan (#63): a celebration, a shareable
@@ -11,12 +13,14 @@ import { N, Khatam, Icon } from "@ummahlibrary/ui";
  * journey. Shown in place of the active-plan card once every unit is read.
  */
 export function PlanCompletionCard({ plan }: { plan: ActivePlan }) {
+  const tx = useT();
+  const intl = useIntl();
   const [busy, setBusy] = useState(false);
 
   const unit = plan.template.range.unit;
   const total = totalUnits(plan.template.range);
   const days = planDuration(plan);
-  const name = plan.template.name;
+  const name = planText(intl, plan.template, "name");
   const suggestions = PLAN_TEMPLATES.filter((t) => t.id !== plan.template.id).slice(0, 2);
 
   async function share() {
@@ -26,9 +30,9 @@ export function PlanCompletionCard({ plan }: { plan: ActivePlan }) {
       // initial bundle — it's only needed when this button is pressed.
       const { renderPlanCardImage, shareOrDownload } = await import("../lib/share-image");
       const blob = await renderPlanCardImage({
-        heading: "Quran journey complete",
+        heading: tx("plans.quranDone"),
         arabic: "ٱلْحَمْدُ لِلّٰهِ",
-        subtitle: `${name} · ${total} ${unitWord(unit, total)} · ${days} days`,
+        subtitle: `${name} · ${intl.tf("plan.daysCount", { n: days })}`,
       });
       if (blob) await shareOrDownload(blob, `plan-${plan.template.id}`);
     } finally {
@@ -49,14 +53,25 @@ export function PlanCompletionCard({ plan }: { plan: ActivePlan }) {
       <div style={{ display: "grid", placeItems: "center" }}>
         <Khatam size={84} color={N.gold} sw={1} opacity={0.85} />
       </div>
-      <div style={{ fontSize: 12, letterSpacing: 1.4, textTransform: "uppercase", color: N.gold, fontWeight: 800, fontFamily: N.ui }}>
-        Plan complete
+      <div
+        style={{
+          fontSize: 12,
+          letterSpacing: 1.4,
+          textTransform: "uppercase",
+          color: N.gold,
+          fontWeight: 800,
+          fontFamily: N.ui,
+        }}
+      >
+        {tx("plans.complete")}
       </div>
-      <h2 style={{ margin: "8px 0 0", fontSize: 25, fontWeight: 800, color: N.fg, fontFamily: N.ui }}>
-        Alhamdulillah — you finished {name}
+      <h2
+        style={{ margin: "8px 0 0", fontSize: 25, fontWeight: 800, color: N.fg, fontFamily: N.ui }}
+      >
+        {intl.tf("plan.finished", { name })}
       </h2>
       <p style={{ margin: "8px 0 0", color: N.muted, fontSize: 14, fontFamily: N.ui }}>
-        {total} {unitWord(unit, total)} over {days} {days === 1 ? "day" : "days"}. May Allah accept it.
+        {intl.tf(`plan.total.${unit}`, { n: total, days })}
       </p>
 
       <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 20 }}>
@@ -81,16 +96,34 @@ export function PlanCompletionCard({ plan }: { plan: ActivePlan }) {
             opacity: busy ? 0.7 : 1,
           }}
         >
-          <Icon name="share" size={16} color={N.ink} sw={1.8} /> {busy ? "Preparing…" : "Share your achievement"}
+          <Icon name="share" size={16} color={N.ink} sw={1.8} />{" "}
+          {busy ? tx("ui.preparing") : tx("plans.share")}
         </button>
       </div>
 
       {suggestions.length > 0 && (
         <div style={{ marginTop: 26 }}>
-          <div style={{ fontSize: 12, letterSpacing: 1, textTransform: "uppercase", color: N.faint, fontWeight: 700, fontFamily: N.ui }}>
-            Begin a new journey
+          <div
+            style={{
+              fontSize: 12,
+              letterSpacing: 1,
+              textTransform: "uppercase",
+              color: N.faint,
+              fontWeight: 700,
+              fontFamily: N.ui,
+            }}
+          >
+            {tx("plans.newJourney")}
           </div>
-          <div style={{ display: "flex", justifyContent: "center", gap: 10, marginTop: 12, flexWrap: "wrap" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              gap: 10,
+              marginTop: 12,
+              flexWrap: "wrap",
+            }}
+          >
             {suggestions.map((t) => (
               <Link
                 key={t.id}
@@ -109,7 +142,7 @@ export function PlanCompletionCard({ plan }: { plan: ActivePlan }) {
                   fontFamily: N.ui,
                 }}
               >
-                <span style={{ fontWeight: 700, fontSize: 13.5 }}>{t.name}</span>
+                <span style={{ fontWeight: 700, fontSize: 13.5 }}>{planText(intl, t, "name")}</span>
                 <span style={{ fontSize: 11.5, color: N.faint }}>
                   {t.tag} · {t.len}
                 </span>

@@ -18,6 +18,9 @@ import {
   setEventReminder,
   syncIslamicEventReminders,
 } from "../lib/islamic-event-reminders";
+import { useIntl, useT, type Intl18n } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
+import { dateTag, weekdayHeadings } from "../i18n/format";
 
 const notifier = new WebNotifier();
 
@@ -38,14 +41,17 @@ function localToday(): { year: number; month: number; day: number } {
 }
 
 /** "Today" / "Tomorrow" / "in N days" for an event countdown. */
-function countdownLabel(daysUntil: number): string {
-  if (daysUntil === 0) return "Today";
-  if (daysUntil === 1) return "Tomorrow";
-  return `in ${daysUntil} days`;
+function countdownLabel(daysUntil: number, intl: Intl18n): string {
+  if (daysUntil === 0) return intl.t("cal.today");
+  if (daysUntil === 1) return intl.t("cal.tomorrow");
+  return intl.tf("cal.inDays", { n: daysUntil });
 }
 
-function gregorianFull(g: { year: number; month: number; day: number }): string {
-  return new Date(Date.UTC(g.year, g.month - 1, g.day)).toLocaleDateString(undefined, {
+function gregorianFull(
+  g: { year: number; month: number; day: number },
+  tag: string | undefined,
+): string {
+  return new Date(Date.UTC(g.year, g.month - 1, g.day)).toLocaleDateString(tag, {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -59,8 +65,11 @@ function weekdayOf(g: { year: number; month: number; day: number }): number {
   return new Date(Date.UTC(g.year, g.month - 1, g.day)).getUTCDay();
 }
 
-function gregorianLabel(g: { year: number; month: number; day: number }): string {
-  return new Date(Date.UTC(g.year, g.month - 1, g.day)).toLocaleDateString(undefined, {
+function gregorianLabel(
+  g: { year: number; month: number; day: number },
+  tag: string | undefined,
+): string {
+  return new Date(Date.UTC(g.year, g.month - 1, g.day)).toLocaleDateString(tag, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -69,6 +78,10 @@ function gregorianLabel(g: { year: number; month: number; day: number }): string
 }
 
 export function HijriCalendar() {
+  const tx = useT();
+  const intl = useIntl();
+  const { tf } = intl;
+  const tag = dateTag(intl.locale);
   const [adjust, setAdjust] = useState(0);
   const [todayHijri, setTodayHijri] = useState<HijriDate | null>(null);
   const [view, setView] = useState<{ year: number; month: number } | null>(null);
@@ -122,10 +135,10 @@ export function HijriCalendar() {
     for (let i = 0; i < firstWeekday; i++) out.push(null);
     for (let day = 1; day <= length; day++) {
       const g = hijriToGregorian({ year: view.year, month: view.month, day }, adjust);
-      out.push({ day, greg: gregorianLabel(g), gday: g.day });
+      out.push({ day, greg: gregorianLabel(g, tag), gday: g.day });
     }
     return out;
-  }, [view, adjust]);
+  }, [view, adjust, tag]);
 
   // The viewed month's observances, resolved to dates + countdowns — the single
   // labelled source for both the grid markers and the panel beside it.
@@ -135,9 +148,10 @@ export function HijriCalendar() {
   );
 
   if (!view || !todayHijri)
-    return <p style={{ color: N.muted, fontFamily: N.ui }}>Loading the calendar…</p>;
+    return <p style={{ color: N.muted, fontFamily: N.ui }}>{tx("cal.loading")}</p>;
 
   const month = hijriMonth(view.month);
+  const monthName = intl.t(`hm.${view.month}` as MessageKey);
   const eventDays = new Set(monthly.map((m) => m.event.day));
   // The soonest still-upcoming observance in this month, highlighted as "next".
   const nextId = monthly
@@ -160,7 +174,7 @@ export function HijriCalendar() {
       >
         <button
           onClick={() => step(-1)}
-          aria-label="Previous month"
+          aria-label={tx("cal.prev")}
           style={{
             width: 38,
             height: 38,
@@ -186,20 +200,23 @@ export function HijriCalendar() {
               letterSpacing: -0.3,
             }}
           >
-            {month.name} {view.year} AH
+            {intl.tf("cal.monthYear", { month: monthName, year: String(view.year) })}
           </div>
-          <div
-            className="noor-ar"
-            lang="ar"
-            dir="rtl"
-            style={{ fontSize: 15, color: N.gold, marginTop: 1 }}
-          >
-            {month.arabic}
-          </div>
+          {/* Arabic and Urdu already show the month in Arabic script above. */}
+          {intl.dir === "ltr" && (
+            <div
+              className="noor-ar"
+              lang="ar"
+              dir="rtl"
+              style={{ fontSize: 15, color: N.gold, marginTop: 1 }}
+            >
+              {month.arabic}
+            </div>
+          )}
         </div>
         <button
           onClick={() => step(1)}
-          aria-label="Next month"
+          aria-label={tx("cal.nextMonth")}
           style={{
             width: 38,
             height: 38,
@@ -236,9 +253,9 @@ export function HijriCalendar() {
               marginBottom: 8,
             }}
           >
-            {WEEKDAYS.map((d) => (
+            {weekdayHeadings(intl.locale, WEEKDAYS).map((d, i) => (
               <div
-                key={d}
+                key={i}
                 style={{
                   textAlign: "center",
                   fontSize: 11.5,
@@ -253,7 +270,7 @@ export function HijriCalendar() {
             ))}
           </div>
           <ol
-            aria-label={`${month.name} ${view.year} AH`}
+            aria-label={intl.tf("cal.monthYear", { month: monthName, year: String(view.year) })}
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(7,1fr)",
@@ -270,10 +287,10 @@ export function HijriCalendar() {
               // The Gregorian date was only in a hover tooltip — invisible on touch
               // screens and to screen readers. Name each day in full instead.
               const label = [
-                `${cell.day} ${month.name}`,
+                `${intl.num(cell.day)} ${monthName}`,
                 cell.greg,
-                today ? "today" : "",
-                ev ? "observance" : "",
+                today ? intl.t("cal.todayMark") : "",
+                ev ? intl.t("cal.observance") : "",
               ]
                 .filter(Boolean)
                 .join(", ");
@@ -282,7 +299,7 @@ export function HijriCalendar() {
                   key={cell.day}
                   aria-label={label}
                   aria-current={today ? "date" : undefined}
-                  title={ev ? `${cell.greg} · observance` : cell.greg}
+                  title={ev ? intl.tf("cal.observanceOn", { date: cell.greg }) : cell.greg}
                   style={{
                     aspectRatio: "1",
                     borderRadius: 10,
@@ -345,18 +362,18 @@ export function HijriCalendar() {
           >
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 6, height: 6, borderRadius: 3, background: N.gold }} />
-              Observance
+              {tx("cal.observance")}
             </span>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 12, height: 12, borderRadius: 4, background: N.goldGrad }} />
-              Today
+              {intl.t("cal.today")}
             </span>
           </div>
         </div>
 
         {/* This month's observances + sighting adjustment */}
         <div>
-          <div style={{ ...sectionLabel, marginBottom: 12 }}>Observances this month</div>
+          <div style={{ ...sectionLabel, marginBottom: 12 }}>{tx("cal.observances")}</div>
           {monthly.length === 0 ? (
             <div
               style={{
@@ -367,7 +384,7 @@ export function HijriCalendar() {
                 fontFamily: N.ui,
               }}
             >
-              No major observances fall in this month.
+              {tx("cal.noneMajor")}
             </div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -408,12 +425,13 @@ export function HijriCalendar() {
                       <div
                         style={{ fontSize: 14.5, fontWeight: 700, color: N.fg, fontFamily: N.ui }}
                       >
-                        {m.event.name}
+                        {intl.t(`event.${m.event.id}.name` as MessageKey)}
                       </div>
                       <div
                         style={{ fontSize: 12.5, color: N.faint, marginTop: 1, fontFamily: N.ui }}
                       >
-                        {gregorianFull(m.gregorian)} · {m.event.note}
+                        {gregorianFull(m.gregorian, tag)} ·{" "}
+                        {intl.t(`event.${m.event.id}.note` as MessageKey)}
                       </div>
                     </div>
                     {upcoming && (
@@ -426,15 +444,17 @@ export function HijriCalendar() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {countdownLabel(m.daysUntil)}
+                        {countdownLabel(m.daysUntil, intl)}
                       </div>
                     )}
                     <button
                       type="button"
                       onClick={() => void toggleReminder(m.event.id)}
                       aria-pressed={!!reminders[m.event.id]}
-                      aria-label={`Remind me about ${m.event.name}`}
-                      title="Remind me the evening before"
+                      aria-label={intl.tf("cal.remindAbout", {
+                        name: intl.t(`event.${m.event.id}.name` as MessageKey),
+                      })}
+                      title={tx("cal.remindEve")}
                       style={{
                         flexShrink: 0,
                         width: 34,
@@ -463,19 +483,17 @@ export function HijriCalendar() {
               role="status"
               style={{ fontSize: 12.5, color: N.faint, marginTop: 10, fontFamily: N.ui }}
             >
-              Notifications are blocked in your browser — enable them in site settings to get these
-              reminders.
+              {tx("cal.blocked")}
             </p>
           )}
 
           {/* Sighting adjustment */}
           <div style={{ ...sectionLabel, margin: "22px 0 12px" }}>
-            Date adjustment ({adjust > 0 ? `+${adjust}` : adjust} day
-            {Math.abs(adjust) === 1 ? "" : "s"})
+            {tf("cal.adjust", { n: adjust > 0 ? `+${adjust}` : adjust })}
           </div>
           <div
             role="group"
-            aria-label="Date adjustment in days"
+            aria-label={tx("cal.adjustDays")}
             style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
           >
             {[-2, -1, 0, 1, 2].map((n) => {
@@ -512,9 +530,7 @@ export function HijriCalendar() {
               fontFamily: N.ui,
             }}
           >
-            This is the arithmetic (tabular) Islamic calendar — it can sit a day either side of your
-            local moon sighting. Nudge it to match; your choice stays on this device and applies
-            everywhere.
+            {tx("cal.tabular")}
           </p>
         </div>
       </div>

@@ -14,7 +14,6 @@ export function SeriesBadge({
     <span
       style={{
         display: "inline-block",
-        whiteSpace: "nowrap",
         fontSize,
         fontWeight: 700,
         letterSpacing: 0.2,

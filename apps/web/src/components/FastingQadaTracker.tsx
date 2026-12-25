@@ -15,6 +15,7 @@ import { HAID_EVENT, readHaid } from "../lib/haid";
 import { FASTING_QADA_EVENT, readFastingQada, writeFastingQada } from "../lib/fasting-qada";
 import { HIJRI_ADJUST_KEY, readHijriAdjust } from "../lib/hijri";
 import { today } from "../lib/prayer-tracker";
+import { useIntl, useT } from "../i18n/I18nProvider";
 
 const card: CSSProperties = {
   background: N.card,
@@ -35,6 +36,8 @@ const sectionLabel: CSSProperties = {
  * they fast them back. Re-reads on either the ḥayḍ or the fasting-qaḍāʾ event.
  */
 export function FastingQadaTracker() {
+  const t = useT();
+  const { tf } = useIntl();
   const [ready, setReady] = useState(false);
   const [haid, setHaid] = useState<HaidLog>([]);
   const [log, setLog] = useState<FastingQadaLog>({ madeUp: 0 });
@@ -86,25 +89,31 @@ export function FastingQadaTracker() {
           marginBottom: owed > 0 ? 16 : 8,
         }}
       >
-        <div style={sectionLabel}>Make-up fasts · ṣawm qaḍāʾ</div>
+        <div style={sectionLabel}>{t("qadaf.title")}</div>
         <div style={{ fontSize: 13, color: N.faint }}>
-          <span style={{ color: N.gold, fontWeight: 800, fontSize: 18 }}>{remaining}</span> to make up
+          <span style={{ color: N.gold, fontWeight: 800, fontSize: 18 }}>{remaining}</span>{" "}
+          {t("qadaf.toMake")}
         </div>
       </div>
 
       {owed === 0 ? (
-        <p style={{ fontSize: 13, color: N.faint, margin: 0 }}>
-          No fasts to make up. Days missed during a ḥayḍ pause in Ramaḍān appear here automatically.
-        </p>
+        <p style={{ fontSize: 13, color: N.faint, margin: 0 }}>{t("qadaf.none")}</p>
       ) : (
         <>
           <div
-            style={{ display: "grid", gridTemplateColumns: "1fr auto", alignItems: "center", gap: 12 }}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr auto",
+              alignItems: "center",
+              gap: 12,
+            }}
           >
-            <span style={{ fontSize: 14, fontWeight: 700, color: N.fg }}>Ramaḍān fasts to make up</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: N.fg }}>
+              {t("qadaf.ramadanToMake")}
+            </span>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <Step
-                label="Mark one fast made up"
+                label={t("qadaf.markOne")}
                 symbol="−"
                 disabled={remaining === 0}
                 onClick={() => adjustMadeUp(1)}
@@ -123,7 +132,7 @@ export function FastingQadaTracker() {
                 {remaining}
               </span>
               <Step
-                label="Undo one made-up fast"
+                label={t("qadaf.undoOne")}
                 symbol="+"
                 disabled={madeUp === 0}
                 onClick={() => adjustMadeUp(-1)}
@@ -131,7 +140,7 @@ export function FastingQadaTracker() {
             </div>
           </div>
           <p style={{ fontSize: 12, color: N.faint, marginTop: 14, marginBottom: 0 }}>
-            {madeUp} of {owed} made up. Tap − as you fast each one back. Stored on your device.
+            {tf("qadaf.progress", { done: madeUp, total: owed })}
           </p>
         </>
       )}

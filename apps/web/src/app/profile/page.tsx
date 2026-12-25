@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function ProfilePage() {
   return (
     <NoorPageFrame
-      title="Profile"
-      sub="Your journey, on this device"
+      titleKey="page.profile.title"
+      subKey="page.profile.sub"
       glyph="✦"
       back="/"
       maxW={760}

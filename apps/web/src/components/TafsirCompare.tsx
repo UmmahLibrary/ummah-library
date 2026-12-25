@@ -2,7 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { N } from "@ummahlibrary/ui";
-import { TAFSIR_COMPARE_KEY, TAFSIR_KEY, readCompare, readTafsir, writeCompare } from "../lib/tafsir";
+import {
+  TAFSIR_COMPARE_KEY,
+  TAFSIR_KEY,
+  readCompare,
+  readTafsir,
+  writeCompare,
+} from "../lib/tafsir";
+import { useT } from "../i18n/I18nProvider";
 
 interface TafsirMeta {
   id: string;
@@ -49,6 +56,7 @@ export function TafsirCompare({
   aya: number;
   tafsirs: TafsirMeta[];
 }) {
+  const tx = useT();
   const [primary, setPrimary] = useState(tafsirs[0]?.id ?? "");
   const [compare, setCompare] = useState<string[]>([]);
 
@@ -96,7 +104,7 @@ export function TafsirCompare({
           margin: "10px 0 8px",
         }}
       >
-        Tafsīr {editions.length > 1 ? "· comparing" : ""}
+        {tx("tc.tafsir")} {editions.length > 1 ? tx("tc.comparing") : ""}
       </div>
 
       {/* Edition chips */}
@@ -144,7 +152,7 @@ export function TafsirCompare({
           <TafsirColumn
             key={id}
             edition={id}
-            name={tafsirs.find((t) => t.id === id)?.name ?? "Tafsir"}
+            name={tafsirs.find((t) => t.id === id)?.name ?? tx("tafs.tafsir")}
             multi={editions.length > 1}
             surah={surah}
             aya={aya}
@@ -168,6 +176,7 @@ function TafsirColumn({
   surah: number;
   aya: number;
 }) {
+  const tx = useT();
   const [state, setState] = useState<"loading" | "ready" | "empty" | "error">("loading");
   const [text, setText] = useState("");
 
@@ -209,11 +218,9 @@ function TafsirColumn({
         </div>
       )}
       <div className="tafsir-body" dir={isRtl(edition) ? "rtl" : undefined}>
-        {state === "loading" && <span className="tafsir-muted">Loading…</span>}
-        {state === "empty" && <span className="tafsir-muted">No tafsir for this āyah.</span>}
-        {state === "error" && (
-          <span className="tafsir-muted">Couldn't load {name} right now.</span>
-        )}
+        {state === "loading" && <span className="tafsir-muted">{tx("ui.loading")}</span>}
+        {state === "empty" && <span className="tafsir-muted">{tx("tc.none")}</span>}
+        {state === "error" && <span className="tafsir-muted">Couldn't load {name} right now.</span>}
         {state === "ready" &&
           text.split("\n").map((p, i) => (p.trim() ? <p key={i}>{p}</p> : null))}
       </div>

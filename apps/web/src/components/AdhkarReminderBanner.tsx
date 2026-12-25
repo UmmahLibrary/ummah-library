@@ -17,6 +17,7 @@ import {
 } from "../lib/adhkar-reminders";
 import { dismissAdhkar, readAdhkarSeen } from "../lib/reminder-store";
 import { WebNotifier } from "../lib/web-notifier";
+import { useT } from "../i18n/I18nProvider";
 
 // This feature's own notifier — a per-instance timer map, so its scheduling is
 // independent of the prayer/plan schedulers' notifiers.
@@ -29,6 +30,7 @@ const notifier = new WebNotifier();
  * `syncAdhkarReminder` (no inline `Notification`); no server push (ADR 0017, 0019).
  */
 export function AdhkarReminderBanner() {
+  const t = useT();
   const [active, setActive] = useState<AdhkarReminderOccasion | null>(null);
   const timingsRef = useRef<PrayerTimings | null>(null);
 
@@ -84,16 +86,20 @@ export function AdhkarReminderBanner() {
   return (
     <div className="adhkar-reminder" role="status">
       <span>
-        {ADHKAR_EMOJI[active]} It’s time for <strong>{ADHKAR_LABEL[active]} adhkar</strong>.
+        {ADHKAR_EMOJI[active]} {t("banner.timeFor")}{" "}
+        <strong>
+          {ADHKAR_LABEL[active]} {t("banner.adhkar")}
+        </strong>
+        .
       </span>
       <span className="adhkar-reminder-actions">
         <Link href="/adhkar" className="chip" onClick={() => setActive(null)}>
-          Open
+          {t("ui.open")}
         </Link>
         <button
           type="button"
           className="adhkar-reminder-close"
-          aria-label="Dismiss"
+          aria-label={t("ui.dismiss")}
           onClick={() => {
             dismissAdhkar(active);
             setActive(null);

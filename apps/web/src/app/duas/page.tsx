@@ -11,13 +11,7 @@ export const metadata: Metadata = {
 
 export default function DuasPage() {
   return (
-    <NoorPageFrame
-      title="Duʿās"
-      sub="Qurʾānic supplications"
-      glyph="🤲"
-      back="/"
-      maxW={760}
-    >
+    <NoorPageFrame titleKey="page.duas.title" subKey="page.duas.sub" glyph="🤲" back="/" maxW={760}>
       <DuasView />
     </NoorPageFrame>
   );

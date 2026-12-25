@@ -13,8 +13,12 @@ import {
 import { Icon, N } from "@ummahlibrary/ui";
 import { readAdhkarCounts, writeAdhkarCounts } from "../lib/adhkar";
 import { onTabListKeyDown } from "../lib/radio-group";
+import { useIntl, useT } from "../i18n/I18nProvider";
+import type { MessageKey } from "../i18n/messages";
 
 export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
+  const t = useT();
+  const { tf } = useIntl();
   const [occasion, setOccasion] = useState<AdhkarOccasion>("morning");
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [ready, setReady] = useState(false);
@@ -50,7 +54,7 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
       {/* Adhkar set picker — morning/evening plus the other Ḥiṣn al-Muslim sets (#36) */}
       <div
         role="tablist"
-        aria-label="Adhkar set"
+        aria-label={t("adhkar.set")}
         onKeyDown={onTabListKeyDown}
         style={{
           display: "flex",
@@ -88,7 +92,7 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
                 cursor: "pointer",
               }}
             >
-              {o.label}
+              {t(`occ.${o.id}` as MessageKey)}
               <span className="noor-ar" lang="ar" style={{ fontSize: 13, opacity: 0.85 }}>
                 {o.arabic}
               </span>
@@ -112,7 +116,9 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
           />
         </div>
         <span style={{ fontSize: 13, color: allDone ? N.gold : N.faint, whiteSpace: "nowrap" }}>
-          {allDone ? "Completed for today 🤍" : `${progress.completed} / ${progress.total} done`}
+          {allDone
+            ? t("adhkar.completed")
+            : tf("adhkar.progress", { done: progress.completed, total: progress.total })}
         </span>
         <button
           type="button"
@@ -128,7 +134,7 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
             cursor: "pointer",
           }}
         >
-          Reset
+          {t("ui.reset")}
         </button>
       </div>
 
@@ -224,10 +230,10 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
                   >
                     {done ? (
                       <>
-                        <Icon name="check" size={15} /> Done
+                        <Icon name="check" size={15} /> {t("ui.done")}
                       </>
                     ) : (
-                      "Tap to count"
+                      t("adhkar.tap")
                     )}
                   </span>
                 </div>
@@ -235,7 +241,7 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
               {(d.virtue || d.source) && (
                 <details style={{ margin: "8px 4px 0", fontSize: 14 }}>
                   <summary style={{ cursor: "pointer", color: N.muted }}>
-                    Virtue &amp; source
+                    {t("adhkar.virtue")}
                   </summary>
                   {d.virtue && (
                     <p style={{ margin: "8px 0 0", color: N.muted, lineHeight: 1.55 }}>
@@ -265,8 +271,7 @@ export function AdhkarView({ dhikr }: { dhikr: readonly Dhikr[] }) {
           fontFamily: N.ui,
         }}
       >
-        Tap a dhikr to count it · progress is kept on your device and resets each day · adhkar from
-        Ḥiṣn al-Muslim.
+        {t("adhkar.footer")}
       </p>
     </div>
   );
