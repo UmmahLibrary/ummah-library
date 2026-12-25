@@ -15,11 +15,11 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <SearchProvider>
       <div
+        className="noor-clip"
         style={{
           width: "100%",
           height: "100dvh",
           display: "flex",
-          overflow: "hidden",
           background: N.bg,
         }}
       >
@@ -30,12 +30,12 @@ export function AppShell({ children }: AppShellProps) {
 
         {/* Main column */}
         <div
+          className="noor-clip"
           style={{
             flex: 1,
             minWidth: 0,
             display: "flex",
             flexDirection: "column",
-            overflow: "hidden",
           }}
         >
           <TopBar />

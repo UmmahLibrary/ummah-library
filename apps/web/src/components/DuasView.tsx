@@ -44,13 +44,13 @@ export function DuasView() {
     <div>
       {/* Duʿā of the day */}
       <div
+        className="noor-clip"
         style={{
           background: `linear-gradient(135deg, ${N.cardHi}, ${N.card})`,
           border: `1px solid ${N.border}`,
           borderRadius: 16,
           padding: "22px 26px",
           position: "relative",
-          overflow: "hidden",
           marginBottom: 8,
         }}
       >

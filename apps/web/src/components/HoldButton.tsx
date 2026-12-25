@@ -43,7 +43,7 @@ export function HoldButton({
   return (
     <button
       type="button"
-      className="nf-btn"
+      className="nf-btn noor-clip"
       onPointerDown={start}
       onPointerUp={stop}
       onPointerLeave={stop}
@@ -57,7 +57,6 @@ export function HoldButton({
       onKeyUp={stop}
       style={{
         position: "relative",
-        overflow: "hidden",
         fontSize: 14,
         background: `linear-gradient(${dir === "rtl" ? "270deg" : "90deg"}, var(--noor-gold-soft) ${progress * 100}%, transparent ${progress * 100}%)`,
       }}
