@@ -16,6 +16,7 @@ import { api, ApiError } from "../api";
 import { RECITER, RECITERS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
 import { useSettings } from "../state/SettingsContext";
+import { useFollowRecitation } from "../useFollowRecitation";
 import { AyahView } from "../components/AyahView";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
 import { AudioRangeControls } from "../components/AudioRangeControls";
@@ -210,10 +211,25 @@ export function JuzReaderScreen({ route }: Props) {
   );
 
   const listRef = useRef<FlatList<Line>>(null);
-  useEffect(() => {
-    const index = verses.findIndex((v) => verseKeyOf(v) === audio.playingKey);
-    if (index >= 0) listRef.current?.scrollToIndex({ index, viewPosition: 0.3 });
-  }, [audio.playingKey, verses]);
+  const playingIndex = verses.findIndex((v) => verseKeyOf(v) === audio.playingKey);
+  const { onRowLayout, onTextLayout, onListLayout, onDrag } = useFollowRecitation({
+    list: listRef,
+    playingKey: audio.playingKey,
+    index: playingIndex,
+    word: audio.activeWord,
+    wordCount: lines?.[playingIndex]?.words.length ?? 0,
+    animated: true,
+  });
+  const textReporters = useMemo(
+    () =>
+      new Map(
+        listSurahs.map((sura) => [
+          sura,
+          (aya: number, h: number) => onTextLayout(verseKeyOf({ sura, aya }), h),
+        ]),
+      ),
+    [listSurahs, onTextLayout],
+  );
 
   const meta = catalogue.find((e) => e.id === edition);
 
@@ -314,11 +330,14 @@ export function JuzReaderScreen({ route }: Props) {
       maxToRenderPerBatch={8}
       windowSize={11}
       onScrollToIndexFailed={() => {}}
+      onLayout={onListLayout}
+      onScrollBeginDrag={onDrag}
+      onScrollEndDrag={onDrag}
       renderItem={({ item: l, index: i }) => {
         const playing = audio.playingKey === verseKeyOf(l);
         const h = handlers.get(l.sura)!;
         return (
-          <View>
+          <View onLayout={(e) => onRowLayout(verseKeyOf(l), e.nativeEvent.layout.height)}>
             {l.surahHeader && <Text style={styles.surahHeader}>{l.surahHeader}</Text>}
             <AyahView
               sura={l.sura}
@@ -355,6 +374,7 @@ export function JuzReaderScreen({ route }: Props) {
               peekExtra={peekExtra}
               peekHideTr={hideTr}
               onPeekWord={onPeekWord}
+              onTextHeight={textReporters.get(l.sura)}
             />
           </View>
         );
