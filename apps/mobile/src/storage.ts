@@ -13,6 +13,8 @@ export const KEYS = {
   tafsirCompare: "ul.tafsirCompare",
   reciter: "ul.reciter",
   audioRate: "ul.audioRate",
+  /** Where listening stopped, per reader (audio/session.ts). Device-local. */
+  audioPlace: "ul.audioPlace",
   scale: "ul.scale",
   /** Reading comfort + app mode record (ADR 0041), same shape as web. */
   comfort: "ul.comfort",

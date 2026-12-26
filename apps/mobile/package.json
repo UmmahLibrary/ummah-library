@@ -72,6 +72,13 @@
       "exclude": [
         "@types/react"
       ]
+    },
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-audio"
+        ]
+      }
     }
   }
 }

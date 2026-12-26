@@ -21,6 +21,7 @@ import { LibraryProvider } from "./src/state/LibraryContext";
 import { RootTabs } from "./src/navigation/RootTabs";
 import { OnboardingScreen } from "./src/screens/OnboardingScreen";
 import { NotFoundScreen } from "./src/screens/NotFoundScreen";
+import { PlayerProvider } from "./src/audio/PlayerProvider";
 import { fontMap } from "./src/fonts";
 import { KEYS, getString, setString } from "./src/storage";
 import { initNotifier } from "./src/notifier";
@@ -50,6 +51,9 @@ const linking: LinkingOptions<RootStackParamList> = {
         screens: {
           Home: { screens: { Today: "" } },
           Read: {
+            // A reader opened by link (the notification) still has its list behind it.
+            // (Cast: the types cannot see through the optional tab params.)
+            initialRouteName: "SurahList" as never,
             screens: {
               SurahList: "read",
               SurahReader: "surah/:surah",
@@ -76,6 +80,8 @@ const linking: LinkingOptions<RootStackParamList> = {
             },
           },
           Learn: {
+            // A reader opened by link (the notification) still has its list behind it.
+            initialRouteName: "LearnHub" as never,
             screens: {
               LearnHub: "learn",
               Duas: "duas",
@@ -241,7 +247,9 @@ export default function App() {
             <DirectionRoot>
               <SettingsProvider>
                 <LibraryProvider>
-                  <AppGate />
+                  <PlayerProvider>
+                    <AppGate />
+                  </PlayerProvider>
                 </LibraryProvider>
               </SettingsProvider>
             </DirectionRoot>

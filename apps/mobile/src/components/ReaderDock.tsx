@@ -41,10 +41,14 @@ export function ReaderDock({
 }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { t, tf } = useIntl();
+  const { t, tf, num } = useIntl();
   const [showOptions, setShowOptions] = useState(false);
 
   const playing = audio.playingKey !== null;
+  const sounding = playing && !audio.paused;
+  const resumeAt = audio.resumeAt;
+  const resumable =
+    resumeAt !== null && verses.some((v) => v.sura === resumeAt.sura && v.aya === resumeAt.aya);
   const allSaved = audio.savedSurahs.has(surah);
   const dl = audio.downloadProgress;
   const dlPct = dl ? Math.round((dl.done / Math.max(1, dl.total)) * 100) : 0;
@@ -54,7 +58,8 @@ export function ReaderDock({
 
   const toggle = () => {
     if (playing) {
-      audio.stop();
+      if (audio.paused) audio.resume();
+      else audio.pause();
       return;
     }
     const start = startVerse() ?? verses[0];
@@ -72,6 +77,14 @@ export function ReaderDock({
   return (
     <View style={styles.dock}>
       {above}
+      {resumable && (
+        <BackToRow
+          label={tf("rd.dock.resumeFrom", { ref: `${num(resumeAt.sura)}:${num(resumeAt.aya)}` })}
+          onBack={() => audio.playFrom(verses, resumeAt, true)}
+          onDismiss={audio.forgetPlace}
+          icon="play"
+        />
+      )}
       {showOptions && (
         <View style={styles.options}>
           <AudioRangeControls audio={audio} verses={verses} />
@@ -108,13 +121,13 @@ export function ReaderDock({
           style={styles.play}
           onPress={toggle}
           accessibilityRole="button"
-          accessibilityLabel={playing ? t("rd.dock.pauseA11y") : t("rd.dock.playA11y")}
+          accessibilityLabel={sounding ? t("rd.dock.pauseA11y") : t("rd.dock.playA11y")}
         >
-          <Icon name={playing ? "pause" : "play"} size={20} color={colors.ink} />
+          <Icon name={sounding ? "pause" : "play"} size={20} color={colors.ink} />
         </Pressable>
         <Pressable style={styles.info} onPress={toggle} accessible={false}>
           <Text style={styles.infoTitle}>
-            {playing ? t("rd.dock.listening") : t("rd.dock.listen")}
+            {sounding ? t("rd.dock.listening") : playing ? t("pl.paused") : t("rd.dock.listen")}
           </Text>
           <Text style={styles.infoSub} numberOfLines={1}>
             {status}
@@ -126,6 +139,14 @@ export function ReaderDock({
           )}
         </Pressable>
         {trailing}
+        {playing && (
+          <LabelButton
+            icon="close"
+            label={t("rd.stop")}
+            onPress={audio.stop}
+            accessibilityLabel={t("pl.close")}
+          />
+        )}
         <LabelButton
           icon="settings"
           label={t("rd.dock.options")}
@@ -173,10 +194,13 @@ export function BackToRow({
   label,
   onBack,
   onDismiss,
+  icon,
 }: {
   label: string;
   onBack: () => void;
   onDismiss: () => void;
+  /** Defaults to the arrow pointing back. */
+  icon?: "play";
 }) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeBackStyles(colors), [colors]);
@@ -189,7 +213,7 @@ export function BackToRow({
         accessibilityRole="button"
         accessibilityLabel={label}
       >
-        <Icon name={dir === "rtl" ? "arrowR" : "arrowL"} size={18} color={colors.fg} />
+        <Icon name={icon ?? (dir === "rtl" ? "arrowR" : "arrowL")} size={18} color={colors.fg} />
         <Text style={styles.backText}>{label}</Text>
       </Pressable>
       <Pressable
