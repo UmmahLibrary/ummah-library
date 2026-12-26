@@ -172,7 +172,7 @@ describe("re-pace glue (#70)", () => {
 
   it("advances the active plan as pages are read (#69)", async () => {
     await webPlanStore.write(activatePlan(templateById("quran-year")!, todayStr())); // page plan, 2/day
-    await advancePlanToPage(5);
+    for (const page of [1, 2, 3, 4, 5]) await advancePlanToPage(page);
     expect((await readActivePlan())?.unitsRead).toBe(5);
   });
 });

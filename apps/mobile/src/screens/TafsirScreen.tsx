@@ -11,6 +11,7 @@ import {
 import { TOTAL_SURAHS, type Surah, type TafsirEntry } from "@ummahlibrary/core";
 import { api, type TafsirMeta } from "../api";
 import { useTheme, type Palette } from "../theme";
+import { textDir } from "../text-direction";
 import { FONT } from "../fonts";
 import { useSettings } from "../state/SettingsContext";
 import { useIntl } from "../i18n/I18nProvider";
@@ -140,7 +141,13 @@ export function TafsirScreen() {
                 .split("\n")
                 .filter((p) => p.trim())
                 .map((p, i) => (
-                  <Text key={i} style={styles.para}>
+                  <Text
+                    key={i}
+                    style={[
+                      styles.para,
+                      textDir(/^(ar|ur|fa|ps|ckb)-/.test(edition) ? "rtl" : "ltr"),
+                    ]}
+                  >
                     {p}
                   </Text>
                 ))}

@@ -4,6 +4,7 @@ import type { HadithSection } from "@ummahlibrary/core";
 import { api } from "../api";
 import { HADITH_COLLECTIONS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
+import { LTR_TEXT } from "../text-direction";
 import { FONT } from "../fonts";
 import { useIntl } from "../i18n/I18nProvider";
 import { STATUS_HUES, readableHueFor } from "@ummahlibrary/ui";
@@ -91,7 +92,7 @@ export function HadithScreen() {
                 {h.grades[0] ? <Text style={styles.grade}>{h.grades[0]}</Text> : null}
               </View>
               {h.arabic ? <Text style={styles.arabic}>{h.arabic}</Text> : null}
-              <Text style={styles.text}>{h.text}</Text>
+              <Text style={[styles.text, LTR_TEXT]}>{h.text}</Text>
               <View style={styles.cardFoot}>
                 <Text style={styles.ref}>
                   {collectionName} {h.number}

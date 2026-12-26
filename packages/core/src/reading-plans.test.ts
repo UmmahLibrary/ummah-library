@@ -99,7 +99,11 @@ describe("date helpers", () => {
       5,
       [],
       { template: null, startDate: "2026-01-01", unitsRead: 0 },
-      { template: { schedule: { kind: "fixed" }, range: { units: [] } }, startDate: "2026-01-01", unitsRead: 0 }, // empty units
+      {
+        template: { schedule: { kind: "fixed" }, range: { units: [] } },
+        startDate: "2026-01-01",
+        unitsRead: 0,
+      }, // empty units
       { template: good.template, startDate: "2026-01-01", unitsRead: Number.NaN }, // non-finite cursor
       { template: good.template, startDate: 20260101, unitsRead: 0 }, // non-string date
     ]) {
@@ -146,7 +150,9 @@ describe("PLAN_TEMPLATES", () => {
 
   it("validates every template against the core types (acceptance)", () => {
     for (const t of PLAN_TEMPLATES) {
-      expect(validatePlanDraft({ range: t.range, schedule: t.schedule, startDate: START })).toEqual([]);
+      expect(validatePlanDraft({ range: t.range, schedule: t.schedule, startDate: START })).toEqual(
+        [],
+      );
       const plan = activatePlan(t, START);
       expect(planDuration(plan)).toBeGreaterThan(0);
       expect(totalUnits(t.range)).toBeGreaterThan(0);
@@ -160,18 +166,32 @@ describe("PLAN_TEMPLATES", () => {
 describe("planDuration", () => {
   it("derives days from a fixed cadence (ceil)", () => {
     expect(planDuration(ramadan())).toBe(30);
-    expect(planDuration(activatePlan(tpl(rangeOfJuz(1, 30), { kind: "fixed", unitsPerDay: 4 }), START))).toBe(8);
+    expect(
+      planDuration(activatePlan(tpl(rangeOfJuz(1, 30), { kind: "fixed", unitsPerDay: 4 }), START)),
+    ).toBe(8);
   });
 
   it("uses the inclusive span for a target date", () => {
-    const plan = activatePlan(tpl(rangeOfJuz(1, 30), { kind: "targetDate", endDate: "2026-01-07" }), START);
+    const plan = activatePlan(
+      tpl(rangeOfJuz(1, 30), { kind: "targetDate", endDate: "2026-01-07" }),
+      START,
+    );
     expect(planDuration(plan)).toBe(7);
   });
 
   it("rejects impossible plans", () => {
-    expect(() => planDuration(activatePlan(tpl({ unit: "juz", units: [] }, { kind: "fixed", unitsPerDay: 1 }), START))).toThrow(RangeError);
-    expect(() => planDuration(activatePlan(tpl(rangeOfJuz(1, 30), { kind: "fixed", unitsPerDay: 0 }), START))).toThrow(RangeError);
-    const past = activatePlan(tpl(rangeOfJuz(1, 30), { kind: "targetDate", endDate: "2025-12-01" }), START);
+    expect(() =>
+      planDuration(
+        activatePlan(tpl({ unit: "juz", units: [] }, { kind: "fixed", unitsPerDay: 1 }), START),
+      ),
+    ).toThrow(RangeError);
+    expect(() =>
+      planDuration(activatePlan(tpl(rangeOfJuz(1, 30), { kind: "fixed", unitsPerDay: 0 }), START)),
+    ).toThrow(RangeError);
+    const past = activatePlan(
+      tpl(rangeOfJuz(1, 30), { kind: "targetDate", endDate: "2025-12-01" }),
+      START,
+    );
     expect(() => planDuration(past)).toThrow(/before the start/);
   });
 });
@@ -181,7 +201,10 @@ describe("planEndDate", () => {
     expect(planEndDate(ramadan())).toBe("2026-01-30");
   });
   it("returns the chosen date for a target-date plan", () => {
-    const plan = activatePlan(tpl(rangeOfJuz(1, 30), { kind: "targetDate", endDate: "2026-02-14" }), START);
+    const plan = activatePlan(
+      tpl(rangeOfJuz(1, 30), { kind: "targetDate", endDate: "2026-02-14" }),
+      START,
+    );
     expect(planEndDate(plan)).toBe("2026-02-14");
   });
 });
@@ -210,7 +233,10 @@ describe("target-date scheduling (acceptance)", () => {
   });
 
   it("handles a range shorter than the number of days (idle days, still finishes)", () => {
-    const plan = activatePlan(tpl(rangeOfJuz(1, 5), { kind: "targetDate", endDate: "2026-01-10" }), START);
+    const plan = activatePlan(
+      tpl(rangeOfJuz(1, 5), { kind: "targetDate", endDate: "2026-01-10" }),
+      START,
+    );
     expect(planDuration(plan)).toBe(10);
     expect(cumulativeUnits(plan, 10)).toBe(5);
     expect(materializeDay(plan, 1).empty).toBe(true); // nothing due on day 1
@@ -340,7 +366,10 @@ describe("materializeDay", () => {
   });
 
   it("lists a non-contiguous multi-unit portion", () => {
-    const plan = activatePlan(tpl(surahList([1, 36, 55]), { kind: "fixed", unitsPerDay: 3 }), START);
+    const plan = activatePlan(
+      tpl(surahList([1, 36, 55]), { kind: "fixed", unitsPerDay: 3 }),
+      START,
+    );
     const day = materializeDay(plan, 1);
     expect(day.label).toBe("Sūrah 1, Sūrah 36, Sūrah 55");
     // Estimate sums the three short sūrahs (7+83+78 = 168 ayahs), not the linear
@@ -354,19 +383,28 @@ describe("materializeDay", () => {
     expect(p1.label).toBe("Page 1");
     expect(p1.startRef).toEqual({ sura: 1, aya: 1 });
 
-    const ayat = activatePlan(tpl({ unit: "ayah", units: [1, 2, 3] }, { kind: "fixed", unitsPerDay: 1 }), START);
+    const ayat = activatePlan(
+      tpl({ unit: "ayah", units: [1, 2, 3] }, { kind: "fixed", unitsPerDay: 1 }),
+      START,
+    );
     const a1 = materializeDay(ayat, 1);
     expect(a1.label).toBe("Ayah 1:1");
     expect(a1.target).toEqual({ kind: "ayah", ref: { sura: 1, aya: 1 } });
 
-    const hizb = activatePlan(tpl({ unit: "hizb", units: [1, 2] }, { kind: "fixed", unitsPerDay: 1 }), START);
+    const hizb = activatePlan(
+      tpl({ unit: "hizb", units: [1, 2] }, { kind: "fixed", unitsPerDay: 1 }),
+      START,
+    );
     const h1 = materializeDay(hizb, 1);
     expect(h1.label).toBe("Ḥizb 1");
     expect(h1.target).toEqual({ kind: "hizb", hizb: 1 });
   });
 
   it("returns an empty portion when nothing is scheduled", () => {
-    const plan = activatePlan(tpl(rangeOfJuz(1, 5), { kind: "targetDate", endDate: "2026-01-10" }), START);
+    const plan = activatePlan(
+      tpl(rangeOfJuz(1, 5), { kind: "targetDate", endDate: "2026-01-10" }),
+      START,
+    );
     const day = materializeDay(plan, 1);
     expect(day.empty).toBe(true);
     expect(day.count).toBe(0);
@@ -434,11 +472,34 @@ describe("catch-up + re-pace (#70)", () => {
 });
 
 describe("reader auto-advance (#69)", () => {
-  const pagePlan = () => activatePlan(tpl(rangeOfPages(1, 10), { kind: "fixed", unitsPerDay: 2 }), START);
+  const pagePlan = () =>
+    activatePlan(tpl(rangeOfPages(1, 10), { kind: "fixed", unitsPerDay: 2 }), START);
 
   it("advances the cursor through page-units as pages are read", () => {
-    expect(advanceCursorToPage(pagePlan(), 4).unitsRead).toBe(4); // pages 1–4 read
+    const read = [1, 2, 3, 4].reduce(advanceCursorToPage, pagePlan());
+    expect(read.unitsRead).toBe(4); // pages 1–4 read
     expect(advanceCursorToPage(pagePlan(), 0).unitsRead).toBe(0); // nothing yet
+  });
+
+  it("ignores a jump ahead, so skipped units are not counted as read", () => {
+    expect(advanceCursorToPage(pagePlan(), 8).unitsRead).toBe(0);
+    // Opening al-Ikhlāṣ (page 604) during a khatm leaves it where it was.
+    expect(advanceCursorToPage(ramadan(), 604).unitsRead).toBe(0);
+    expect(advanceCursorToPage(setUnitsRead(ramadan(), 3), 604).unitsRead).toBe(3);
+  });
+
+  it("completes a unit once the reader crosses into the next page", () => {
+    const juz1EndPage = pageNumberOf({ sura: 2, aya: 141 });
+    expect(advanceCursorToPage(ramadan(), juz1EndPage + 1).unitsRead).toBe(1);
+    expect(advanceCursorToPage(ramadan(), juz1EndPage + 2).unitsRead).toBe(0);
+  });
+
+  it("completes every sūrah that ends on the page reached", () => {
+    const amma = activatePlan(
+      tpl(rangeOfSurahs(112, 114), { kind: "fixed", unitsPerDay: 1 }),
+      START,
+    );
+    expect(advanceCursorToPage(amma, 604).unitsRead).toBe(3);
   });
 
   it("advances a juzʾ plan when the juzʾ's last page is reached", () => {
@@ -507,7 +568,9 @@ describe("reschedule", () => {
     expect(planEndDate(plan)).toBe("2026-01-15");
   });
   it("rejects impossible changes", () => {
-    expect(() => reschedule(ramadan(), { kind: "targetDate", endDate: "2025-01-01" })).toThrow(RangeError);
+    expect(() => reschedule(ramadan(), { kind: "targetDate", endDate: "2025-01-01" })).toThrow(
+      RangeError,
+    );
     expect(() => reschedule(ramadan(), { kind: "fixed", unitsPerDay: 0 })).toThrow(RangeError);
   });
 });
@@ -516,29 +579,57 @@ describe("reschedule", () => {
 
 describe("validatePlanDraft", () => {
   it("accepts a sound draft", () => {
-    expect(validatePlanDraft({ range: rangeOfJuz(1, 30), schedule: { kind: "fixed", unitsPerDay: 1 }, startDate: START })).toEqual([]);
-    expect(validatePlanDraft({ range: rangeOfJuz(1, 30), schedule: { kind: "targetDate", endDate: "2026-06-01" }, startDate: START })).toEqual([]);
+    expect(
+      validatePlanDraft({
+        range: rangeOfJuz(1, 30),
+        schedule: { kind: "fixed", unitsPerDay: 1 },
+        startDate: START,
+      }),
+    ).toEqual([]);
+    expect(
+      validatePlanDraft({
+        range: rangeOfJuz(1, 30),
+        schedule: { kind: "targetDate", endDate: "2026-06-01" },
+        startDate: START,
+      }),
+    ).toEqual([]);
   });
 
   it("flags an empty range", () => {
-    expect(validatePlanDraft({ range: { unit: "juz", units: [] }, schedule: { kind: "fixed", unitsPerDay: 1 }, startDate: START })).toContain(
-      "Choose at least one portion to read.",
-    );
+    expect(
+      validatePlanDraft({
+        range: { unit: "juz", units: [] },
+        schedule: { kind: "fixed", unitsPerDay: 1 },
+        startDate: START,
+      }),
+    ).toContain("Choose at least one portion to read.");
   });
 
   it("flags a non-positive cadence", () => {
-    expect(validatePlanDraft({ range: rangeOfJuz(1, 30), schedule: { kind: "fixed", unitsPerDay: 0 }, startDate: START })).toContain(
-      "Read at least one unit per day.",
-    );
+    expect(
+      validatePlanDraft({
+        range: rangeOfJuz(1, 30),
+        schedule: { kind: "fixed", unitsPerDay: 0 },
+        startDate: START,
+      }),
+    ).toContain("Read at least one unit per day.");
   });
 
   it("flags a malformed or past end date", () => {
-    expect(validatePlanDraft({ range: rangeOfJuz(1, 30), schedule: { kind: "targetDate", endDate: "nope" }, startDate: START })).toContain(
-      "Pick a valid end date.",
-    );
-    expect(validatePlanDraft({ range: rangeOfJuz(1, 30), schedule: { kind: "targetDate", endDate: "2025-12-01" }, startDate: START })).toContain(
-      "The end date can’t be before the start date.",
-    );
+    expect(
+      validatePlanDraft({
+        range: rangeOfJuz(1, 30),
+        schedule: { kind: "targetDate", endDate: "nope" },
+        startDate: START,
+      }),
+    ).toContain("Pick a valid end date.");
+    expect(
+      validatePlanDraft({
+        range: rangeOfJuz(1, 30),
+        schedule: { kind: "targetDate", endDate: "2025-12-01" },
+        startDate: START,
+      }),
+    ).toContain("The end date can’t be before the start date.");
   });
 });
 

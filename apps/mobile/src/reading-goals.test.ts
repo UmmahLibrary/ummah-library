@@ -94,9 +94,16 @@ describe("recordMushafPage", () => {
 
   it("advances an active khatma's currentPage forward", async () => {
     mem.set("ul.khatma", JSON.stringify({ currentPage: 10, totalPages: 604 }));
-    await recordMushafPage(15);
+    await recordMushafPage(11);
     const s = await readReadingState();
-    expect(s.khatma?.currentPage).toBe(15);
+    expect(s.khatma?.currentPage).toBe(11);
+  });
+
+  it("leaves the khatma where it is when the reader jumps far ahead", async () => {
+    mem.set("ul.khatma", JSON.stringify({ currentPage: 10, totalPages: 604 }));
+    await recordMushafPage(604);
+    const s = await readReadingState();
+    expect(s.khatma?.currentPage).toBe(10);
   });
 
   it("never regresses the khatma cursor when re-reading an earlier page", async () => {

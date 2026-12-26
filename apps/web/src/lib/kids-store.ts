@@ -6,10 +6,7 @@
 const KEY = "ul.kids.finished";
 export const KIDS_EVENT = "ul.kids";
 
-/** Surahs shown in Kids mode: Al-Fātiḥah, then Juz ʿAmma from the shortest end. */
-export const KIDS_SURAHS: readonly number[] = [
-  1, 112, 113, 114, 108, 103, 110, 111, 109, 107, 106, 105, 102, 101, 104, 100, 99, 97, 95, 94, 93,
-];
+export { KIDS_SURAHS } from "@ummahlibrary/core";
 
 export function readKidsFinished(): Set<number> {
   try {

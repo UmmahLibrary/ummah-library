@@ -21,6 +21,7 @@ import { useLibrary } from "../state/LibraryContext";
 import { SaveToCollection } from "../components/SaveToCollection";
 import { HomeToday, type HomeReading } from "../components/HomeToday";
 import { EasyHome } from "../components/EasyHome";
+import { KidsHome } from "../components/KidsHome";
 import { useSettings } from "../state/SettingsContext";
 import { verseOfToday } from "../verses";
 import { readReadingState, todayStr } from "../reading-goals";
@@ -171,7 +172,8 @@ export function HomeScreen({ navigation }: Props) {
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>{t("home.greeting")}</Text>
+          {/* Easy mode has its own, larger greeting. */}
+          {comfort.mode !== "easy" && <Text style={styles.greeting}>{t("home.greeting")}</Text>}
           <Text style={styles.title}>{t("home.today")}</Text>
         </View>
         <View style={styles.bell}>
@@ -179,7 +181,9 @@ export function HomeScreen({ navigation }: Props) {
         </View>
       </View>
 
-      {comfort.mode === "easy" ? (
+      {comfort.mode === "kids" ? (
+        <KidsHome onOpen={(surah) => navigation.navigate("TodayKidsReader", { surah })} />
+      ) : comfort.mode === "easy" ? (
         <EasyHome
           surahs={surahs}
           lastRead={lastRead}
@@ -197,7 +201,7 @@ export function HomeScreen({ navigation }: Props) {
           onChoose={() => toRead({ screen: "SurahList" })}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.body}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
           {/* One card that says what to do now, then days this week (ADR 0041). */}
           <HomeToday
             surahs={surahs}

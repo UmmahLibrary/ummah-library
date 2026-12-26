@@ -96,6 +96,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
   const [wordTranslitMap, setWordTranslitMap] = useState<Map<number, string[]>>(new Map());
   const [indopakMap, setIndopakMap] = useState<Map<number, string[]>>(new Map());
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [managerOpen, setManagerOpen] = useState(false);
 
   // Go to (ADR 0041): the title opens the sheet; a jump inside this surah
@@ -173,7 +174,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     // runs from the `meta` branch below, so without this the header would
     // keep showing whichever surah was open before the bad navigation.
     if (error) {
-      navigation.setOptions({ title: "", ...headerSides(rtl, undefined) });
+      navigation.setOptions({ title: "", headerTitle: undefined, ...headerSides(rtl, undefined) });
       return;
     }
     if (!meta) return;
@@ -250,7 +251,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     return () => {
       active = false;
     };
-  }, [n]);
+  }, [n, attempt]);
 
   // Fetch every selected edition's text for this surah.
   useEffect(() => {
@@ -268,7 +269,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     return () => {
       active = false;
     };
-  }, [n, editions]);
+  }, [n, editions, attempt]);
 
   // Fetch the transliteration edition for this surah only while the toggle is on.
   useEffect(() => {
@@ -286,7 +287,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     return () => {
       active = false;
     };
-  }, [n, transliteration]);
+  }, [n, transliteration, attempt]);
 
   // Fetch per-word transliteration (#144) for this surah only while enabled.
   useEffect(() => {
@@ -303,7 +304,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     return () => {
       active = false;
     };
-  }, [n, wordTransliteration]);
+  }, [n, wordTransliteration, attempt]);
 
   // Fetch IndoPak verse text (ADR 0035) for this surah only while selected.
   // Display-only, live from quran.com (not bundled — see indopak.ts).
@@ -605,6 +606,13 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     return (
       <View style={styles.center}>
         <Text style={styles.error}>{t("rd.reader.loadErr")}</Text>
+        <Pressable
+          style={styles.retry}
+          onPress={() => setAttempt((a) => a + 1)}
+          accessibilityRole="button"
+        >
+          <Text style={styles.retryText}>{t("rd.tryAgain")}</Text>
+        </Pressable>
       </View>
     );
   }
@@ -626,7 +634,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           {/* Decorative — the same name is fully readable, and scales normally,
               a few lines below as `nameEn`. Left scaling, a large system font
               setting overflows this fixed 94x94 ornament and breaks the crest. */}
-          <Text style={styles.crestAr} allowFontScaling={false}>
+          <Text style={styles.crestAr} allowFontScaling={false} numberOfLines={1}>
             {meta.name}
           </Text>
         </View>
@@ -727,6 +735,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
         // with the stable callbacks above, a word-tick re-renders just the
         // playing āyah instead of the whole list.
         <FlatList
+          keyboardShouldPersistTaps="handled"
           ref={listRef}
           data={rows}
           keyExtractor={(r) => r.key}
@@ -772,7 +781,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           ListFooterComponent={footer}
         />
       ) : (
-        <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
           {header}
 
           {/* The web reader's modes (ADR 0042): Reading is the continuous
@@ -952,7 +961,22 @@ function PlanChip({
 function makeStyles(c: Palette) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
-    center: { flex: 1, backgroundColor: c.bg, alignItems: "center", justifyContent: "center" },
+    center: {
+      flex: 1,
+      backgroundColor: c.bg,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 14,
+    },
+    retry: {
+      minHeight: 44,
+      justifyContent: "center",
+      paddingHorizontal: 20,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    retryText: { color: c.fg, fontSize: 15, fontFamily: FONT.semibold },
     error: { color: c.error, fontSize: 15 },
     content: { paddingHorizontal: 18, paddingBottom: 40 },
     head: { alignItems: "center", paddingVertical: 14 },
@@ -965,6 +989,9 @@ function makeStyles(c: Palette) {
     },
     crestAr: {
       position: "absolute",
+      // Wider than the ornament, so a long name stays on one line.
+      width: 220,
+      textAlign: "center",
       color: c.accentHi,
       fontSize: 30,
       writingDirection: "rtl",

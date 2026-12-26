@@ -5,7 +5,7 @@
  * `ReadingGoalsStore` port (mobile adapter `mobileReadingGoalsStore`, ADR 0024);
  * the maths lives in `@ummahlibrary/core`.
  */
-import type { KhatmaPlan } from "@ummahlibrary/core";
+import { type KhatmaPlan, advanceKhatmaToPage } from "@ummahlibrary/core";
 import { advancePlanToPage } from "./plans";
 import { mobileReadingGoalsStore as store } from "./reading-goals-store";
 import { localISODate } from "./utils";
@@ -63,8 +63,10 @@ export async function recordMushafPage(page: number): Promise<void> {
     await store.writeLog({ ...s.log, [t]: pages.length });
   }
 
-  if (s.khatma && page > s.khatma.currentPage)
-    await store.writeKhatma({ ...s.khatma, currentPage: page });
+  if (s.khatma) {
+    const khatma = advanceKhatmaToPage(s.khatma, page);
+    if (khatma !== s.khatma) await store.writeKhatma(khatma);
+  }
 
   await advancePlanToPage(page);
 }

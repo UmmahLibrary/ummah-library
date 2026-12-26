@@ -8,6 +8,8 @@ import type { NavigatorScreenParams } from "@react-navigation/native";
 /** Today: the dashboard. */
 export type HomeStackParamList = {
   Today: undefined;
+  /** The Kids reader opened from Kids-mode Today, so Back returns there. */
+  TodayKidsReader: { surah: number };
 };
 
 /** Quran: surahs, reading, memorization, plans, goals, bookmarks, tafsir. */
@@ -44,6 +46,8 @@ export type LearnStackParamList = {
   Adhkar: undefined;
   Hadith: undefined;
   Names: undefined;
+  Kids: undefined;
+  KidsReader: { surah: number };
 };
 
 /** More: settings and tools. */

@@ -14,6 +14,17 @@ export interface KhatmaPlan {
   targetDate: string;
 }
 
+/**
+ * Advance a khatma for a Madani page the reader has reached. Only the next page
+ * (or the one after, when a page is scrolled past quickly) moves it on, so
+ * opening a sūrah further ahead does not count the pages in between.
+ */
+export function advanceKhatmaToPage(plan: KhatmaPlan, page: number): KhatmaPlan {
+  const ahead = page - plan.currentPage;
+  if (ahead < 1 || ahead > 2) return plan;
+  return { ...plan, currentPage: Math.min(page, plan.totalPages) };
+}
+
 /** Whole days from `from` to `to` (YYYY-MM-DD); negative if `to` precedes `from`. */
 export function daysBetween(from: string, to: string): number {
   const a = Date.parse(`${from}T00:00:00Z`);

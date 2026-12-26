@@ -57,7 +57,7 @@ export function EasyHome({
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.body}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.body}>
       <Text style={styles.hello} accessibilityRole="header">
         {t("home.greeting")}
       </Text>

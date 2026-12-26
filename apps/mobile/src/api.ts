@@ -65,6 +65,16 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // (offline) aren't retried since another attempt won't fix them.
 const RETRY_DELAYS_MS = [400, 1200];
 
+export interface RelatedHadithItem {
+  collectionId: string;
+  collectionName: string;
+  number: number;
+  text: string;
+  arabic?: string;
+  grades: string[];
+  quote: string;
+}
+
 async function getJson<T>(url: string): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -143,6 +153,13 @@ export const api = {
   getHadithSection: (collection: string, section: number) =>
     readThrough(CACHE_KEYS.hadithSection(collection, section), () =>
       getJson<HadithSection>(`${BASE}/hadith/${collection}/sections/${section}`),
+    ),
+  /** Hadith that quote an āyah word for word (ADR 0044). */
+  getRelatedHadith: (sura: number, aya: number) =>
+    readThrough(CACHE_KEYS.relatedHadith(sura, aya), () =>
+      getJson<{ hadiths: RelatedHadithItem[] }>(`${BASE}/surahs/${sura}/ayahs/${aya}/hadith`).then(
+        (d) => d.hadiths,
+      ),
     ),
   listNames: () =>
     readThrough(CACHE_KEYS.names(), () =>

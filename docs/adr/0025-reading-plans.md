@@ -52,3 +52,11 @@ starting, advancing and re-pacing all happen client-side.
 - **Scope:** this records the model. The catalogue / custom-plan UI, the progress
   detail view, reader auto-advance, the re-pace UX, reminders and the share card
   are follow-ups (#67–#71); mobile parity is #64.
+
+## Addendum (2026-12-26): auto-advance counts only continuous reading
+
+The reader's page signal advances the plan, and the khatma goal, only when it
+follows on from the cursor: the page a unit ends on, or the one just after it.
+The earlier "furthest page reached" rule marked a whole khatm complete when the
+reader opened a late sūrah such as al-Ikhlāṣ. Jumping ahead now changes nothing;
+a day can still be marked read by hand.

@@ -42,6 +42,8 @@ export const TAB_OF: Record<AnyScreen, keyof RootTabParamList> = {
   Adhkar: "Learn",
   Hadith: "Learn",
   Names: "Learn",
+  Kids: "Learn",
+  KidsReader: "Learn",
   MoreHub: "More",
   Settings: "More",
   Tasbih: "More",
@@ -97,6 +99,7 @@ export const HUBS: Record<"Prayer" | "Learn" | "More", HubItem[]> = {
     { screen: "Adhkar", icon: "repeat", title: "pr.tool.adhkar", note: "pr.toolDesc.adhkar" },
     { screen: "Hadith", icon: "globe", title: "home.more.hadith", note: "home.more.hadithDesc" },
     { screen: "Names", icon: "grid", title: "home.more.names", note: "home.more.namesDesc" },
+    { screen: "Kids", icon: "star", title: "nav.kids", note: "note.kids" },
   ],
   More: [
     {

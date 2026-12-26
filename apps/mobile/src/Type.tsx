@@ -208,7 +208,12 @@ const TextInput = forwardRef<ComponentRef<typeof RNTextInput>, TextInputProps>(f
     <RNTextInput
       ref={ref}
       {...rest}
-      style={[{ fontFamily: family }, style, nastaliq ? { fontFamily: FONT.ur } : null]}
+      style={[
+        { fontFamily: family },
+        style,
+        // Android's own input padding clips Nastaʿlīq in a fixed-height field.
+        nastaliq ? [{ fontFamily: FONT.ur }, !rest.multiline && { paddingVertical: 0 }] : null,
+      ]}
     />
   );
 });

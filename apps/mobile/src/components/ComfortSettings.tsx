@@ -91,6 +91,9 @@ export function ComfortSettings({ header }: { header?: ReactNode } = {}) {
         {sw(t("set.c.easy"), t("set.c.easyNote"), comfort.mode === "easy", (v) =>
           setComfort({ mode: v ? "easy" : "standard" }),
         )}
+        {sw(t("comfort.kidsTitle"), t("comfort.kidsNote"), comfort.mode === "kids", (v) =>
+          setComfort({ mode: v ? "kids" : "standard" }),
+        )}
       </View>
 
       <Text style={styles.sub} accessibilityRole="header">

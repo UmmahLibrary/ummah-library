@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -189,11 +188,8 @@ export function ZakatScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView contentContainerStyle={styles.screen}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.screen}>
         <View style={styles.hero}>
           <View style={styles.heroWatermark} pointerEvents="none">
             <Khatam size={150} color={colors.accent} sw={1.1} opacity={0.08} />

@@ -42,6 +42,7 @@ export const CACHE_KEYS = {
   tafsirs: (): string => "tafsirs",
   tafsir: (edition: string, n: number): string => `tafsir:${edition}:${n}`,
   hadithSection: (collection: string, section: number): string => `hadith:${collection}:${section}`,
+  relatedHadith: (sura: number, aya: number): string => `relatedHadith:${sura}:${aya}`,
   names: (): string => "names",
   adhkar: (): string => "adhkar",
   searchCorpus: (): string => "searchCorpus",

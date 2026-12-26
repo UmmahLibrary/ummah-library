@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "../Type";
 import { Khatam } from "@ummahlibrary/ui";
 import { useTheme, type Palette } from "../theme";
+import { LTR_TEXT } from "../text-direction";
 import { FONT } from "../fonts";
 import { DUAS, DUA_CATEGORIES, duaOfToday } from "@ummahlibrary/core";
 import { useT } from "../i18n/I18nProvider";
@@ -31,7 +32,7 @@ export function DuasScreen() {
         </View>
         <Text style={styles.featuredKicker}>{t("lr.duaOfDay")}</Text>
         <Text style={styles.featuredAr}>{featured.ar}</Text>
-        <Text style={styles.featuredEn}>“{featured.en}”</Text>
+        <Text style={[styles.featuredEn, LTR_TEXT]}>“{featured.en}”</Text>
         <Text style={styles.featuredRef}>{featured.ref}</Text>
       </View>
 
@@ -44,7 +45,7 @@ export function DuasScreen() {
             {list.map((d) => (
               <View key={d.ref} style={styles.card}>
                 <Text style={styles.cardAr}>{d.ar}</Text>
-                <Text style={styles.cardEn}>{d.en}</Text>
+                <Text style={[styles.cardEn, LTR_TEXT]}>{d.en}</Text>
                 <Text style={styles.cardRef}>{d.ref}</Text>
               </View>
             ))}

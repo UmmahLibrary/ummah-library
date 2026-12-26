@@ -30,6 +30,7 @@ import {
   TOTAL_JUZ,
   ayahCountOf,
   ordinalToRef,
+  isJustRead,
   pageNumberOf,
   pageRange,
 } from "./quran-structure";
@@ -583,14 +584,18 @@ export function unitsBehind(plan: ActivePlan, today: string): number {
 }
 
 /**
- * Advance the cursor to reflect a Madani page the reader has reached: every plan
- * unit whose last page has been read counts as done (monotonic — the cursor
- * never retreats). Subscribes the plan to the reader's page signal (#69).
+ * Advance the cursor for a Madani page the reader has reached (#69). Only reading
+ * that follows on from the cursor counts: units are completed while their last
+ * page is the page reached, or the one before it (the reader has just crossed
+ * into the next page). Opening a sūrah further ahead therefore leaves the plan
+ * untouched instead of marking everything before it as read. Monotonic.
  */
 export function advanceCursorToPage(plan: ActivePlan, page: number): ActivePlan {
   const { unit, units } = plan.template.range;
   let read = plan.unitsRead;
-  while (read < units.length && pageNumberOf(unitEndRef(unit, units[read]!)) <= page) read++;
+  while (read < units.length && isJustRead(pageNumberOf(unitEndRef(unit, units[read]!)), page)) {
+    read++;
+  }
   return read > plan.unitsRead ? setUnitsRead(plan, read) : plan;
 }
 

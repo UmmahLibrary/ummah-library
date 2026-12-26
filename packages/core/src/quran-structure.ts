@@ -810,6 +810,15 @@ export function pageNumberOf(ref: VerseKey): number {
   return segmentOf(PAGE_STARTS, ref);
 }
 
+/**
+ * Whether reaching `page` means `lastPage` has just been read: it is the page on
+ * screen, or the one just turned past. A page further on is a jump elsewhere in
+ * the Book, not reading, so progress trackers must not count it.
+ */
+export function isJustRead(lastPage: number, page: number): boolean {
+  return page === lastPage || page === lastPage + 1;
+}
+
 /** The ayah at a 1-based ordinal position (1…6236) in mushaf order. */
 export function ordinalToRef(ordinal: number): VerseKey {
   let n = Math.min(TOTAL_AYAHS, Math.max(1, Math.floor(ordinal)));
