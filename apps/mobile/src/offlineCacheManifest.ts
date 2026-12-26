@@ -39,6 +39,7 @@ export const CACHE_KEYS = {
   editions: (): string => "editions",
   translationCatalog: (): string => "translationCatalog",
   catalogTranslation: (edition: string, n: number): string => `catalogTranslation:${edition}:${n}`,
+  reciters: (): string => "reciters",
   tafsirs: (): string => "tafsirs",
   tafsir: (edition: string, n: number): string => `tafsir:${edition}:${n}`,
   hadithSection: (collection: string, section: number): string => `hadith:${collection}:${section}`,

@@ -18,7 +18,6 @@ import type { MessageKey } from "../i18n/messages";
 import { LOCALES, localeDir } from "../i18n/config";
 import { FONT } from "../fonts";
 import { useSettings } from "../state/SettingsContext";
-import { RECITER, RECITERS } from "../plugins";
 import { clearCache, getCacheStats } from "../offlineCache";
 import { clearAllData, exportBackup, importBackup, itemCount } from "../backup";
 import { SyncSection } from "../components/SyncSection";
@@ -43,8 +42,17 @@ export function SettingsScreen() {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { locale, setLocale, t } = useI18n();
   const { tf, num, script: intlScript } = useIntl();
-  const { reciterId, setReciterId, tafsirId, tafsirs, setTafsirId, script, setScript } =
-    useSettings();
+  const {
+    reciterId,
+    reciters,
+    reciter,
+    setReciterId,
+    tafsirId,
+    tafsirs,
+    setTafsirId,
+    script,
+    setScript,
+  } = useSettings();
 
   // Local data backup (parity with the web Settings → Data section).
   const [strategy, setStrategy] = useState<MergeStrategy>("replace");
@@ -222,12 +230,12 @@ export function SettingsScreen() {
 
         <View style={[styles.card, styles.section]}>
           {header("headphones", "set.reciter", "set.note.reciter")}
-          {RECITERS.map((r, i) => {
+          {reciters.map((r, i) => {
             const on = r.id === reciterId;
             return (
               <Pressable
                 key={r.id}
-                style={[styles.pickRow, i < RECITERS.length - 1 && styles.rowDivider]}
+                style={[styles.pickRow, i < reciters.length - 1 && styles.rowDivider]}
                 onPress={() => setReciterId(r.id)}
               >
                 <View style={[styles.radio, on && styles.radioOn]}>
@@ -360,7 +368,7 @@ export function SettingsScreen() {
         <SyncSection />
 
         <View style={styles.section}>{header("heart", "set.about")}</View>
-        <Text style={styles.muted}>{tf("set.aboutText", { reciter: RECITER.name })}</Text>
+        <Text style={styles.muted}>{tf("set.aboutText", { reciter: reciter.name })}</Text>
         <Text style={styles.version}>Ummah Library · v{Constants.expoConfig?.version ?? "—"}</Text>
       </ScrollView>
     </KeyboardAvoidingView>

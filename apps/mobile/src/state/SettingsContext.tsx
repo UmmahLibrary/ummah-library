@@ -14,7 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { QuranScript, Translation } from "@ummahlibrary/core";
+import type { QuranScript, ReciterPlugin, Translation } from "@ummahlibrary/core";
 import { api, type TafsirMeta } from "../api";
 import { mobileSettingsStore as store } from "./settings-store";
 import { readTafsirCompare, writeTafsirCompare } from "../tafsir-compare-store";
@@ -35,6 +35,9 @@ interface SettingsValue {
   readingMode: ReadingMode;
   readingTranslation: string | null;
   reciterId: string;
+  /** Every reciter on offer, and the chosen one. */
+  reciters: ReciterPlugin[];
+  reciter: ReciterPlugin;
   tafsirId: string;
   /** Editions shown side by side in the per-āyah tafsir panel (#141); [] = just tafsirId. */
   tafsirCompare: string[];
@@ -89,6 +92,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [comfort, setComfortState] = useState<Comfort>(DEFAULT_COMFORT);
   const [catalogue, setCatalogue] = useState<Translation[]>([]);
   const [tafsirs, setTafsirs] = useState<TafsirMeta[]>([]);
+  const [reciters, setReciters] = useState<ReciterPlugin[]>([RECITER]);
+  const reciter = reciters.find((r) => r.id === reciterId) ?? RECITER;
 
   // Guards `loadPrefs`'s reload against racing a local setter the same way
   // `PrayerTrackerScreen`/`LibraryContext` could (iterations 44/51):
@@ -136,6 +141,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       .listTranslationCatalog()
       .then(setCatalogue)
       .catch(() => setCatalogue([]));
+    void api
+      .listReciters()
+      .then((list) => {
+        if (list.length) setReciters(list);
+      })
+      .catch(() => undefined);
     void api
       .listTafsirs()
       .then(setTafsirs)
@@ -248,6 +259,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       readingMode,
       readingTranslation,
       reciterId,
+      reciters,
+      reciter,
       tafsirId,
       tafsirCompare,
       scale,
@@ -278,6 +291,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       readingMode,
       readingTranslation,
       reciterId,
+      reciters,
+      reciter,
       tafsirId,
       tafsirCompare,
       scale,

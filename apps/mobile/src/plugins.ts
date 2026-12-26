@@ -6,7 +6,11 @@
  */
 import type { ReciterPlugin } from "@ummahlibrary/core";
 
-/** Mirrors packages/data/plugins/reciters/alafasy.json. */
+/**
+ * The default reciter, and the whole list until `/reciters` has answered (a
+ * first launch with no connection). Mirrors
+ * packages/data/plugins/reciters/alafasy.json.
+ */
 export const RECITER: ReciterPlugin = {
   kind: "reciter",
   id: "alafasy",
@@ -16,8 +20,6 @@ export const RECITER: ReciterPlugin = {
   audioUrlTemplate: "https://everyayah.com/data/Alafasy_128kbps/{surah:3}{ayah:3}.mp3",
   quranComId: 7,
 };
-
-export const RECITERS: ReciterPlugin[] = [RECITER];
 
 /** Mirrors packages/data/plugins/tafsirs/. */
 export const TAFSIRS = [{ id: "en-ibn-kathir", name: "Tafsir Ibn Kathir (abridged)" }] as const;

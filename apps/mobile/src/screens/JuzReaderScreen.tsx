@@ -14,7 +14,6 @@ import {
   type VerseKey,
 } from "@ummahlibrary/core";
 import { api, ApiError } from "../api";
-import { RECITER, RECITERS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
 import { useSettings } from "../state/SettingsContext";
 import { useFollowRecitation } from "../useFollowRecitation";
@@ -73,7 +72,7 @@ export function JuzReaderScreen({ route }: Props) {
     editions,
     catalogue,
     readingTranslation,
-    reciterId,
+    reciter,
     scale,
     comfort,
     transliteration,
@@ -81,7 +80,7 @@ export function JuzReaderScreen({ route }: Props) {
     tapToHear,
     script,
   } = useSettings();
-  const reciter = RECITERS.find((r) => r.id === reciterId) ?? RECITER;
+
   const audio = useSurahAudio(reciter, { kind: "juz", id: Number(route.params.juz) });
 
   const juz = route.params.juz;

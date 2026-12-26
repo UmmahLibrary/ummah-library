@@ -12,9 +12,9 @@ import { Icon } from "@ummahlibrary/ui";
 import { useTheme, type Palette } from "../theme";
 import { FONT } from "../fonts";
 import { api } from "../api";
-import { RECITERS } from "../plugins";
 import { mobileAudioStore } from "../audio/audio-store";
 import { useIntl } from "../i18n/I18nProvider";
+import { useSettings } from "../state/SettingsContext";
 
 /** Size with the interface language's digits; the unit symbols stay international. */
 function fmtBytes(b: number, num: (n: number) => string): string {
@@ -23,14 +23,11 @@ function fmtBytes(b: number, num: (n: number) => string): string {
   return `${num(Math.round((b / 1024 / 1024) * 10) / 10)} MB`;
 }
 
-const RECITER_NAMES: Record<string, string> = Object.fromEntries(
-  RECITERS.map((r) => [r.id, r.name]),
-);
-
 export function DownloadsScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t, tf, num } = useIntl();
+  const { reciters } = useSettings();
   const nameOf = (n: number) => surahNames[n] ?? tf("rd.search.surahRef", { n });
   const [items, setItems] = useState<DownloadedSurah[] | null>(null);
   const [surahNames, setSurahNames] = useState<Record<number, string>>({});
@@ -91,7 +88,7 @@ export function DownloadsScreen() {
             <View style={styles.info}>
               <Text style={styles.title}>{nameOf(it.surah)}</Text>
               <Text style={styles.sub}>
-                {RECITER_NAMES[it.reciterId] ?? it.reciterId} ·{" "}
+                {reciters.find((r) => r.id === it.reciterId)?.name ?? it.reciterId} ·{" "}
                 {tf("rd.downloads.ayahs", { done: it.ayahCount, total: full })} ·{" "}
                 {fmtBytes(it.bytes, num)}
                 {partial ? (

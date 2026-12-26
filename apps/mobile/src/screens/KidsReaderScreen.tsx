@@ -3,7 +3,6 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "../Type";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { Ayah, Surah, VerseKey } from "@ummahlibrary/core";
 import { api } from "../api";
-import { RECITER, RECITERS } from "../plugins";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
 import { BISMILLAH, toArabicDigits } from "../format";
 import { markKidsFinished, readKidsFinished } from "../kids-store";
@@ -30,8 +29,8 @@ export function KidsReaderScreen({ navigation, route }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t, tf, dir } = useIntl();
-  const { reciterId, scale } = useSettings();
-  const audio = useSurahAudio(RECITERS.find((r) => r.id === reciterId) ?? RECITER, {
+  const { reciter, scale } = useSettings();
+  const audio = useSurahAudio(reciter, {
     kind: "kids",
     id: n,
   });
