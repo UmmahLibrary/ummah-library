@@ -12,6 +12,7 @@ import { useLibrary } from "../state/LibraryContext";
 import { SaveToCollection } from "./SaveToCollection";
 import { AyahTafsir } from "./AyahTafsir";
 import { RelatedHadith } from "./RelatedHadith";
+import { ShareImageModal } from "./ShareImageModal";
 import { useSettings } from "../state/SettingsContext";
 import { targetSize } from "../comfort";
 
@@ -132,6 +133,7 @@ function AyahViewImpl({
   const [moreOpen, setMoreOpen] = useState(false);
   const [relatedOpen, setRelatedOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [imageOpen, setImageOpen] = useState(false);
   useEffect(() => {
     if (!copied) return;
     const id = setTimeout(() => setCopied(false), 2000);
@@ -368,6 +370,7 @@ function AyahViewImpl({
                     ["share", t("ayah.share"), () => void share()],
                     ["layers", t("ayah.copyVerse"), () => void copyVerse()],
                     ["route", t("ayah.copyLink"), () => void copyLink()],
+                    ["download", t("ayah.shareImage"), () => setImageOpen(true)],
                     ["type", t("ayah.reflection"), () => setSaveOpen(true)],
                     [
                       "star",
@@ -398,6 +401,14 @@ function AyahViewImpl({
         <>
           <AyahTafsir sura={sura} aya={aya} open={tafsirOpen} />
           {relatedOpen && <RelatedHadith sura={sura} aya={aya} />}
+          {imageOpen && (
+            <ShareImageModal
+              arabic={arabic}
+              translations={translations.filter((tr) => tr.text?.trim())}
+              reference={`${sura}:${aya}`}
+              onClose={() => setImageOpen(false)}
+            />
+          )}
         </>
       }
     />
