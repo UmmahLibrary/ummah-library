@@ -63,14 +63,16 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
     ],
     list: [
       "**Prayer Times:** your coordinates are sent to our prayer-times endpoint to calculate the " +
-        "day’s ṣalāh times for your location, including the times shown on the home and Ramaḍān screens and used for reminders. They are used for that calculation only — not stored, " +
-        "not linked to any identity, and not shared or sold.",
+        "day’s ṣalāh times for your location, including the times shown on the home and Ramaḍān screens and used for reminders. They are used for that calculation only and are not " +
+        "linked to any account, shared or sold. Our hosting provider, Vercel, records each request, " +
+        "including the coordinates, in short-term server logs, and may keep the reply in its cache " +
+        "for up to a day.",
       "**Qibla:** the direction to the Kaaba is computed entirely on your device. This calculation " +
         "sends your coordinates nowhere.",
       "**Nearby Mosques:** your coordinates and search radius are sent to our server, which sends " +
         "them on to OpenStreetMap’s Overpass service to find mosques around you. We don’t save them " +
-        "or link them to any identity. Like any web request, ours may appear in short-term server " +
-        "logs.",
+        "in a database or link them to any account. The same Vercel server logs and day-long cache " +
+        "as for Prayer Times apply.",
     ],
   },
   {
