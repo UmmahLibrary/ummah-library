@@ -7,7 +7,7 @@
  * page re-render together.
  */
 
-import type { KhatmaPlan } from "@ummahlibrary/core";
+import { type KhatmaPlan, advanceKhatmaToPage } from "@ummahlibrary/core";
 import { advancePlanToPage } from "./reading-plan";
 import { webReadingGoalsStore as store } from "./reading-goals-store";
 
@@ -79,7 +79,10 @@ export async function recordMushafPage(page: number): Promise<void> {
     await store.writePages({ date: t, pages });
     await store.writeLog({ ...s.log, [t]: pages.length });
   }
-  if (s.khatma && page > s.khatma.currentPage) await store.writeKhatma({ ...s.khatma, currentPage: page });
+  if (s.khatma) {
+    const khatma = advanceKhatmaToPage(s.khatma, page);
+    if (khatma !== s.khatma) await store.writeKhatma(khatma);
+  }
   void advancePlanToPage(page);
   emit();
 }
