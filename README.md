@@ -125,7 +125,11 @@ for the Play Store with EAS (profiles in `apps/mobile/eas.json`):
 ```bash
 cd apps/mobile && eas login && eas init        # one-time, links your Expo project
 eas build --platform android --profile preview # internal APK
+eas build --platform android --profile production # Play Store bundle
 ```
+
+The version comes from `apps/mobile/app.json`. Before each Play upload, raise
+`android.versionCode` above the last one uploaded and commit it.
 
 ## Public API
 
