@@ -37,6 +37,7 @@ import { useSettings } from "../state/SettingsContext";
 import { useLibrary } from "../state/LibraryContext";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
 import { useFollowRecitation } from "../useFollowRecitation";
+import { earlierStart, windowForJump } from "../reader-window";
 import { DEFAULT_EDITION, TRANSLIT_EDITION } from "../types";
 import { fetchSurahWordTranslit } from "../word-translit";
 import { fetchSurahIndopak } from "../indopak";
@@ -55,6 +56,9 @@ import { useIntl } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/messages";
 
 type Props = NativeStackScreenProps<ReadStackParamList, "SurahReader">;
+
+/** How near the top of the drawn list (px) before earlier āyāt are added. */
+const EARLIER_WITHIN = 1200;
 
 export function SurahReaderScreen({ navigation, route }: Props) {
   // Deep links (surah/:surah) deliver the param as a string; in-app navigation
@@ -391,6 +395,8 @@ export function SurahReaderScreen({ navigation, route }: Props) {
   }, [wordsPerAyah]);
   const peekTotal = useMemo(() => totalWords(wordsPerAyah), [wordsPerAyah]);
 
+  const peekFrom = peekStarts[(currentAya || 1) - 1] ?? 0;
+
   const onPeekWord = useCallback((gi: number) => setPeekExtra((p) => new Set(p).add(gi)), []);
   const togglePeek = useCallback(() => {
     setPeek((p) => {
@@ -429,6 +435,24 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     [n],
   );
 
+  // The list may start part-way through the sūrah (see reader-window). `draw`
+  // changes on every far jump, so the list is redrawn from its new start.
+  const [drawn, setDrawn] = useState({ surah: 0, start: 0, draw: 0 });
+  const start = drawn.surah === n ? Math.min(drawn.start, Math.max(0, rows.length - 1)) : 0;
+  const startRef = useRef(start);
+  startRef.current = start;
+  const listRows = useMemo(() => (start ? rows.slice(start) : rows), [rows, start]);
+  // Earlier āyāt are added only once the reader scrolls, never on arrival, so a
+  // jump lands exactly on its target.
+  const askedFrom = useRef(0);
+  const dragged = useRef(false);
+  const showEarlier = useCallback((offset: number) => {
+    const from = startRef.current;
+    if (from === 0 || askedFrom.current === from || offset > EARLIER_WITHIN) return;
+    askedFrom.current = from;
+    setDrawn((d) => (d.start === from ? { ...d, start: earlierStart(from) } : d));
+  }, []);
+
   const renderItem = useCallback(
     ({ item, index }: { item: (typeof rows)[number]; index: number }) => (
       <View onLayout={(e) => rowMeasured.current?.(item.key, e.nativeEvent.layout.height)}>
@@ -450,7 +474,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           onPlayFrom={playFrom}
           onPlayOne={playOne}
           peek={peek}
-          peekStart={peekStarts[index] ?? 0}
+          peekStart={peekStarts[index + start] ?? 0}
           peekRevealed={revealed}
           peekExtra={peekExtra}
           peekHideTr={hideTr}
@@ -461,6 +485,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     ),
     [
       onTextHeight,
+      start,
       n,
       playingKey,
       activeWord,
@@ -505,14 +530,21 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     rows.forEach((r, i) => m.set(r.key, i));
     return m;
   }, [rows]);
-  const playingIndex =
+  const playingAt =
     readingMode === "translation" && playingKey ? (indexOfKey.get(playingKey) ?? -1) : -1;
+  const playingIndex = playingAt >= start ? playingAt - start : -1;
+  // Recitation can move above the drawn list (a repeat going back round).
+  useEffect(() => {
+    if (playingAt >= 0 && playingAt < startRef.current) {
+      setDrawn((d) => ({ surah: n, start: playingAt, draw: d.draw + 1 }));
+    }
+  }, [playingAt, n]);
   const { onRowLayout, onTextLayout, onListLayout, onDrag } = useFollowRecitation({
     list: listRef,
     playingKey,
     index: playingIndex,
     word: activeWord,
-    wordCount: rows[playingIndex]?.words.length ?? 0,
+    wordCount: rows[playingAt]?.words.length ?? 0,
     animated,
   });
   rowMeasured.current = onRowLayout;
@@ -545,16 +577,35 @@ export function SurahReaderScreen({ navigation, route }: Props) {
         return;
       }
       pendingJump.current = null;
+      const from = windowForJump(
+        index,
+        startRef.current,
+        (viewTopRef.current || 1) - 1,
+        rows.length,
+      );
+      viewTopRef.current = from === null ? viewTopRef.current : aya;
       topAyaRef.current = aya;
       setCurrentAya(aya);
       // Rows have different heights and aren't measured until rendered, so the
       // first scroll to a far āyah lands near it, not on it. Check where it
       // actually landed and correct until the target āyah is at the top.
       if (jumpTimer.current) clearTimeout(jumpTimer.current);
+      if (from !== null) {
+        dragged.current = false;
+        askedFrom.current = 0;
+        setDrawn((d) => ({ surah: n, start: from, draw: d.draw + 1 }));
+        // Drawn from the target itself: it is already at the top.
+        if (from === index) return;
+      }
+      const listIndex = index - (from ?? startRef.current);
       let tries = 0;
       const attempt = () => {
         try {
-          listRef.current?.scrollToIndex({ index, animated: false, viewPosition: 0.05 });
+          listRef.current?.scrollToIndex({
+            index: listIndex,
+            animated: false,
+            viewPosition: 0,
+          });
         } catch {
           /* retried by onScrollToIndexFailed */
         }
@@ -566,10 +617,19 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           }
         }, 450);
       };
-      attempt();
+      // After a frame when redrawing, so the new list is there to be scrolled.
+      if (from === null) attempt();
+      else jumpTimer.current = setTimeout(attempt, 50);
     },
-    [indexOfKey, n, readingMode, setReadingMode, animated],
+    [indexOfKey, rows.length, n, readingMode, setReadingMode, animated],
   );
+  // The continuous modes drop the list, so it comes back from the first āyah.
+  useEffect(() => {
+    if (readingMode === "translation") return;
+    viewTopRef.current = 0;
+    setDrawn((d) => (d.start > 0 ? { ...d, start: 0 } : d));
+  }, [readingMode]);
+
   // Finish a jump queued while the rows / verse mode were still coming up.
   useEffect(() => {
     if (pendingJump.current == null || readingMode !== "translation" || rows.length === 0) return;
@@ -750,16 +810,27 @@ export function SurahReaderScreen({ navigation, route }: Props) {
         // with the stable callbacks above, a word-tick re-renders just the
         // playing āyah instead of the whole list.
         <FlatList
+          key={`${n}:${drawn.draw}`}
           keyboardShouldPersistTaps="handled"
           ref={listRef}
-          data={rows}
+          data={listRows}
+          // Keeps the verse in view still while earlier ones are added above it.
+          maintainVisibleContentPosition={{ minIndexForVisible: 1 }}
           keyExtractor={(r) => r.key}
           renderItem={renderItem}
           extraData={`${playingKey ?? ""}:${activeWord}:${scale}:${comfort.trScale}:${comfort.trEmphasis}:${comfort.largeButtons}:${peek}:${revealed}:${peekExtra.size}:${hideTr}:${transliteration}:${translitMap.size}:${wordTransliteration}:${wordTranslitMap.size}:${tapToHear}:${script}:${indopakMap.size}`}
           contentContainerStyle={styles.content}
           onViewableItemsChanged={onViewable}
           onLayout={onListLayout}
-          onScrollBeginDrag={onDrag}
+          scrollEventThrottle={64}
+          onScroll={(e) => {
+            if (dragged.current) showEarlier(e.nativeEvent.contentOffset.y);
+          }}
+          onScrollBeginDrag={(e) => {
+            dragged.current = true;
+            showEarlier(e.nativeEvent.contentOffset.y);
+            onDrag();
+          }}
           onScrollEndDrag={onDrag}
           viewabilityConfig={viewabilityConfig}
           onScrollToIndexFailed={(info) => {
@@ -774,7 +845,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
                 listRef.current?.scrollToIndex({
                   index: info.index,
                   animated,
-                  viewPosition: 0.05,
+                  viewPosition: 0,
                 });
               } catch {
                 /* give up quietly */
@@ -784,17 +855,22 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           initialNumToRender={8}
           maxToRenderPerBatch={8}
           windowSize={11}
-          removeClippedSubviews
+          // Android loses its place when clipping while rows are added above.
+          removeClippedSubviews={start === 0}
           ListHeaderComponent={
-            <>
-              {header}
-              <TranslationNotice onChange={() => setManagerOpen(true)} />
-              {showBismillah && (
-                <Text style={[styles.basmala, { fontSize: 22 * scale, lineHeight: 44 * scale }]}>
-                  {BISMILLAH}
-                </Text>
-              )}
-            </>
+            start > 0 ? (
+              <View style={styles.earlier} />
+            ) : (
+              <View>
+                {header}
+                <TranslationNotice onChange={() => setManagerOpen(true)} />
+                {showBismillah && (
+                  <Text style={[styles.basmala, { fontSize: 22 * scale, lineHeight: 44 * scale }]}>
+                    {BISMILLAH}
+                  </Text>
+                )}
+              </View>
+            )
           }
           ListFooterComponent={footer}
         />
@@ -887,8 +963,11 @@ export function SurahReaderScreen({ navigation, route }: Props) {
             {peek && (
               <ReciteTray
                 hideTr={hideTr}
-                onPeekWord={() => setRevealed((r) => revealWord(r, peekTotal))}
-                onRevealAyah={() => setRevealed((r) => revealAyah(r, wordsPerAyah))}
+                // Reveal from the verse being read, not from one far above it.
+                onPeekWord={() => setRevealed((r) => revealWord(Math.max(r, peekFrom), peekTotal))}
+                onRevealAyah={() =>
+                  setRevealed((r) => revealAyah(Math.max(r, peekFrom), wordsPerAyah))
+                }
                 onShowAll={() => {
                   setRevealed(peekTotal);
                   setPeekExtra(new Set());
@@ -979,6 +1058,8 @@ function PlanChip({
 function makeStyles(c: Palette) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
+    // Stands in for the sūrah's header while earlier āyāt are not yet drawn.
+    earlier: { height: 1 },
     center: {
       flex: 1,
       backgroundColor: c.bg,

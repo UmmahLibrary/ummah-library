@@ -189,7 +189,7 @@ export function CollectionsScreen({ navigation }: Props) {
                         onPress={() =>
                           navigation.getParent()?.navigate("Read", {
                             screen: "SurahReader",
-                            params: { surah: ref.sura },
+                            params: { surah: ref.sura, aya: ref.aya },
                           } as never)
                         }
                       >

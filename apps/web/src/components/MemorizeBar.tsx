@@ -45,6 +45,14 @@ export function MemorizeBar({
     [ayahEls],
   );
 
+  // The first word of the verse being read, so peeking does not uncover words
+  // scrolled far above: the first āyah reaching past the top quarter.
+  const fromView = useCallback(() => {
+    const counts = wordCounts();
+    const i = ayahEls().findIndex((a) => a.getBoundingClientRect().bottom > window.innerHeight / 4);
+    return totalWords(counts.slice(0, Math.max(0, i)));
+  }, [ayahEls, wordCounts]);
+
   // Reflect the reveal cursor onto the DOM word spans.
   const apply = useCallback(() => {
     let idx = 0;
@@ -128,10 +136,12 @@ export function MemorizeBar({
         </button>
         {on && !panelOpen && (
           <div className="recite-tray" role="group" aria-label={t("recite.fromMemory")}>
-            <Ctl onClick={() => setRevealed((r) => revealWord(r, total()))}>
+            <Ctl onClick={() => setRevealed((r) => revealWord(Math.max(r, fromView()), total()))}>
               {t("recite.peekWord")}
             </Ctl>
-            <Ctl onClick={() => setRevealed((r) => revealAyah(r, wordCounts()))}>
+            <Ctl
+              onClick={() => setRevealed((r) => revealAyah(Math.max(r, fromView()), wordCounts()))}
+            >
               {t("recite.revealAyah")}
             </Ctl>
             <Ctl
@@ -181,8 +191,10 @@ export function MemorizeBar({
           <span style={{ fontWeight: 700 }}>{t("recite.recite")}</span>
         </button>
         <div style={divider} aria-hidden="true" />
-        <Ctl onClick={() => setRevealed((r) => revealWord(r, total()))}>{t("recite.peekWord")}</Ctl>
-        <Ctl onClick={() => setRevealed((r) => revealAyah(r, wordCounts()))}>
+        <Ctl onClick={() => setRevealed((r) => revealWord(Math.max(r, fromView()), total()))}>
+          {t("recite.peekWord")}
+        </Ctl>
+        <Ctl onClick={() => setRevealed((r) => revealAyah(Math.max(r, fromView()), wordCounts()))}>
           {t("recite.revealAyah")}
         </Ctl>
         <Ctl
