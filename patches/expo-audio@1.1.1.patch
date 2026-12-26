@@ -1,0 +1,272 @@
+diff --git a/android/src/main/java/expo/modules/audio/AudioModule.kt b/android/src/main/java/expo/modules/audio/AudioModule.kt
+index 49a53af9352907c05e9f3dc823c0334739a1bf63..cd2d6f43c87c88c2f1ecc5e53fa276abddd72b5e 100644
+--- a/android/src/main/java/expo/modules/audio/AudioModule.kt
++++ b/android/src/main/java/expo/modules/audio/AudioModule.kt
+@@ -65,6 +65,7 @@ class AudioModule : Module() {
+         AudioManager.AUDIOFOCUS_LOSS -> {
+           focusAcquired = false
+           players.values.forEach { player ->
++            player.isPaused = false
+             player.ref.pause()
+           }
+         }
+@@ -72,7 +73,7 @@ class AudioModule : Module() {
+         AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+           focusAcquired = false
+           players.values.forEach { player ->
+-            if (player.ref.isPlaying) {
++            if (player.ref.playWhenReady) {
+               player.isPaused = true
+               player.ref.pause()
+             }
+@@ -89,7 +90,7 @@ class AudioModule : Module() {
+             }
+           } else {
+             players.values.forEach { player ->
+-              if (player.ref.isPlaying) {
++              if (player.ref.playWhenReady) {
+                 player.isPaused = true
+                 player.ref.pause()
+               }
+@@ -112,7 +113,11 @@ class AudioModule : Module() {
+   }
+ 
+   private fun shouldReleaseFocus(): Boolean {
+-    return players.values.none { it.ref.isPlaying }
++    // Still meaning to play (loading, or between two sources) keeps the focus:
++    // giving it up there hides an interruption, and the next source plays over it.
++    return players.values.none {
++      it.ref.isPlaying || (it.ref.playWhenReady && it.ref.playbackState != Player.STATE_IDLE)
++    }
+   }
+ 
+   private fun requestAudioFocus() {
+@@ -123,7 +128,7 @@ class AudioModule : Module() {
+     val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+       val requestType = interruptionMode?.let {
+         if (it == InterruptionMode.DO_NOT_MIX) {
+-          AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
++          AudioManager.AUDIOFOCUS_GAIN
+         } else {
+           AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+         }
+@@ -144,7 +149,7 @@ class AudioModule : Module() {
+     } else {
+       @Suppress("DEPRECATION")
+       val requestType = if (interruptionMode == InterruptionMode.DO_NOT_MIX) {
+-        AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
++        AudioManager.AUDIOFOCUS_GAIN
+       } else {
+         AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+       }
+@@ -400,7 +405,11 @@ class AudioModule : Module() {
+ 
+       Function("pause") { player: AudioPlayer ->
+         runOnMain {
++          player.isPaused = false
+           player.ref.pause()
++          if (shouldReleaseFocus()) {
++            releaseAudioFocus()
++          }
+         }
+       }
+ 
+diff --git a/android/src/main/java/expo/modules/audio/AudioPlayer.kt b/android/src/main/java/expo/modules/audio/AudioPlayer.kt
+index 320062e6217ddf28d290d3456fb037ea4a947a1d..5980418e41b124b17d2017d01f100be9bd2e9a29 100644
+--- a/android/src/main/java/expo/modules/audio/AudioPlayer.kt
++++ b/android/src/main/java/expo/modules/audio/AudioPlayer.kt
+@@ -44,6 +44,8 @@ class AudioPlayer(
+   ExoPlayer.Builder(context)
+     .setLooper(context.mainLooper)
+     .setAudioAttributes(AudioAttributes.DEFAULT, false)
++    // Unplugging headphones pauses instead of carrying on through the speaker.
++    .setHandleAudioBecomingNoisy(true)
+     .setSeekForwardIncrementMs(SEEK_JUMP_INTERVAL_MS)
+     .setSeekBackIncrementMs(SEEK_JUMP_INTERVAL_MS)
+     .build(),
+@@ -141,7 +143,20 @@ class AudioPlayer(
+       .launchIn(playerScope)
+   }
+ 
++  /** The listener closed the media notification. */
++  fun notifyClosed() {
++    playerScope.launch {
++      sendPlayerUpdate(mapOf("closed" to true))
++    }
++  }
++
+   private fun addPlayerListeners() = ref.addListener(object : Player.Listener {
++    override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
++      playerScope.launch {
++        sendPlayerUpdate(mapOf("playWhenReadyChanged" to playWhenReady))
++      }
++    }
++
+     override fun onIsPlayingChanged(isPlaying: Boolean) {
+       playing = isPlaying
+       playerScope.launch {
+diff --git a/android/src/main/java/expo/modules/audio/AudioRecords.kt b/android/src/main/java/expo/modules/audio/AudioRecords.kt
+index 092af43b1c112008f324408f20b6737a184cbbce..05485bb575790c082c5f56d4a1b8dc4d8104d756 100644
+--- a/android/src/main/java/expo/modules/audio/AudioRecords.kt
++++ b/android/src/main/java/expo/modules/audio/AudioRecords.kt
+@@ -36,7 +36,9 @@ class Metadata(
+   @Field val title: String?,
+   @Field val artist: String?,
+   @Field val albumTitle: String?,
+-  @Field val artworkUrl: URL?
++  @Field val artworkUrl: URL?,
++  /** Deep link opened when the notification is tapped. */
++  @Field val contentUrl: String? = null
+ ) : Record
+ 
+ enum class AndroidOutputFormat(val value: String) : Enumerable {
+diff --git a/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt b/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+index 04486e21da2f96bbfcfa00528fb2ac3d147acef3..d7a73dfa8fbfeea9dd9d4719cb60bfef19870545 100644
+--- a/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
++++ b/android/src/main/java/expo/modules/audio/service/AudioControlsService.kt
+@@ -9,6 +9,7 @@ import android.content.Intent
+ import android.content.pm.ServiceInfo
+ import android.graphics.Bitmap
+ import android.graphics.BitmapFactory
++import android.net.Uri
+ import android.os.Binder
+ import android.os.Build
+ import android.os.Bundle
+@@ -48,6 +49,24 @@ class AudioControlsService : MediaSessionService() {
+ 
+   private var playbackListener: Player.Listener? = null
+ 
++  // A paused recitation gives up its notification and service after a while.
++  private val idleHandler = Handler(Looper.getMainLooper())
++  private val idleClose = Runnable { closeByUser() }
++
++  /** The user pressed play or pause: a later audio-focus gain must not override it. */
++  fun onUserPlayPause() {
++    currentPlayer?.isPaused = false
++  }
++
++  fun closeByUser() {
++    val player = currentPlayer ?: return
++    idleHandler.removeCallbacks(idleClose)
++    player.isPaused = false
++    player.ref.pause()
++    player.notifyClosed()
++    clearSessionInternal()
++  }
++
+   inner class AudioControlsBinder : Binder() {
+     fun getService(): AudioControlsService = this@AudioControlsService
+   }
+@@ -103,7 +122,11 @@ class AudioControlsService : MediaSessionService() {
+   }
+ 
+   private fun buildContentIntent(): PendingIntent? {
+-    val appIntent = packageManager.getLaunchIntentForPackage(packageName) ?: return null
++    val appIntent = currentMetadata?.contentUrl?.let {
++      Intent(Intent.ACTION_VIEW, Uri.parse(it))
++        .setPackage(packageName)
++        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
++    } ?: packageManager.getLaunchIntentForPackage(packageName) ?: return null
+     return PendingIntent.getActivity(
+       this,
+       0,
+@@ -167,6 +190,14 @@ class AudioControlsService : MediaSessionService() {
+       )
+     }
+ 
++    customLayout.add(
++      CommandButton.Builder(CommandButton.ICON_STOP)
++        .setDisplayName("Close")
++        .setEnabled(true)
++        .setSessionCommand(SessionCommand(ACTION_CLOSE, Bundle.EMPTY))
++        .build()
++    )
++
+     session.setCustomLayout(customLayout)
+   }
+ 
+@@ -199,6 +230,7 @@ class AudioControlsService : MediaSessionService() {
+     metadata: Metadata? = null,
+     options: AudioLockScreenOptions? = null
+   ) {
++    idleHandler.removeCallbacks(idleClose)
+     // Detach listener from previous player, clear active flag and hide
+     playbackListener?.let { listener ->
+       currentPlayer?.ref?.removeListener(listener)
+@@ -236,6 +268,11 @@ class AudioControlsService : MediaSessionService() {
+ 
+       // Listen for playback state changes to refresh notification and update custom layout
+       val listener = object : Player.Listener {
++        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
++          idleHandler.removeCallbacks(idleClose)
++          if (!playWhenReady) idleHandler.postDelayed(idleClose, IDLE_CLOSE_MS)
++        }
++
+         override fun onIsPlayingChanged(isPlaying: Boolean) {
+           updateSessionCustomLayout(isPlaying)
+           postOrStartForegroundNotification(startInForeground = false)
+@@ -268,6 +305,7 @@ class AudioControlsService : MediaSessionService() {
+   }
+ 
+   private fun clearSessionInternal() {
++    idleHandler.removeCallbacks(idleClose)
+     currentPlayer?.isActiveForLockScreen = false
+     playbackListener?.let { listener ->
+       currentPlayer?.ref?.removeListener(listener)
+@@ -321,6 +359,7 @@ class AudioControlsService : MediaSessionService() {
+ 
+   override fun onDestroy() {
+     super.onDestroy()
++    idleHandler.removeCallbacks(idleClose)
+     instance = null
+     try {
+       scope.cancel()
+@@ -341,6 +380,8 @@ class AudioControlsService : MediaSessionService() {
+     const val ACTION_SEEK_BACKWARD = "expo.modules.audio.action.SEEK_REWIND"
+ 
+     const val SEEK_INTERVAL_MS = 10000L
++    const val ACTION_CLOSE = "expo.modules.audio.action.CLOSE"
++    private const val IDLE_CLOSE_MS = 10 * 60 * 1000L
+ 
+     private var pendingPlayer: AudioPlayer? = null
+     private var pendingMetadata: Metadata? = null
+diff --git a/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt b/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt
+index 839aaef12d7699ea1a89037b31849775daa079f4..f8e1b57693d761138cbd558028bf0a625497eb6a 100644
+--- a/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt
++++ b/android/src/main/java/expo/modules/audio/service/AudioMediaSessionCallback.kt
+@@ -35,6 +35,7 @@ class AudioMediaSessionCallback : MediaSession.Callback {
+           MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+             .add(SessionCommand(AudioControlsService.ACTION_SEEK_BACKWARD, Bundle.EMPTY))
+             .add(SessionCommand(AudioControlsService.ACTION_SEEK_FORWARD, Bundle.EMPTY))
++            .add(SessionCommand(AudioControlsService.ACTION_CLOSE, Bundle.EMPTY))
+             .build()
+         )
+         .build()
+@@ -43,6 +44,17 @@ class AudioMediaSessionCallback : MediaSession.Callback {
+     }
+   }
+ 
++  override fun onPlayerCommandRequest(
++    session: MediaSession,
++    controller: MediaSession.ControllerInfo,
++    playerCommand: Int
++  ): Int {
++    if (playerCommand == Player.COMMAND_PLAY_PAUSE) {
++      AudioControlsService.getInstance()?.onUserPlayPause()
++    }
++    return SessionResult.RESULT_SUCCESS
++  }
++
+   override fun onCustomCommand(
+     session: MediaSession,
+     controller: MediaSession.ControllerInfo,
+@@ -53,6 +65,9 @@ class AudioMediaSessionCallback : MediaSession.Callback {
+       AudioControlsService.ACTION_SEEK_FORWARD -> {
+         session.player.seekTo(session.player.currentPosition + AudioControlsService.SEEK_INTERVAL_MS)
+       }
++      AudioControlsService.ACTION_CLOSE -> {
++        AudioControlsService.getInstance()?.closeByUser()
++      }
+       AudioControlsService.ACTION_SEEK_BACKWARD -> {
+         session.player.seekTo(session.player.currentPosition - AudioControlsService.SEEK_INTERVAL_MS)
+       }

@@ -1,6 +1,7 @@
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { BottomTabBar, createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Icon, type IconName } from "@ummahlibrary/ui";
 import { useTheme } from "../theme";
+import { MiniPlayer } from "../components/MiniPlayer";
 import { useT } from "../i18n/I18nProvider";
 import type { MessageKey } from "../i18n/messages";
 import { FONT } from "../fonts";
@@ -37,6 +38,17 @@ export function RootTabs() {
   const labelFont = useChromeFont("medium");
   return (
     <Tab.Navigator
+      // The mini player rides on the tab bar, so it is on every screen.
+      tabBar={(props) => {
+        const stack = props.state.routes[props.state.index]?.state;
+        const focused = stack?.routes[stack.index ?? stack.routes.length - 1] ?? null;
+        return (
+          <>
+            <MiniPlayer navigation={props.navigation as never} focused={focused} />
+            <BottomTabBar {...props} />
+          </>
+        );
+      }}
       screenOptions={({ route }) => ({
         headerShown: false,
         lazy: false,

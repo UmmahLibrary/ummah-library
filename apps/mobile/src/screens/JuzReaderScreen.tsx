@@ -82,7 +82,7 @@ export function JuzReaderScreen({ route }: Props) {
     script,
   } = useSettings();
   const reciter = RECITERS.find((r) => r.id === reciterId) ?? RECITER;
-  const audio = useSurahAudio(reciter);
+  const audio = useSurahAudio(reciter, { kind: "juz", id: Number(route.params.juz) });
 
   const juz = route.params.juz;
   // "None — Arabic only" (ADR 0041): no translation at all, not an English fallback.
@@ -109,7 +109,6 @@ export function JuzReaderScreen({ route }: Props) {
       setError(new ApiError("Invalid juzʾ number", { isNetworkError: false }));
       return () => {
         active = false;
-        audio.stop();
       };
     }
     const parts = juzRange(Number(juz));
@@ -163,7 +162,6 @@ export function JuzReaderScreen({ route }: Props) {
       });
     return () => {
       active = false;
-      audio.stop();
     };
   }, [juz, edition, transliteration, wordTransliteration, script, reloadToken]);
 
@@ -277,18 +275,39 @@ export function JuzReaderScreen({ route }: Props) {
       <View style={styles.audioBar}>
         <Pressable
           style={styles.audioPlay}
-          onPress={() =>
-            audio.playingKey ? audio.stop() : verses[0] && audio.playFrom(verses, verses[0], true)
-          }
+          onPress={() => {
+            if (!audio.playingKey) {
+              const from = audio.resumeAt ?? verses[0];
+              if (from) audio.playFrom(verses, from, true);
+            } else if (audio.paused) audio.resume();
+            else audio.pause();
+          }}
         >
           <Text style={styles.audioPlayText}>
             {!audio.playingKey
-              ? `▶ ${t("rd.juz.play")}`
-              : audio.buffering
-                ? `■ ${t("rd.loading")}`
-                : `■ ${t("rd.stop")}`}
+              ? audio.resumeAt
+                ? `▶ ${tf("rd.dock.resumeFrom", {
+                    ref: `${num(audio.resumeAt.sura)}:${num(audio.resumeAt.aya)}`,
+                  })}`
+                : `▶ ${t("rd.juz.play")}`
+              : audio.paused
+                ? `▶ ${t("pl.play")}`
+                : audio.buffering
+                  ? t("rd.loading")
+                  : `⏸ ${t("pl.pause")}`}
           </Text>
         </Pressable>
+        {(audio.playingKey || audio.resumeAt) && (
+          // Ends the recitation; with nothing playing, forgets the saved place.
+          <Pressable
+            style={styles.loopBtn}
+            onPress={audio.playingKey ? audio.stop : audio.forgetPlace}
+            accessibilityRole="button"
+            accessibilityLabel={audio.playingKey ? t("pl.close") : t("rd.dismiss")}
+          >
+            <Text style={styles.loopText}>✕</Text>
+          </Pressable>
+        )}
         <Text style={styles.audioStatus} numberOfLines={1}>
           {audio.playingKey
             ? tf("rd.juz.playing", {
