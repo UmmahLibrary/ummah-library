@@ -67,7 +67,10 @@ function openTarget(navigation: Nav, portion: DayPortion) {
   const t = portion.target;
   if (t.kind === "juz") navigation.navigate("JuzReader", { juz: t.juz });
   else if (t.kind === "surah") navigation.navigate("SurahReader", { surah: t.surah });
-  else navigation.navigate("SurahReader", { surah: portion.startRef.sura });
+  else {
+    const { sura, aya } = portion.startRef;
+    navigation.navigate("SurahReader", { surah: sura, aya });
+  }
 }
 
 export function PlansScreen({ navigation }: Props) {

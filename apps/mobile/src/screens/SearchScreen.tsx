@@ -260,7 +260,7 @@ export function SearchScreen({ navigation }: Props) {
   function openResult(r: SearchItem) {
     remember(q);
     if ((r.type === "ayah" || r.type === "surah") && r.surah) {
-      navigation.navigate("SurahReader", { surah: r.surah });
+      navigation.navigate("SurahReader", { surah: r.surah, aya: r.aya });
     } else if (r.type === "name") {
       goTo(navigation, "Names");
     } else if (r.type === "adhkar") {

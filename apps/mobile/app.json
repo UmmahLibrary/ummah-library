@@ -11,7 +11,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "org.ummahlibrary.app",
-      "versionCode": 18,
+      "versionCode": 19,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0b0f0e"

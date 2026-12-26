@@ -477,7 +477,9 @@ function makeStyles(c: Palette) {
     // ﴿n﴾ marker: accent, in the Quran face's companion (as web pins Amiri).
     marker: { color: c.accent, fontFamily: FONT.arQuran },
     // Concealed word: keep its footprint (a hint of length) but hide the glyphs.
-    wordHidden: { color: "transparent", backgroundColor: c.borderSoft },
+    // Not "transparent": Android reads a fully clear colour on a nested span as
+    // "none set" and draws the word. An alpha of 1/255 is just as invisible.
+    wordHidden: { color: "#00000001", backgroundColor: c.borderSoft },
     translit: { color: c.muted, marginTop: 10, fontStyle: "italic", fontFamily: FONT.medium },
     // Word-by-word transliteration (#144): RTL flow of stacked word units.
     wbwRow: {
