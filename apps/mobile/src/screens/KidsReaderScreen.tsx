@@ -31,7 +31,10 @@ export function KidsReaderScreen({ navigation, route }: Props) {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t, tf, dir } = useIntl();
   const { reciterId, scale } = useSettings();
-  const audio = useSurahAudio(RECITERS.find((r) => r.id === reciterId) ?? RECITER);
+  const audio = useSurahAudio(RECITERS.find((r) => r.id === reciterId) ?? RECITER, {
+    kind: "kids",
+    id: n,
+  });
   const [data, setData] = useState<{ surah: Surah; ayahs: Ayah[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -59,9 +62,6 @@ export function KidsReaderScreen({ navigation, route }: Props) {
     [data, n],
   );
   const { playingKey, activeWord, playFrom, playWord, stop } = audio;
-  // Leaving the screen stops the recitation.
-  useEffect(() => stop, [stop]);
-
   const playAll = useCallback(() => {
     if (playingKey) stop();
     else if (verses[0]) playFrom(verses, verses[0], true);

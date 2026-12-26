@@ -92,7 +92,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
   const { setLastRead, isBookmarked, toggleBookmark } = useLibrary();
 
   const reciter = RECITERS.find((r) => r.id === reciterId) ?? RECITER;
-  const audio = useSurahAudio(reciter);
+  const audio = useSurahAudio(reciter, { kind: "surah", id: n });
 
   const [meta, setMeta] = useState<Surah | null>(null);
   const [ayahs, setAyahs] = useState<Ayah[] | null>(null);
@@ -222,13 +222,13 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     });
   }, [navigation, meta, colors, styles, openMushaf, error, currentAya, t, tf, num, rtl]);
 
-  // Mark continue-reading and stop audio when leaving the surah. Guarded the
+  // Mark continue-reading. Leaving the surah leaves the recitation playing (the
+  // mini player takes over). Guarded the
   // same way as the fetch effect below — an out-of-range `n` (a malformed
   // deep link, e.g. ummahlibrary://surah/9999) must not poison the stored
   // "continue reading" surah with a number no surah list will ever match.
   useEffect(() => {
     if (Number.isInteger(n) && n >= 1 && n <= TOTAL_SURAHS) setLastRead(n);
-    return () => audio.stop();
   }, [n]);
 
   useEffect(() => {

@@ -44,6 +44,9 @@
       "@types/react": "19.2.3",
       "@types/react-dom": "19.2.3",
       "react-native-svg": "~15.12.1"
+    },
+    "patchedDependencies": {
+      "expo-audio@1.1.1": "patches/expo-audio@1.1.1.patch"
     }
   }
 }
