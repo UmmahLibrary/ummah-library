@@ -394,13 +394,13 @@ export function ReaderToolbar({
             <div style={{ height: 1, background: N.borderSoft, margin: "14px -12px" }} />
             <div style={sectionLabel}>{t("toolbar.arabicScript")}</div>
             <div
+              className="noor-clip"
               role="group"
               aria-label={t("toolbar.arabicScript")}
               style={{
                 display: "flex",
                 borderRadius: 10,
                 border: `1px solid ${N.border}`,
-                overflow: "hidden",
                 background: N.card,
               }}
             >

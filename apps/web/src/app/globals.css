@@ -120,6 +120,14 @@ a {
   padding: 2.5rem 1.25rem 5rem;
 }
 
+/* Clips like `overflow: hidden`, but is not a scroll container. With `hidden`,
+   `scrollIntoView` (audio follow, deep links, keyboard focus) can scroll a
+   frame the reader has no way to scroll back, leaving its top cut off. */
+.noor-clip {
+  overflow: hidden;
+  overflow: clip;
+}
+
 /* ---- Arabic ---- */
 .arabic {
   font-family: var(--font-quran), var(--font-amiri), "Amiri Quran", "Amiri", serif;
@@ -2380,6 +2388,9 @@ body {
 
 /* Scrollbar */
 .noor-scroll {
+  /* Keeps absolutely positioned content (screen-reader text) inside the
+     scroller, so it can't make the frame around it overflow. */
+  position: relative;
   scrollbar-width: thin;
   scrollbar-color: var(--noor-border) transparent;
 }

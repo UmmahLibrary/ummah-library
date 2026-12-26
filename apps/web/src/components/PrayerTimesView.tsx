@@ -305,12 +305,12 @@ export function PrayerTimesView() {
         <>
           {next && (
             <div
+              className="noor-clip"
               style={{
                 ...cardStyle,
                 padding: 26,
                 background: `linear-gradient(135deg, ${N.cardHi}, ${N.card})`,
                 position: "relative",
-                overflow: "hidden",
                 marginBottom: 18,
               }}
             >

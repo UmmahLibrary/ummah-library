@@ -172,6 +172,7 @@ export function RamadanView() {
 
       {/* Ifṭār countdown hero */}
       <div
+        className="noor-clip"
         style={{
           background: `linear-gradient(135deg, ${N.cardHi}, ${N.card})`,
           border: `1px solid ${N.border}`,
@@ -179,7 +180,6 @@ export function RamadanView() {
           padding: 26,
           textAlign: "center",
           position: "relative",
-          overflow: "hidden",
         }}
       >
         <div

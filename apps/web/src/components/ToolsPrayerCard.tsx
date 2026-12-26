@@ -29,7 +29,6 @@ const heroStyle = {
   background: `linear-gradient(135deg, ${N.cardHi}, ${N.card})`,
   border: `1px solid ${N.border}`,
   position: "relative" as const,
-  overflow: "hidden" as const,
   textDecoration: "none" as const,
   display: "block" as const,
 };
@@ -106,7 +105,7 @@ export function ToolsPrayerCard() {
   );
 
   return (
-    <Link href="/prayer-times" style={heroStyle}>
+    <Link href="/prayer-times" className="noor-clip" style={heroStyle}>
       <div
         aria-hidden="true"
         style={{ position: "absolute", right: -36, bottom: -40, pointerEvents: "none" }}

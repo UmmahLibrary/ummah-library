@@ -37,6 +37,7 @@ function ThemeSwatch({
   const t = useT();
   return (
     <button
+      className="noor-clip"
       type="button"
       aria-pressed={active}
       onClick={onClick}
@@ -46,7 +47,6 @@ function ThemeSwatch({
         border: `1.5px solid ${active ? N.gold : N.border}`,
         background: N.card,
         borderRadius: 14,
-        overflow: "hidden",
         cursor: "pointer",
         fontFamily: N.ui,
       }}

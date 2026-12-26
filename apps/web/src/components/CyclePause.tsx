@@ -67,7 +67,6 @@ export function CyclePause() {
         </div>
         <button
           type="button"
-          aria-label={current ? t("cycle.end") : t("cycle.start")}
           onClick={() => void togglePause(todayStr).then(setLog)}
           style={{
             padding: "10px 18px",
@@ -82,7 +81,9 @@ export function CyclePause() {
             whiteSpace: "nowrap",
           }}
         >
-          {current ? t("cycle.endShort") : t("cycle.startShort")}
+          {/* Named in full for screen readers, without contradicting the shorter words on screen. */}
+          <span aria-hidden="true">{current ? t("cycle.endShort") : t("cycle.startShort")}</span>
+          <span className="sr-only">{current ? t("cycle.end") : t("cycle.start")}</span>
         </button>
       </div>
       <p style={{ fontSize: 12, color: N.faint, marginTop: 14, marginBottom: 0 }}>
