@@ -19,6 +19,7 @@ import type {
   Dhikr,
   HadithSection,
   Place,
+  ReciterPlugin,
   Surah,
   TafsirEntry,
   TextDirection,
@@ -139,6 +140,10 @@ export const api = {
       getJson<{ ayahs: TranslatedAyah[] }>(`${BASE}/translations/${edition}/surahs/${n}`).then(
         (d) => d.ayahs,
       ),
+    ),
+  listReciters: () =>
+    readThrough(CACHE_KEYS.reciters(), () =>
+      getJson<{ reciters: ReciterPlugin[] }>(`${BASE}/reciters`).then((d) => d.reciters),
     ),
   listTafsirs: () =>
     readThrough(CACHE_KEYS.tafsirs(), () =>

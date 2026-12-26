@@ -29,7 +29,6 @@ import {
 import { Khatam, Icon } from "@ummahlibrary/ui";
 import { headerSides } from "../navigation/header-direction";
 import { api } from "../api";
-import { RECITER, RECITERS } from "../plugins";
 import { BISMILLAH, toArabicDigits } from "../format";
 import { useTheme, type Palette } from "../theme";
 import { FONT } from "../fonts";
@@ -74,6 +73,8 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     readingMode,
     readingTranslation,
     reciterId,
+    reciters,
+    reciter,
     setReciterId,
     scale,
     comfort,
@@ -91,7 +92,6 @@ export function SurahReaderScreen({ navigation, route }: Props) {
   } = settings;
   const { setLastRead, isBookmarked, toggleBookmark } = useLibrary();
 
-  const reciter = RECITERS.find((r) => r.id === reciterId) ?? RECITER;
   const audio = useSurahAudio(reciter, { kind: "surah", id: n });
 
   const [meta, setMeta] = useState<Surah | null>(null);
@@ -741,6 +741,7 @@ export function SurahReaderScreen({ navigation, route }: Props) {
         tapToHear={tapToHear}
         onTapToHear={setTapToHear}
         onManage={() => setManagerOpen(true)}
+        reciters={reciters}
         reciterId={reciterId}
         onReciter={setReciterId}
         saved={isBookmarked(n)}

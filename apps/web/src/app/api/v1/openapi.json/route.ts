@@ -139,6 +139,12 @@ const spec = {
         },
       },
     },
+    "/reciters": {
+      get: {
+        summary: "List available reciters and their audio URL templates",
+        responses: { "200": { description: "Reciter list" } },
+      },
+    },
     "/tafsirs": {
       get: {
         summary: "List available tafsir editions",

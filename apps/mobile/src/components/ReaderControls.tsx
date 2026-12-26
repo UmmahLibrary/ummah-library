@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "../Type";
 import { useTheme, type Palette } from "../theme";
 import { FONT } from "../fonts";
-import { RECITERS } from "../plugins";
+import type { ReciterPlugin } from "@ummahlibrary/core";
 import { useSettings } from "../state/SettingsContext";
 import { targetSize } from "../comfort";
 import type { ReadingMode } from "../types";
@@ -33,6 +33,7 @@ export function ReaderControls({
   tapToHear,
   onTapToHear,
   onManage,
+  reciters,
   reciterId,
   onReciter,
   saved,
@@ -47,6 +48,7 @@ export function ReaderControls({
   tapToHear: boolean;
   onTapToHear: (on: boolean) => void;
   onManage: () => void;
+  reciters: ReciterPlugin[];
   reciterId: string;
   onReciter: (id: string) => void;
   saved: boolean;
@@ -173,7 +175,7 @@ export function ReaderControls({
               {t("rd.reciter")}
             </Text>
             <ScrollView style={{ maxHeight: 420 }}>
-              {RECITERS.map((r) => {
+              {reciters.map((r) => {
                 const on = r.id === reciterId;
                 return (
                   <Pressable
