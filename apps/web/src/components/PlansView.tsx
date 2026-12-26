@@ -52,7 +52,7 @@ function targetHref(p: DayPortion): string {
     case "surah":
       return `/surah/${p.target.surah}`;
     default:
-      return `/surah/${p.startRef.sura}`;
+      return `/surah/${p.startRef.sura}#${p.startRef.sura}:${p.startRef.aya}`;
   }
 }
 

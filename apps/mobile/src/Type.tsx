@@ -42,7 +42,8 @@ import { UiLocaleContext } from "./i18n/ui-locale";
 
 export * from "react-native";
 
-const InsideText = createContext(false);
+/** null outside any Text; inside one, whether it is set in a Quran face. */
+const InsideText = createContext<{ quran: boolean } | null>(null);
 
 function familyFor(style: TextProps["style"] | TextInputProps["style"]): string {
   const f = StyleSheet.flatten(style) as
@@ -98,7 +99,6 @@ function urduOverride(
 ): TextStyle | null {
   const f = (StyleSheet.flatten(style) ?? {}) as TextStyle;
   const family = (f.fontFamily as string | undefined) ?? injected ?? undefined;
-  if (family && QURAN_FACES.has(family)) return null;
   // Urdu letters anywhere → Nastaʿlīq. In the Urdu interface, any
   // Arabic-script text in an interface face is Urdu too (as web sets the
   // whole Urdu interface in Nastaʿlīq) — except text that names an Arabic
@@ -177,12 +177,16 @@ const Text = forwardRef<ComponentRef<typeof RNText>, TextProps>(function Text(
   { style, children, ...rest },
   ref,
 ) {
-  const nested = useContext(InsideText);
-  const injected = nested ? null : familyFor(style);
+  const parent = useContext(InsideText);
+  const injected = parent ? null : familyFor(style);
   const urduInterface = useContext(UiLocaleContext) === "ur";
-  const urdu = urduOverride(style, injected, children, urduInterface);
+  const own = (StyleSheet.flatten(style) as TextStyle | undefined)?.fontFamily;
+  // Word spans inside Quran text name no face of their own and inherit the
+  // Quran one; the Urdu override must leave them alone too.
+  const quran = own ? QURAN_FACES.has(own) : (parent?.quran ?? false);
+  const urdu = quran ? null : urduOverride(style, injected, children, urduInterface);
   return (
-    <InsideText.Provider value={true}>
+    <InsideText.Provider value={{ quran }}>
       <RNText ref={ref} {...rest} style={[injected ? { fontFamily: injected } : null, style, urdu]}>
         {urdu ? withLatinRuns(children, urdu.fontFamily as string) : children}
       </RNText>

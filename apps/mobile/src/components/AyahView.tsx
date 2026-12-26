@@ -58,6 +58,8 @@ interface Props {
   /** Also conceal the translation while memorizing. */
   peekHideTr?: boolean;
   onPeekWord?: (globalIndex: number) => void;
+  /** Reports the Arabic text's height, to follow the recitation down a long āyah. */
+  onTextHeight?: (aya: number, height: number) => void;
 }
 
 /**
@@ -89,6 +91,7 @@ function AyahViewImpl({
   peekExtra,
   peekHideTr = false,
   onPeekWord,
+  onTextHeight,
 }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -190,7 +193,7 @@ function AyahViewImpl({
       highlighted={playing}
       label={tf("rd.ayah.label", { n: aya })}
       arabic={
-        <>
+        <View onLayout={(e) => onTextHeight?.(aya, e.nativeEvent.layout.height)}>
           {((translitWords && translitWords.length > 0) || tapToHear) && !peek ? (
             // Word-by-word view (#144 transliteration + #145 tap-to-hear): each word
             // is a tap target stacked over its Latin reading. A tap plays just that
@@ -268,7 +271,7 @@ function AyahViewImpl({
               {marker}
             </Text>
           )}
-        </>
+        </View>
       }
       below={
         <>
@@ -474,7 +477,9 @@ function makeStyles(c: Palette) {
     // ﴿n﴾ marker: accent, in the Quran face's companion (as web pins Amiri).
     marker: { color: c.accent, fontFamily: FONT.arQuran },
     // Concealed word: keep its footprint (a hint of length) but hide the glyphs.
-    wordHidden: { color: "transparent", backgroundColor: c.borderSoft },
+    // Not "transparent": Android reads a fully clear colour on a nested span as
+    // "none set" and draws the word. An alpha of 1/255 is just as invisible.
+    wordHidden: { color: "#00000001", backgroundColor: c.borderSoft },
     translit: { color: c.muted, marginTop: 10, fontStyle: "italic", fontFamily: FONT.medium },
     // Word-by-word transliteration (#144): RTL flow of stacked word units.
     wbwRow: {

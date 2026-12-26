@@ -5,7 +5,7 @@
  * address in a paragraph is rendered as a mailto link by each platform.
  */
 
-export const PRIVACY_UPDATED = "22 September 2026";
+export const PRIVACY_UPDATED = "26 December 2026";
 export const PRIVACY_CONTACT_EMAIL = "ummahlibrary@outlook.com";
 
 export interface PrivacySection {
@@ -56,12 +56,23 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
   },
   {
     heading: "Location",
-    body: ["Location is used only when you open **Prayer Times** or **Qibla**, and only with your permission:"],
+    body: [
+      "Location is used only for **Prayer Times**, **Qibla** and **Nearby Mosques**, and only with " +
+        "your permission. The app never reads your location in the background. Your coordinates are " +
+        "saved on your device so these screens can reuse them.",
+    ],
     list: [
       "**Prayer Times:** your coordinates are sent to our prayer-times endpoint to calculate the " +
-        "day’s ṣalāh times for your location. They are used for that calculation only — not stored, " +
-        "not linked to any identity, and not shared or sold.",
-      "**Qibla:** the direction to the Kaaba is computed entirely on your device. Your coordinates never leave it.",
+        "day’s ṣalāh times for your location, including the times shown on the home and Ramaḍān screens and used for reminders. They are used for that calculation only and are not " +
+        "linked to any account, shared or sold. Our hosting provider, Vercel, records each request, " +
+        "including the coordinates, in short-term server logs, and may keep the reply in its cache " +
+        "for up to a day.",
+      "**Qibla:** the direction to the Kaaba is computed entirely on your device. This calculation " +
+        "sends your coordinates nowhere.",
+      "**Nearby Mosques:** your coordinates and search radius are sent to our server, which sends " +
+        "them on to OpenStreetMap’s Overpass service to find mosques around you. We don’t save them " +
+        "in a database or link them to any account. The same Vercel server logs and day-long cache " +
+        "as for Prayer Times apply.",
     ],
   },
   {
