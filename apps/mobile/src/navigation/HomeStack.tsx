@@ -3,6 +3,7 @@ import { useTheme } from "../theme";
 import { useRtlHeaderOptions } from "./header-direction";
 import { useT } from "../i18n/I18nProvider";
 import { HomeScreen } from "../screens/HomeScreen";
+import { KidsReaderScreen } from "../screens/KidsReaderScreen";
 import type { HomeStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
@@ -23,6 +24,7 @@ export function HomeStack() {
         component={HomeScreen}
         options={{ headerShown: false, title: t("home.today") }}
       />
+      <Stack.Screen name="TodayKidsReader" component={KidsReaderScreen} options={{ title: "" }} />
     </Stack.Navigator>
   );
 }

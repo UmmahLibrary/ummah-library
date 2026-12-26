@@ -6,6 +6,21 @@
  * text or the meanings of the Names.
  */
 export const en = {
+  "nav.kids": "For children",
+  "note.kids": "Short surahs, big buttons",
+  "nav.blog": "Articles",
+  "note.blog": "Guides and news",
+  "kids.title": "Short surahs",
+  "kids.holdToLeave": "Grown-ups: hold to leave Kids mode",
+  "kids.turnOn": "Turn on Kids mode",
+  "kids.intro": "Tap a surah. Tap any word to hear it.",
+  "kids.finished": "finished",
+  "kids.tapWord": "Tap a word to hear it",
+  "kids.playAyah": "Play āyah {aya}",
+  "kids.youFinished": "You finished {surah}. Well done.",
+  "kids.iFinished": "I finished this surah",
+  "kids.chooseAnother": "Choose another surah",
+  "kids.listenWhole": "Tap ▶ to listen to the whole surah",
   // Shared
   "lr.reset": "Reset",
   "lr.serverWaking": "The server is starting up. Try again in a moment.",
@@ -161,6 +176,21 @@ export const en = {
 export type Key = keyof typeof en;
 
 export const ar: Record<Key, string> = {
+  "nav.kids": "للأطفال",
+  "note.kids": "سور قصيرة وأزرار كبيرة",
+  "nav.blog": "مقالات",
+  "note.blog": "أدلة وأخبار",
+  "kids.title": "سور قصيرة",
+  "kids.holdToLeave": "للكبار: اضغط مطولًا للخروج من وضع الأطفال",
+  "kids.turnOn": "شغّل وضع الأطفال",
+  "kids.intro": "انقر على سورة. انقر على أي كلمة لتسمعها.",
+  "kids.finished": "أُنهيت",
+  "kids.tapWord": "انقر على كلمة لتسمعها",
+  "kids.playAyah": "شغّل الآية {aya}",
+  "kids.youFinished": "أنهيت سورة {surah}. أحسنت.",
+  "kids.iFinished": "أنهيت هذه السورة",
+  "kids.chooseAnother": "اختر سورة أخرى",
+  "kids.listenWhole": "انقر على ▶ لتستمع إلى السورة كاملة",
   "lr.reset": "إعادة تعيين",
   "lr.serverWaking": "الخادم قيد التشغيل. حاول مجددًا بعد لحظات.",
 
@@ -305,6 +335,21 @@ export const ar: Record<Key, string> = {
 };
 
 export const ur: Record<Key, string> = {
+  "nav.kids": "بچوں کے لیے",
+  "note.kids": "چھوٹی سورتیں، بڑے بٹن",
+  "nav.blog": "مضامین",
+  "note.blog": "رہنمائی اور خبریں",
+  "kids.title": "چھوٹی سورتیں",
+  "kids.holdToLeave": "بڑوں کے لیے: بچوں کے موڈ سے نکلنے کے لیے دبائے رکھیں",
+  "kids.turnOn": "بچوں کا موڈ آن کریں",
+  "kids.intro": "کسی سورت پر ٹیپ کریں۔ کسی بھی لفظ کو سننے کے لیے اس پر ٹیپ کریں۔",
+  "kids.finished": "مکمل",
+  "kids.tapWord": "لفظ سننے کے لیے اس پر ٹیپ کریں",
+  "kids.playAyah": "آیت {aya} چلائیں",
+  "kids.youFinished": "آپ نے {surah} مکمل کر لی۔ شاباش!",
+  "kids.iFinished": "میں نے یہ سورت مکمل کر لی",
+  "kids.chooseAnother": "کوئی اور سورت منتخب کریں",
+  "kids.listenWhole": "پوری سورت سننے کے لیے ▶ پر ٹیپ کریں",
   "lr.reset": "دوبارہ شروع",
   "lr.serverWaking": "سرور شروع ہو رہا ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
 
@@ -449,6 +494,21 @@ export const ur: Record<Key, string> = {
 };
 
 export const id: Record<Key, string> = {
+  "nav.kids": "Untuk anak-anak",
+  "note.kids": "Surah pendek, tombol besar",
+  "nav.blog": "Artikel",
+  "note.blog": "Panduan dan berita",
+  "kids.title": "Surah pendek",
+  "kids.holdToLeave": "Orang dewasa: tahan untuk keluar dari Mode anak",
+  "kids.turnOn": "Nyalakan Mode anak",
+  "kids.intro": "Ketuk sebuah surah. Ketuk kata mana pun untuk mendengarnya.",
+  "kids.finished": "selesai",
+  "kids.tapWord": "Ketuk kata untuk mendengarnya",
+  "kids.playAyah": "Putar ayat {aya}",
+  "kids.youFinished": "Kamu sudah menyelesaikan {surah}. Hebat!",
+  "kids.iFinished": "Aku sudah selesai surah ini",
+  "kids.chooseAnother": "Pilih surah lain",
+  "kids.listenWhole": "Ketuk ▶ untuk mendengarkan seluruh surah",
   "lr.reset": "Atur ulang",
   "lr.serverWaking": "Server sedang dinyalakan. Coba lagi sebentar lagi.",
 
@@ -596,6 +656,21 @@ export const id: Record<Key, string> = {
 };
 
 export const bn: Record<Key, string> = {
+  "nav.kids": "শিশুদের জন্য",
+  "note.kids": "ছোট সূরা, বড় বোতাম",
+  "nav.blog": "প্রবন্ধ",
+  "note.blog": "নির্দেশিকা ও খবর",
+  "kids.title": "ছোট সূরা",
+  "kids.holdToLeave": "বড়রা: শিশু মোড ছাড়তে চেপে ধরে রাখুন",
+  "kids.turnOn": "শিশু মোড চালু করুন",
+  "kids.intro": "একটি সূরায় চাপ দাও। যেকোনো শব্দে চাপ দিয়ে শোনো।",
+  "kids.finished": "শেষ হয়েছে",
+  "kids.tapWord": "শুনতে একটি শব্দে চাপ দাও",
+  "kids.playAyah": "আয়াত {aya} চালাও",
+  "kids.youFinished": "তুমি {surah} শেষ করেছ। শাবাশ!",
+  "kids.iFinished": "আমি এই সূরা শেষ করেছি",
+  "kids.chooseAnother": "আরেকটি সূরা বেছে নাও",
+  "kids.listenWhole": "পুরো সূরা শুনতে ▶ চাপ দাও",
   "lr.reset": "রিসেট",
   "lr.serverWaking": "সার্ভার চালু হচ্ছে। একটু পরে আবার চেষ্টা করুন।",
 
@@ -741,6 +816,21 @@ export const bn: Record<Key, string> = {
 };
 
 export const tr: Record<Key, string> = {
+  "nav.kids": "Çocuklar için",
+  "note.kids": "Kısa sureler, büyük düğmeler",
+  "nav.blog": "Makaleler",
+  "note.blog": "Rehberler ve haberler",
+  "kids.title": "Kısa sureler",
+  "kids.holdToLeave": "Büyükler: Çocuk modundan çıkmak için basılı tutun",
+  "kids.turnOn": "Çocuk modunu aç",
+  "kids.intro": "Bir sureye dokun. Dinlemek için herhangi bir kelimeye dokun.",
+  "kids.finished": "bitti",
+  "kids.tapWord": "Dinlemek için bir kelimeye dokun",
+  "kids.playAyah": "Ayet {aya} oynat",
+  "kids.youFinished": "{surah} suresini bitirdin. Aferin.",
+  "kids.iFinished": "Bu sureyi bitirdim",
+  "kids.chooseAnother": "Başka bir sure seç",
+  "kids.listenWhole": "Surenin tamamını dinlemek için ▶ simgesine dokun",
   "lr.reset": "Sıfırla",
   "lr.serverWaking": "Sunucu başlatılıyor. Birazdan tekrar deneyin.",
 

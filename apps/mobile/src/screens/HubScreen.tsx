@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { Linking } from "react-native";
 import { ScrollView, StyleSheet, View } from "../Type";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, type NavigationProp, type ParamListBase } from "@react-navigation/native";
@@ -53,6 +54,23 @@ export function HubScreen({ hub }: { hub: "Prayer" | "Learn" | "More" }) {
           style={styles.tile}
         />
       ))}
+      {/* Articles live on the website only. */}
+      {hub === "Learn" && (
+        <ListRow
+          surface="card"
+          chevron
+          script={script}
+          leading={
+            <View style={styles.icon}>
+              <Icon name="book" size={22} color={colors.accent} sw={1.8} />
+            </View>
+          }
+          title={t("nav.blog")}
+          subtitle={t("note.blog")}
+          onPress={() => void Linking.openURL("https://ummahlibrary.org/blog").catch(() => {})}
+          style={styles.tile}
+        />
+      )}
     </ScrollView>
   );
 }

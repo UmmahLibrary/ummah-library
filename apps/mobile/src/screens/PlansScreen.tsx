@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -188,11 +187,8 @@ export function PlansScreen({ navigation }: Props) {
   const C = 2 * Math.PI * R;
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-    >
-      <ScrollView contentContainerStyle={styles.screen}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.screen}>
         <Text style={styles.h1}>{t("mem.plans.title")}</Text>
         <Text style={styles.subtitle}>{t("mem.plans.subtitle")}</Text>
 

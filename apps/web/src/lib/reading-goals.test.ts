@@ -44,8 +44,11 @@ describe("reading-goals storage", () => {
   });
 
   it("advances the khatma cursor as later pages are read, and clears", async () => {
-    await writeKhatma({ totalPages: 604, currentPage: 0, targetDate: "2030-01-01" });
+    await writeKhatma({ totalPages: 604, currentPage: 9, targetDate: "2030-01-01" });
     await recordMushafPage(10);
+    expect((await readReadingState()).khatma?.currentPage).toBe(10);
+
+    await recordMushafPage(604); // a jump to a late sūrah is not reading up to it
     expect((await readReadingState()).khatma?.currentPage).toBe(10);
 
     await clearKhatma();

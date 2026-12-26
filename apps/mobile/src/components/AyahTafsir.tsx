@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "../Type";
 import { api } from "../api";
 import { TAFSIRS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
+import { textDir } from "../text-direction";
 import { useSettings } from "../state/SettingsContext";
 import { useIntl } from "../i18n/I18nProvider";
 
@@ -146,7 +147,7 @@ export function AyahTafsir({
                     .split("\n")
                     .filter((p) => p.trim())
                     .map((p, i) => (
-                      <Text key={i} style={[styles.para, isRtl(id) && styles.rtl]}>
+                      <Text key={i} style={[styles.para, textDir(isRtl(id) ? "rtl" : "ltr")]}>
                         {p}
                       </Text>
                     ))}
@@ -186,6 +187,5 @@ function makeStyles(c: Palette) {
     sectionName: { color: c.fg, fontSize: 13, fontWeight: "700", marginBottom: 2 },
     muted: { color: c.muted, fontSize: 14 },
     para: { color: c.fg, fontSize: 15, lineHeight: 23 },
-    rtl: { writingDirection: "rtl", textAlign: "right" },
   });
 }
