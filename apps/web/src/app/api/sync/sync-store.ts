@@ -8,6 +8,7 @@
  * and the concrete store (Upstash Redis over REST — no SDK) is swappable.
  */
 import type { SyncEntry } from "@ummahlibrary/core";
+import { upstashRestFromEnv } from "./upstash-env";
 
 /** A stored entry plus the server version at which it last changed. */
 export type ServerEntry = SyncEntry & { v: number };
@@ -81,8 +82,6 @@ export class UpstashSyncStore implements SyncStore {
 
 /** The configured store from env, or `null` when sync isn't provisioned. */
 export function syncStoreFromEnv(env: Record<string, string | undefined>): SyncStore | null {
-  const url = env.UPSTASH_REDIS_REST_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) return null;
-  return new UpstashSyncStore({ url, token });
+  const creds = upstashRestFromEnv(env);
+  return creds ? new UpstashSyncStore(creds) : null;
 }

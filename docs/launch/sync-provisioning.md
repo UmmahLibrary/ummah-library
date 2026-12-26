@@ -17,8 +17,9 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
 ## Steps
 
 1. **Create the Redis database.**
-   - Vercel: Project → *Storage* → *Marketplace* → **Upstash Redis** → create. It
-     adds `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to the project.
+   - Vercel: Project → *Storage* → *Marketplace* → **Upstash Redis** → create and
+     connect it to the project. It adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`
+     (plus a few others), which sync reads directly — nothing more to set.
    - Or Upstash console: create a database → *REST API* → copy the URL + token.
 
 2. **Set the env vars** (Production, and Preview if you want it there) — skip if the
@@ -28,11 +29,14 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
    UPSTASH_REDIS_REST_URL   = https://<your-db>.upstash.io
    UPSTASH_REDIS_REST_TOKEN = <token>
    SYNC_RATE_LIMIT          = 120   # optional; requests per IP per minute (default 120)
+   CRON_SECRET              = <random, 16+ letters/digits>   # Production; guards the keep-alive cron
    ```
 
-   `syncStoreFromEnv` (`apps/web/src/app/api/sync/sync-store.ts`) turns sync on as
-   soon as both `UPSTASH_*` vars are present; the same two vars also switch the lock
-   and rate limiter from their in-process dev versions to the Upstash-backed ones.
+   `upstashRestFromEnv` (`apps/web/src/app/api/sync/upstash-env.ts`) turns sync on as
+   soon as either complete pair is present: `UPSTASH_REDIS_REST_URL` +
+   `UPSTASH_REDIS_REST_TOKEN` (wins if both pairs are set), or the Marketplace's
+   `KV_REST_API_URL` + `KV_REST_API_TOKEN`. The same pair also switches the lock, rate
+   limiter and keep-alive from their dev versions to the Upstash-backed ones.
 
 3. **Redeploy** so the functions pick up the env. (The route is `runtime = "nodejs"`,
    `dynamic = "force-dynamic"` — no datasets, no build inclusion needed.)
@@ -45,7 +49,8 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
      phrase, enter it on a second device, confirm bookmarks/last-read/etc. converge.
    - Watch the Upstash dashboard for keys: `sync:<accountId>` (the per-account
      ciphertext blob), `sync:rl:*` (rate-limit windows), `sync:lock:*` (transient
-     write locks).
+     write locks), `sync:keepalive` (the daily keep-alive timestamp).
+   - In Vercel → *Cron Jobs*, the `/api/sync/keepalive` job's latest run should be `200`.
 
 ## What's guarding it
 
@@ -69,7 +74,20 @@ A serverless Redis with an **HTTP/REST** API. The app talks to it over REST with
   steady-state round only re-sends changed ayahs).
 - **Tombstones** accumulate until the Phase-3 pruning lands; the per-request
   `MAX_ENTRIES` cap is the backstop. Watch blob sizes if usage is heavy.
-- **Turning it off:** remove the `UPSTASH_*` vars and redeploy — back to `501`,
-  local-first, no data loss on devices (their local copies are untouched).
+- **Inactivity:** Upstash archives a free-tier database that sees no requests for a
+  few weeks, which would break sync while the env vars still point at it. A daily
+  Vercel cron (`apps/web/vercel.json`, once a day as Hobby allows) calls
+  `GET /api/sync/keepalive`, which writes `sync:keepalive` (a timestamp, 30-day TTL)
+  so the database always has traffic. It needs `CRON_SECRET` set for Production (the
+  route refuses every call without it), answers `204` when sync isn't provisioned,
+  and `502` if the write fails, which shows in the cron job's logs. The cron only
+  runs on the production deployment. (`keepalive.ts`, `keepalive/route.ts`)
+- **Restoring after an archive:** create a new Upstash Redis database from the
+  Vercel dashboard and connect it to the project, restore the backup into it from
+  the Upstash console, delete any `UPSTASH_REDIS_REST_*` vars left from the old
+  database, and redeploy.
+- **Turning it off:** remove the `UPSTASH_*` and `KV_REST_API_*` vars and redeploy — back to `501`,
+  local-first, no data loss on devices (their local copies are untouched). The
+  keep-alive cron then answers `204` and does nothing.
 - **Rotating creds:** rotate the Upstash token, update the env var, redeploy. The
   data is keyed by `accountId`, independent of the token.

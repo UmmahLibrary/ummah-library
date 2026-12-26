@@ -7,6 +7,7 @@
  * written for when Upstash is provisioned, verified then). A limiter that errors
  * fails OPEN (allows the request) so a limiter blip never takes sync down.
  */
+import { upstashRestFromEnv } from "./upstash-env";
 
 export interface RateLimitResult {
   ok: boolean;
@@ -89,9 +90,8 @@ export class UpstashRateLimiter implements RateLimiter {
 
 /** The configured limiter from env — Upstash when provisioned, else in-process. */
 export function rateLimiterFromEnv(env: Record<string, string | undefined>): RateLimiter {
-  const url = env.UPSTASH_REDIS_REST_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN;
+  const creds = upstashRestFromEnv(env);
   const limit = Number(env.SYNC_RATE_LIMIT);
   const opts: Partial<RateLimitOptions> = Number.isInteger(limit) && limit > 0 ? { limit } : {};
-  return url && token ? new UpstashRateLimiter({ url, token, ...opts }) : new InMemoryRateLimiter();
+  return creds ? new UpstashRateLimiter({ ...creds, ...opts }) : new InMemoryRateLimiter();
 }
