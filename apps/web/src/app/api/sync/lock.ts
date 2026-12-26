@@ -12,6 +12,7 @@
  * degrading to the pre-lock behaviour (a rare lost-update for one user's
  * simultaneous multi-device push) rather than ever blocking sync.
  */
+import { upstashRestFromEnv } from "./upstash-env";
 
 export interface Lock {
   /** Run `fn` while holding the lock for `key`; releases on settle. */
@@ -101,7 +102,6 @@ export class UpstashLock implements Lock {
 
 /** The configured lock from env — Upstash when provisioned, else an in-process lock. */
 export function lockFromEnv(env: Record<string, string | undefined>): Lock {
-  const url = env.UPSTASH_REDIS_REST_URL;
-  const token = env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? new UpstashLock({ url, token }) : new InMemoryLock();
+  const creds = upstashRestFromEnv(env);
+  return creds ? new UpstashLock(creds) : new InMemoryLock();
 }
