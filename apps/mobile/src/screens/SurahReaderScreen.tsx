@@ -36,6 +36,7 @@ import { FONT } from "../fonts";
 import { useSettings } from "../state/SettingsContext";
 import { useLibrary } from "../state/LibraryContext";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
+import { useFollowRecitation } from "../useFollowRecitation";
 import { DEFAULT_EDITION, TRANSLIT_EDITION } from "../types";
 import { fetchSurahWordTranslit } from "../word-translit";
 import { fetchSurahIndopak } from "../indopak";
@@ -420,34 +421,46 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     [playWord, n],
   );
 
+  // Filled in by the recitation follower below, which needs the rows this renders.
+  const rowMeasured = useRef<((key: string, height: number) => void) | null>(null);
+  const textMeasured = useRef<((key: string, height: number) => void) | null>(null);
+  const onTextHeight = useCallback(
+    (aya: number, height: number) => textMeasured.current?.(verseKeyOf({ sura: n, aya }), height),
+    [n],
+  );
+
   const renderItem = useCallback(
     ({ item, index }: { item: (typeof rows)[number]; index: number }) => (
-      <AyahView
-        sura={n}
-        aya={item.aya}
-        arabic={item.arabic}
-        words={item.words}
-        translations={item.translations}
-        transliteration={item.transliteration}
-        translitWords={item.translitWords}
-        tapToHear={tapToHear}
-        indopak={script === "indopak"}
-        onPlayWord={playWordAt}
-        activeWord={playingKey === item.key ? activeWord : -1}
-        playing={playingKey === item.key}
-        scale={scale}
-        trScale={comfort.trScale}
-        onPlayFrom={playFrom}
-        onPlayOne={playOne}
-        peek={peek}
-        peekStart={peekStarts[index] ?? 0}
-        peekRevealed={revealed}
-        peekExtra={peekExtra}
-        peekHideTr={hideTr}
-        onPeekWord={onPeekWord}
-      />
+      <View onLayout={(e) => rowMeasured.current?.(item.key, e.nativeEvent.layout.height)}>
+        <AyahView
+          sura={n}
+          aya={item.aya}
+          arabic={item.arabic}
+          words={item.words}
+          translations={item.translations}
+          transliteration={item.transliteration}
+          translitWords={item.translitWords}
+          tapToHear={tapToHear}
+          indopak={script === "indopak"}
+          onPlayWord={playWordAt}
+          activeWord={playingKey === item.key ? activeWord : -1}
+          playing={playingKey === item.key}
+          scale={scale}
+          trScale={comfort.trScale}
+          onPlayFrom={playFrom}
+          onPlayOne={playOne}
+          peek={peek}
+          peekStart={peekStarts[index] ?? 0}
+          peekRevealed={revealed}
+          peekExtra={peekExtra}
+          peekHideTr={hideTr}
+          onPeekWord={onPeekWord}
+          onTextHeight={onTextHeight}
+        />
+      </View>
     ),
     [
+      onTextHeight,
       n,
       playingKey,
       activeWord,
@@ -492,16 +505,18 @@ export function SurahReaderScreen({ navigation, route }: Props) {
     rows.forEach((r, i) => m.set(r.key, i));
     return m;
   }, [rows]);
-  useEffect(() => {
-    if (readingMode !== "translation" || !playingKey) return;
-    const index = indexOfKey.get(playingKey);
-    if (index == null) return;
-    try {
-      listRef.current?.scrollToIndex({ index, animated, viewPosition: 0.3 });
-    } catch {
-      /* list not ready */
-    }
-  }, [playingKey, readingMode, indexOfKey, animated]);
+  const playingIndex =
+    readingMode === "translation" && playingKey ? (indexOfKey.get(playingKey) ?? -1) : -1;
+  const { onRowLayout, onTextLayout, onListLayout, onDrag } = useFollowRecitation({
+    list: listRef,
+    playingKey,
+    index: playingIndex,
+    word: activeWord,
+    wordCount: rows[playingIndex]?.words.length ?? 0,
+    animated,
+  });
+  rowMeasured.current = onRowLayout;
+  textMeasured.current = onTextLayout;
 
   // Remember the āyah reached (debounced to the settled position) so Home's
   // Continue resumes here — web-compatible `ul.lastRead` {surah, aya}.
@@ -743,6 +758,9 @@ export function SurahReaderScreen({ navigation, route }: Props) {
           extraData={`${playingKey ?? ""}:${activeWord}:${scale}:${comfort.trScale}:${comfort.trEmphasis}:${comfort.largeButtons}:${peek}:${revealed}:${peekExtra.size}:${hideTr}:${transliteration}:${translitMap.size}:${wordTransliteration}:${wordTranslitMap.size}:${tapToHear}:${script}:${indopakMap.size}`}
           contentContainerStyle={styles.content}
           onViewableItemsChanged={onViewable}
+          onLayout={onListLayout}
+          onScrollBeginDrag={onDrag}
+          onScrollEndDrag={onDrag}
           viewabilityConfig={viewabilityConfig}
           onScrollToIndexFailed={(info) => {
             // Target āyah isn't measured yet — get close by the average row

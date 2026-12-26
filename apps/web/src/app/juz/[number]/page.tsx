@@ -7,6 +7,7 @@ import {
   type VerseKey,
   ayahCountOf,
   isValidJuzNumber,
+  pageNumberOf,
 } from "@ummahlibrary/core";
 import { pluginRegistry, quranRepository } from "@ummahlibrary/api";
 import { ReadingAudio } from "../../../components/ReadingAudio";
@@ -23,6 +24,7 @@ import { SHARE_IMAGE, SITE_URL } from "../../../lib/site";
 import { WordByWord } from "../../../components/WordByWord";
 import { MemorizeBar } from "../../../components/MemorizeBar";
 import { AyahActions } from "../../../components/AyahActions";
+import { JuzPageTracker } from "../../../components/JuzPageTracker";
 import { T } from "../../../i18n/T";
 
 const TAFSIRS = pluginRegistry.byKind("tafsir").map((t) => ({ id: t.id, name: t.name }));
@@ -121,6 +123,19 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
   if (!data) notFound();
   const { n, sections, verses, bismillah } = data;
 
+  // The āyāt that open a Mushaf page, so scrolling past one records that page.
+  const pageStarts = new Map<string, number>();
+  let previousPage = 0;
+  for (const v of verses) {
+    const page = pageNumberOf(v);
+    if (page !== previousPage) pageStarts.set(`${v.sura}:${v.aya}`, page);
+    previousPage = page;
+  }
+  const marker = (sura: number, aya: number) => {
+    const page = pageStarts.get(`${sura}:${aya}`);
+    return page ? <span data-page={page} /> : null;
+  };
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -139,6 +154,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <ReaderShortcuts storageKey={`juz:${n}`} />
+      <JuzPageTracker firstPage={pageNumberOf(verses[0]!)} lastPage={previousPage} />
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "0 clamp(16px,4vw,36px) 48px" }}>
         <Link href="/juz" className="back-link">
           <T k="juz.allLink" />
@@ -179,6 +195,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
               )}
               {section.ayahs.map((ayah) => (
                 <div key={ayah.aya} id={`${section.surah.number}:${ayah.aya}`} className="ayah">
+                  {marker(section.surah.number, ayah.aya)}
                   <p className="ayah-ar arabic" lang="ar" dir="rtl">
                     <AyahWords surah={section.surah.number} aya={ayah.aya} text={ayah.text} />
                     <button
@@ -202,6 +219,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
               ))}
             </section>
           ))}
+          <div data-juz-end />
         </div>
 
         {/* Reading: continuous Arabic + a continuous translation per section */}
@@ -225,6 +243,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
               <p className="mushaf arabic" lang="ar" dir="rtl">
                 {section.ayahs.map((ayah) => (
                   <span key={ayah.aya}>
+                    {marker(section.surah.number, ayah.aya)}
                     {ayah.text}
                     <AyahStar n={ayah.aya} />{" "}
                   </span>
@@ -240,6 +259,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
               />
             </section>
           ))}
+          <div data-juz-end />
         </div>
 
         {/* Mushaf: a bordered page with continuous Arabic only per section */}
@@ -263,6 +283,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
                 <p className="mushaf arabic" lang="ar" dir="rtl">
                   {section.ayahs.map((ayah) => (
                     <span key={ayah.aya}>
+                      {marker(section.surah.number, ayah.aya)}
                       {ayah.text}
                       <AyahStar n={ayah.aya} />{" "}
                     </span>
@@ -271,6 +292,7 @@ export default async function JuzReaderPage({ params }: { params: Promise<{ numb
               </section>
             ))}
           </div>
+          <div data-juz-end />
         </div>
 
         <nav className="reader-nav">

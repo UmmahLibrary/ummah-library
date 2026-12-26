@@ -58,6 +58,8 @@ interface Props {
   /** Also conceal the translation while memorizing. */
   peekHideTr?: boolean;
   onPeekWord?: (globalIndex: number) => void;
+  /** Reports the Arabic text's height, to follow the recitation down a long āyah. */
+  onTextHeight?: (aya: number, height: number) => void;
 }
 
 /**
@@ -89,6 +91,7 @@ function AyahViewImpl({
   peekExtra,
   peekHideTr = false,
   onPeekWord,
+  onTextHeight,
 }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
@@ -190,7 +193,7 @@ function AyahViewImpl({
       highlighted={playing}
       label={tf("rd.ayah.label", { n: aya })}
       arabic={
-        <>
+        <View onLayout={(e) => onTextHeight?.(aya, e.nativeEvent.layout.height)}>
           {((translitWords && translitWords.length > 0) || tapToHear) && !peek ? (
             // Word-by-word view (#144 transliteration + #145 tap-to-hear): each word
             // is a tap target stacked over its Latin reading. A tap plays just that
@@ -268,7 +271,7 @@ function AyahViewImpl({
               {marker}
             </Text>
           )}
-        </>
+        </View>
       }
       below={
         <>

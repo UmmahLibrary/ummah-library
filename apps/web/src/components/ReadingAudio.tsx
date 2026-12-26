@@ -17,8 +17,11 @@ import { type Segment, bundledSegments } from "../lib/audio-timing";
 import { webAudioStore } from "../lib/audio-store";
 import { useIntl } from "../i18n/I18nProvider";
 import { scrollBehavior } from "../lib/motion";
+import { followAyah, followWord } from "../lib/audio-follow";
 
 const RECITER_KEY = "ul.reciter";
+/** How long hand scrolling holds off following the recited word. */
+const SCROLL_HOLD_MS = 4000;
 
 /** Repeat-count choices for an A→B range loop (∞ repeats until stopped). */
 const REPEAT_COUNTS: { label: string; value: number }[] = [
@@ -155,6 +158,7 @@ export function ReadingAudio({
   const repeatRef = useRef<{ remaining: number } | null>(null);
   const versesRef = useRef(verses);
   versesRef.current = verses;
+  const scrolledAtRef = useRef(0);
   const wordRef = useRef<{ block: HTMLElement | null; segments: Segment[] | null; last: number }>({
     block: null,
     segments: null,
@@ -279,6 +283,16 @@ export function ReadingAudio({
     void play(start, true);
   }
 
+  useEffect(() => {
+    const onHandScroll = () => (scrolledAtRef.current = Date.now());
+    window.addEventListener("wheel", onHandScroll, { passive: true });
+    window.addEventListener("touchmove", onHandScroll, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onHandScroll);
+      window.removeEventListener("touchmove", onHandScroll);
+    };
+  }, []);
+
   function clearWord() {
     document.querySelectorAll(".w--active").forEach((el) => el.classList.remove("w--active"));
     wordRef.current = { block: null, segments: null, last: -1 };
@@ -291,7 +305,7 @@ export function ReadingAudio({
     if (key === null) return;
     const el = document.getElementById(key);
     el?.classList.add("ayah--playing");
-    el?.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
+    if (el) followAyah(el, scrollBehavior());
   }
 
   function onTimeUpdate() {
@@ -309,7 +323,12 @@ export function ReadingAudio({
     if (index === state.last) return;
     state.last = index;
     state.block.querySelectorAll(".w--active").forEach((el) => el.classList.remove("w--active"));
-    if (index >= 0) state.block.querySelector(`.w[data-w="${index}"]`)?.classList.add("w--active");
+    if (index < 0) return;
+    const word = state.block.querySelector<HTMLElement>(`.w[data-w="${index}"]`);
+    if (!word) return;
+    word.classList.add("w--active");
+    // Keep up with a long āyah, but not while the reader is scrolling by hand.
+    if (Date.now() - scrolledAtRef.current > SCROLL_HOLD_MS) followWord(word, scrollBehavior());
   }
 
   function stop() {

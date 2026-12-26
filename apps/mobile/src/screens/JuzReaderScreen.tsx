@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   JUZ_STARTS,
   editionLangCode,
+  pageNumberOf,
   TOTAL_JUZ,
   resolveActiveTranslation,
   revealAyah,
@@ -16,6 +17,9 @@ import { api, ApiError } from "../api";
 import { RECITER, RECITERS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
 import { useSettings } from "../state/SettingsContext";
+import { useFollowRecitation } from "../useFollowRecitation";
+import { recordMushafPage } from "../reading-goals";
+import type { ViewToken } from "react-native";
 import { AyahView } from "../components/AyahView";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
 import { AudioRangeControls } from "../components/AudioRangeControls";
@@ -210,10 +214,38 @@ export function JuzReaderScreen({ route }: Props) {
   );
 
   const listRef = useRef<FlatList<Line>>(null);
-  useEffect(() => {
-    const index = verses.findIndex((v) => verseKeyOf(v) === audio.playingKey);
-    if (index >= 0) listRef.current?.scrollToIndex({ index, viewPosition: 0.3 });
-  }, [audio.playingKey, verses]);
+  const playingIndex = verses.findIndex((v) => verseKeyOf(v) === audio.playingKey);
+  const { onRowLayout, onTextLayout, onListLayout, onDrag } = useFollowRecitation({
+    list: listRef,
+    playingKey: audio.playingKey,
+    index: playingIndex,
+    word: audio.activeWord,
+    wordCount: lines?.[playingIndex]?.words.length ?? 0,
+    animated: true,
+  });
+  // Pages reached here count towards plans and the khatma, as in the sūrah
+  // reader. One write at a time: each reads the stored progress first.
+  const lastPageRef = useRef(0);
+  const writes = useRef(Promise.resolve());
+  const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    const line = viewableItems[viewableItems.length - 1]?.item as Line | undefined;
+    if (!line) return;
+    const page = pageNumberOf({ sura: line.sura, aya: line.aya });
+    if (page === lastPageRef.current) return;
+    lastPageRef.current = page;
+    writes.current = writes.current.then(() => recordMushafPage(page)).catch(() => {});
+  }).current;
+  const viewability = useRef({ viewAreaCoveragePercentThreshold: 20 }).current;
+  const textReporters = useMemo(
+    () =>
+      new Map(
+        listSurahs.map((sura) => [
+          sura,
+          (aya: number, h: number) => onTextLayout(verseKeyOf({ sura, aya }), h),
+        ]),
+      ),
+    [listSurahs, onTextLayout],
+  );
 
   const meta = catalogue.find((e) => e.id === edition);
 
@@ -314,11 +346,16 @@ export function JuzReaderScreen({ route }: Props) {
       maxToRenderPerBatch={8}
       windowSize={11}
       onScrollToIndexFailed={() => {}}
+      onLayout={onListLayout}
+      onViewableItemsChanged={onViewable}
+      viewabilityConfig={viewability}
+      onScrollBeginDrag={onDrag}
+      onScrollEndDrag={onDrag}
       renderItem={({ item: l, index: i }) => {
         const playing = audio.playingKey === verseKeyOf(l);
         const h = handlers.get(l.sura)!;
         return (
-          <View>
+          <View onLayout={(e) => onRowLayout(verseKeyOf(l), e.nativeEvent.layout.height)}>
             {l.surahHeader && <Text style={styles.surahHeader}>{l.surahHeader}</Text>}
             <AyahView
               sura={l.sura}
@@ -355,6 +392,7 @@ export function JuzReaderScreen({ route }: Props) {
               peekExtra={peekExtra}
               peekHideTr={hideTr}
               onPeekWord={onPeekWord}
+              onTextHeight={textReporters.get(l.sura)}
             />
           </View>
         );
