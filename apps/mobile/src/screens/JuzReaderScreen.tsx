@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   JUZ_STARTS,
   editionLangCode,
+  pageNumberOf,
   TOTAL_JUZ,
   resolveActiveTranslation,
   revealAyah,
@@ -17,6 +18,8 @@ import { RECITER, RECITERS } from "../plugins";
 import { useTheme, type Palette } from "../theme";
 import { useSettings } from "../state/SettingsContext";
 import { useFollowRecitation } from "../useFollowRecitation";
+import { recordMushafPage } from "../reading-goals";
+import type { ViewToken } from "react-native";
 import { AyahView } from "../components/AyahView";
 import { useSurahAudio, verseKeyOf } from "../audio/useSurahAudio";
 import { AudioRangeControls } from "../components/AudioRangeControls";
@@ -220,6 +223,19 @@ export function JuzReaderScreen({ route }: Props) {
     wordCount: lines?.[playingIndex]?.words.length ?? 0,
     animated: true,
   });
+  // Pages reached here count towards plans and the khatma, as in the sūrah
+  // reader. One write at a time: each reads the stored progress first.
+  const lastPageRef = useRef(0);
+  const writes = useRef(Promise.resolve());
+  const onViewable = useRef(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+    const line = viewableItems[viewableItems.length - 1]?.item as Line | undefined;
+    if (!line) return;
+    const page = pageNumberOf({ sura: line.sura, aya: line.aya });
+    if (page === lastPageRef.current) return;
+    lastPageRef.current = page;
+    writes.current = writes.current.then(() => recordMushafPage(page)).catch(() => {});
+  }).current;
+  const viewability = useRef({ viewAreaCoveragePercentThreshold: 20 }).current;
   const textReporters = useMemo(
     () =>
       new Map(
@@ -331,6 +347,8 @@ export function JuzReaderScreen({ route }: Props) {
       windowSize={11}
       onScrollToIndexFailed={() => {}}
       onLayout={onListLayout}
+      onViewableItemsChanged={onViewable}
+      viewabilityConfig={viewability}
       onScrollBeginDrag={onDrag}
       onScrollEndDrag={onDrag}
       renderItem={({ item: l, index: i }) => {
